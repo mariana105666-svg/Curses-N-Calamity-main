@@ -54,6 +54,7 @@ import radon.jujutsu_kaisen.item.JJKItems;
 import radon.jujutsu_kaisen.item.cursed_tool.HitenStaffItem;
 import radon.jujutsu_kaisen.network.packet.c2s.UncopyAbilityC2SPacket;
 import radon.jujutsu_kaisen.network.packet.c2s.UnstealAbilityC2SPacket;
+import radon.jujutsu_kaisen.network.packet.s2c.SyncEnergyS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncVisualDataS2CPacket;
 import radon.jujutsu_kaisen.util.CuriosUtil;
@@ -114,6 +115,7 @@ public class SorcererData implements ISorcererData {
     private float output;
 
     private float energy;
+    private float lastSyncedEnergy = Float.NaN;
     private int lives;
     private int dashes = 0;
     private int shieldTicks = 0;
@@ -294,6 +296,16 @@ public class SorcererData implements ISorcererData {
         this.frames = new ArrayList<>();
     }
 
+    private void syncEnergy() {
+        if (this.owner.level().isClientSide) return;
+        if (!(this.owner instanceof ServerPlayer player)) return;
+        if (Math.abs(this.energy - this.lastSyncedEnergy) < 0.001F) return;
+
+        this.lastSyncedEnergy = this.energy;
+
+        PacketHandler.sendToClient(new SyncEnergyS2CPacket(this.energy), player);
+    }
+
     private void sync() {
         if (!this.owner.level().isClientSide) {
             ClientVisualHandler.ClientData data = new ClientVisualHandler.ClientData(this.getToggled(), this.channeled, this.getTraits(), this.getTechniques(), this.getTechnique(), this.getType(),
@@ -429,6 +441,10 @@ public class SorcererData implements ISorcererData {
     @Override
     public void createPuppetRegister() {
         if (this.puppets == null) this.puppets = new ArrayList<>();
+    }
+
+    private void updatePuppetRegister() {
+        if (this.getTechniques().contains(CursedTechnique.PUPPET_MANIPULATION)) this.createPuppetRegister();
     }
 
     @Override
@@ -804,6 +820,23 @@ public class SorcererData implements ISorcererData {
         return false;
     }
 
+    private boolean grantDomains() {
+        if (!this.nodes.contains(DOMAIN_NODE)) return false;
+
+        boolean changed = false;
+
+        if (this.technique != null && this.technique.getDomain() != null) {
+            changed |= this.unlocked.add(this.technique.getDomain());
+        }
+
+        if (this.hasTechnique(CursedTechnique.BRAIN_TRANSPLANT)) {
+            CursedTechnique stolen = this.getLastStolen();
+
+            if (stolen != null && stolen.getDomain() != null) changed |= this.unlocked.add(stolen.getDomain());
+        }
+        return changed;
+    }
+
     private boolean unlockDomain() {
         if (!this.hasAnyDomain()) return false;
         if (!this.nodes.contains(CE3_NODE)) return false;
@@ -816,6 +849,8 @@ public class SorcererData implements ISorcererData {
         this.nodes.add(DOMAIN_AMPLIFICATION_NODE);
 
         this.unlocked.add(JJKAbilities.DOMAIN_AMPLIFICATION.get());
+
+        this.grantDomains();
 
         this.unlockRefinement();
 
@@ -1305,6 +1340,10 @@ public class SorcererData implements ISorcererData {
         this.updateRewards();
         this.updateDurations();
         this.updateTickEvents();
+        this.updatePuppetRegister();
+
+        if (!this.owner.level().isClientSide && this.grantDomains()) this.syncFull();
+
         this.updateToggled();
         this.updateChanneled();
         this.updateDisrupted();
@@ -1376,7 +1415,11 @@ public class SorcererData implements ISorcererData {
             this.silenced--;
         }
 
-        this.energy = Math.min(this.energy + (ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue() * ((this.owner instanceof Player player && ConfigHolder.SERVER.foodCERegen.get()) ? (player.getFoodData().getFoodLevel() / 20.0F) : 1.0F)), this.getMaxEnergy());
+        if (!this.owner.level().isClientSide) {
+            this.energy = Math.min(this.energy + (ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue() * ((this.owner instanceof Player player && ConfigHolder.SERVER.foodCERegen.get()) ? (player.getFoodData().getFoodLevel() / 20.0F) : 1.0F)), this.getMaxEnergy());
+        }
+
+        this.syncEnergy();
 
         if (this.traits.contains(Trait.HEAVENLY_RESTRICTION)) {
 
@@ -2006,11 +2049,6 @@ public class SorcererData implements ISorcererData {
     }
 
     public void setDomainConfig(DomainConfiguration config, Object value) {
-        if (config == DomainConfiguration.OPEN_DOMAIN && Boolean.FALSE.equals(value)
-                && Boolean.TRUE.equals(domainSettings.get(config))) {
-            return;
-        }
-
         domainSettings.put(config, value);
     }
 
@@ -2083,7 +2121,7 @@ public class SorcererData implements ISorcererData {
     public void setTechnique(@Nullable CursedTechnique technique) {
         this.technique = technique;
 
-        if (technique == CursedTechnique.PUPPET_MANIPULATION) {
+        if (this.getTechniques().contains(CursedTechnique.PUPPET_MANIPULATION)) {
             this.createPuppetRegister();
         } else {
             this.clearPuppetRegister();
@@ -2396,6 +2434,8 @@ public class SorcererData implements ISorcererData {
 
     @Override
     public void addEnergy(float amount) {
+        if (this.owner != null && this.owner.level().isClientSide) return;
+
         this.energy = Math.min(this.getMaxEnergy(), this.energy + amount);
         this.sync();
     }
@@ -2430,6 +2470,8 @@ public float getMaxEnergy() {
 
     @Override
     public void useEnergy(float amount) {
+        if (this.owner != null && this.owner.level().isClientSide) return;
+
         this.energy -= Math.max(0,amount);
     }
 
@@ -2647,12 +2689,14 @@ public float getMaxEnergy() {
     @Override
     public void setCurrentCopied(@Nullable CursedTechnique technique) {
         this.currentCopied = this.currentCopied == technique ? null : technique;
+        this.updatePuppetRegister();
         this.sync();
     }
 
     @Override
     public void setCurrentStolen(@Nullable CursedTechnique technique) {
         this.currentStolen = this.currentStolen == technique ? null : technique;
+        this.updatePuppetRegister();
         this.sync();
     }
 
@@ -2694,6 +2738,7 @@ public float getMaxEnergy() {
     @Override
     public void setCurrentAbsorbed(@Nullable CursedTechnique technique) {
         this.currentAbsorbed = this.currentAbsorbed == technique ? null : technique;
+        this.updatePuppetRegister();
         this.sync();
     }
 
@@ -2811,7 +2856,25 @@ public float getMaxEnergy() {
         this.setPoints(0);
         this.setFingers(0);
         this.resetVows();
+
+        this.efficiency = 0.0F;
+        this.efficiencyModerate = 0.0F;
+        this.efficiencyAdvanced = 0.0F;
+        this.reverseEfficiency = 0.0F;
+        this.techniqueMastery = 0.0F;
+        this.simpleDomainMastery = 0.0F;
+        this.refinement = 0.0F;
+        this.mastery.clear();
+        this.nodes.clear();
+
+        this.blackFlashed = false;
+        this.addBlackFlash = false;
+        this.lastBlackFlashTime = -1;
+        this.guaranteedBlackFlash = false;
+
         this.generate(owner);
+
+        this.syncFull();
     }
 
     @Override
@@ -3311,6 +3374,7 @@ public float getMaxEnergy() {
     @Override
     public void setAdditional(@Nullable CursedTechnique technique) {
         this.additional = technique;
+        this.updatePuppetRegister();
         this.sync();
     }
 

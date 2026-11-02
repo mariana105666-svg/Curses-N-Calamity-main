@@ -79,11 +79,19 @@ public class JujutsuScreen extends Screen {
         return Math.max(1, Math.min(byWidth, byHeight));
     }
 
+    private int windowLeft() {
+        return (this.width - windowWidth()) / 2;
+    }
+
+    private int windowTop() {
+        return Math.max(TAB_ROOM, (this.height - windowHeight()) / 2);
+    }
+
     private boolean isOverSize(double x, double y) {
         if (!(this.selectedTab instanceof AbilityTab)) return false;
 
-        int left = (this.width - windowWidth()) / 2 + SIZE_BUTTON_X;
-        int top = (this.height - windowHeight()) / 2 + SIZE_BUTTON_Y;
+        int left = this.windowLeft() + SIZE_BUTTON_X;
+        int top = this.windowTop() + SIZE_BUTTON_Y;
 
         return x >= left && x < left + SIZE_BUTTON && y >= top && y < top + SIZE_BUTTON;
     }
@@ -209,16 +217,14 @@ public class JujutsuScreen extends Screen {
             return true;
         }
 
+        int i = this.windowLeft();
+        int j = this.windowTop();
+
         if (this.selectedTab != null) {
-            int i = (this.width - windowWidth()) / 2;
-            int j = (this.height - windowHeight()) / 2;
             this.selectedTab.mouseClicked(pMouseX - i - 9, pMouseY - j - 18, pButton);
         }
-        
-        if (pButton == 0) {
-            int i = (this.width - WINDOW_WIDTH) / 2;
-            int j = (this.height - WINDOW_HEIGHT) / 2;
 
+        if (pButton == 0) {
             for (JJKTab tab : this.tabs) {
                 if (tab.getPage() == tabPage && tab.isMouseOver(i, j, pMouseX, pMouseY)) {
                     this.setSelectedTab(tab);
@@ -242,8 +248,8 @@ public class JujutsuScreen extends Screen {
         abilitySize = Mth.clamp(abilitySize, 1, this.maxSize());
         active = this.selectedTab instanceof AbilityTab ? abilitySize : 1;
 
-        int i = (this.width - windowWidth()) / 2;
-        int j = (this.height - windowHeight()) / 2;
+        int i = this.windowLeft();
+        int j = this.windowTop();
         this.renderBackground(pGuiGraphics);
 
         if (maxPages != 0) {

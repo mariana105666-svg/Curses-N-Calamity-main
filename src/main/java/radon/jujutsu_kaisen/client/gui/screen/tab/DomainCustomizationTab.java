@@ -47,6 +47,9 @@ public class DomainCustomizationTab extends JJKTab {
     private MultiLineTextWidget description;
 
     @Nullable
+    private DomainConfigurationListWidget list;
+
+    @Nullable
     private DomainConfigurationListWidget.Entry config;
     private final Map<DomainConfiguration, ForgeSlider> sliders = new EnumMap<>(DomainConfiguration.class);
 
@@ -174,8 +177,9 @@ public class DomainCustomizationTab extends JJKTab {
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);
          ISorcererData cap = this.minecraft.player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
         if (cap == null) return;
-         this.addRenderableWidget(new DomainConfigurationListWidget(this::buildDomainConfigurationList, this::setSelectedDomainConfiguration, this.minecraft, 78, 85,
-                xOffset, yOffset + this.minecraft.font.lineHeight + 1));
+         this.list = new DomainConfigurationListWidget(this::buildDomainConfigurationList, this::setSelectedDomainConfiguration, this.minecraft, 78, 85,
+                xOffset, yOffset + this.minecraft.font.lineHeight + 1);
+         this.addRenderableWidget(this.list);
          this.enable = Button.builder(Component.translatable(String.format("gui.%s.binding_vow.add", JujutsuKaisen.MOD_ID)), pButton -> {
             if (this.config == null) return;
 
@@ -183,6 +187,8 @@ public class DomainCustomizationTab extends JJKTab {
             cap.setDomainConfig(this.config.get(), true);
 
             this.refreshToggleButtons(cap);
+
+            if (this.config.get() == DomainConfiguration.OPEN_DOMAIN && this.list != null) this.list.refreshList();
         }).size(61, 20).pos(xOffset + 86, yOffset + this.minecraft.font.lineHeight + 66).build();
         this.addRenderableWidget(this.enable);
 
@@ -193,6 +199,8 @@ public class DomainCustomizationTab extends JJKTab {
             cap.setDomainConfig(this.config.get(), false);
 
             this.refreshToggleButtons(cap);
+
+            if (this.config.get() == DomainConfiguration.OPEN_DOMAIN && this.list != null) this.list.refreshList();
         }).size(61, 20).pos(xOffset + 155, yOffset + this.minecraft.font.lineHeight + 66).build();
         
         this.disable.visible = false;

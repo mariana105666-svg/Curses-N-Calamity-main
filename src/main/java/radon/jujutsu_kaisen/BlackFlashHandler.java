@@ -53,13 +53,15 @@ public class BlackFlashHandler {
 
             if (attacker instanceof ISorcerer sorcerer && !sorcerer.hasArms()) return;
 
-            if (SorcererUtil.getGrade(cap.getExperience()).ordinal() < SorcererGrade.SEMI_GRADE_2.ordinal() ||
-                    (!(source instanceof JJKDamageSources.JujutsuDamageSource) && !cap.hasToggled(JJKAbilities.CURSED_ENERGY_FLOW.get()) && !cap.hasToggled(JJKAbilities.BLUE_FISTS.get()))) return;
+            boolean guaranteed = cap.hasGuaranteedBlackFlash();
+
+            if (!guaranteed && (SorcererUtil.getGrade(cap.getExperience()).ordinal() < SorcererGrade.SEMI_GRADE_2.ordinal() ||
+                    (!(source instanceof JJKDamageSources.JujutsuDamageSource) && !cap.hasToggled(JJKAbilities.CURSED_ENERGY_FLOW.get()) && !cap.hasToggled(JJKAbilities.BLUE_FISTS.get())))) return;
 
             long lastBlackFlashTime = cap.getLastBlackFlashTime();
             int seconds = (int) (attacker.level().getGameTime() - lastBlackFlashTime) / 20;
 
-            if (lastBlackFlashTime == 0 || seconds >= 1) {
+            if (guaranteed || lastBlackFlashTime == 0 || seconds >= 1) {
                 int rng = ConfigHolder.SERVER.blackFlashChanceRNG.get();
                
 
@@ -113,7 +115,7 @@ public class BlackFlashHandler {
                
 
 
-                if (cap.hasGuaranteedBlackFlash()) rng = 0;
+                if (guaranteed) rng = 0;
 
                 if (rng >= 1 && HelperMethods.RANDOM.nextInt(rng) != 0) return;
             } else {

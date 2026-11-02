@@ -27,6 +27,7 @@ public class JJKCommands {
         AddPointsCommand.register(event.getDispatcher());
         AddProgressCommand.register(event.getDispatcher());
         AddMasteryCommand.register(event.getDispatcher());
+        AddRefinementCommand.register(event.getDispatcher());
         RefillCommand.register(event.getDispatcher());
         AbilityCommand.register(event.getDispatcher());
         UnlockAllCommand.register(event.getDispatcher());

@@ -55,6 +55,18 @@ public class JutwotsuScreen extends RadialScreen {
         List<Ability> abilities = JJKAbilities.getAbilities(this.minecraft.player);
         abilities.removeIf(ability -> ability.getMenuType() != MenuType.J2TSU);
 
+        ISorcererData cap = this.minecraft.player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
+
+        if (cap != null) {
+            for (Ability ability : cap.getToggled()) {
+                if (ability == null) continue;
+                if (ability.getMenuType() != MenuType.J2TSU) continue;
+                if (abilities.contains(ability)) continue;
+
+                abilities.add(ability);
+            }
+        }
+
         return new ArrayList<>(abilities.stream().map(DisplayItem::new).toList());
     }
 

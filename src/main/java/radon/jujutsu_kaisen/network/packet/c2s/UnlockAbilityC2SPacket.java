@@ -46,11 +46,14 @@ public class UnlockAbilityC2SPacket {
                         cap.usePoints(ability.getRealPointsCost(sender));
                     }
                     else {
+                        cap.syncFull();
                         return;
                     }
                 }
                 cap.unlock(ability);
             }
+
+            cap.syncFull();
         });
         ctx.setPacketHandled(true);
     }

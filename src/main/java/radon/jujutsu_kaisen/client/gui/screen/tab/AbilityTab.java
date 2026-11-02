@@ -66,6 +66,8 @@ public class AbilityTab extends JJKTab {
 
     @Override
     public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+        this.scroll(0.0D, 0.0D);
+
         JujutsuScreen.scissor(pGuiGraphics, pX, pY, JujutsuScreen.insideWidth(), JujutsuScreen.insideHeight());
         pGuiGraphics.pose().pushPose();
         pGuiGraphics.pose().translate((float) pX, (float) pY, 0.0F);
@@ -188,7 +190,7 @@ public class AbilityTab extends JJKTab {
         BARRIER_TECHNIQUES("BT", 40, -156, 1.0F, "barrier_node", "barrier_node", Readout.NONE, Stat.NONE, "", 4),
         DOMAIN_EXPANSION("DE", -76, -176, 2.0F, "domain_node", "domain_node", Readout.NONE, Stat.NONE, "", 1),
         DOMAIN_REFINEMENT("DR", -152, -200, 1.0F, "domain_refinement_node", "domain_refinement_node", Readout.NUMBER, Stat.REFINEMENT, "", 6),
-        OPEN_DOMAIN("OD", -228, -252, 1.0F, "open_domain_node", "open_domain_node", Readout.NONE, Stat.NONE, "open_domain_node.warning", 7),
+        OPEN_DOMAIN("OD", -228, -252, 1.0F, "open_domain_node", "open_domain_node", Readout.NONE, Stat.NONE, "", 7),
         INSTANT_DOMAIN("0.2", -228, -148, 1.0F, "instant_domain_node", "instant_domain_node", Readout.NONE, Stat.NONE, "", 7),
         RCT_PURIFY("P", 228, 0, 1.0F, "rct_purify_node", "rct_purify_node", Readout.NONE, Stat.NONE, "", 3),
         RCT_OUTPUT("RO", 152, 0, 1.0F, "rct_output_node", "rct_output_node", Readout.NONE, Stat.NONE, "", 3),
@@ -353,7 +355,7 @@ public class AbilityTab extends JJKTab {
         int low = this.spanLow(horizontal);
         int high = this.spanHigh(horizontal);
 
-        if (high - low <= view) return 0.0D;
+        if (high - low <= view) return -(low + high) / 2.0D;
 
         return Mth.clamp(value, view / 2.0D - high, -low - view / 2.0D);
     }
@@ -652,6 +654,10 @@ public class AbilityTab extends JJKTab {
             for (AbilityWidget widget : this.abilities.values()) {
                 if (widget.isMouseOver(i, j, (int) pMouseX, (int) pMouseY)) {
                     widget.unlock();
+
+                    for (AbilityWidget other : this.abilities.values()) {
+                        other.update();
+                    }
                     break;
                 }
             }

@@ -57,7 +57,9 @@ public class TunnelClient {
 
         ISorcererData cap = mc.player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
 
-        return cap != null && cap.hasToggled(JJKAbilities.TUNNEL.get());
+        if (cap == null || !cap.hasToggled(JJKAbilities.TUNNEL.get())) return false;
+
+        return JJKAbilities.getAbilities(mc.player).contains(JJKAbilities.TUNNEL.get());
     }
 
     @Nullable

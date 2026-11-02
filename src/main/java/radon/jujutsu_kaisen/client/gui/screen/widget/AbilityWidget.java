@@ -200,7 +200,7 @@ public class AbilityWidget {
     public void unlock() {
         if (this.minecraft.player == null) return;
 
-        if (this.unlockable && !this.unlocked) {
+        if (this.ability.canUnlock(this.minecraft.player) && !this.ability.isUnlocked(this.minecraft.player)) {
             ISorcererData cap = this.minecraft.player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
             if (cap != null && (cap.getPoints() - ability.getRealPointsCost(this.minecraft.player) >= 0 || this.minecraft.player.getAbilities().instabuild) ) {
                 this.minecraft.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0F, 1.0F);
