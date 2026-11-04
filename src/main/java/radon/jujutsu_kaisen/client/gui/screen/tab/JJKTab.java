@@ -89,6 +89,10 @@ public abstract class JJKTab {
         return page;
     }
 
+    public int extraHeight() {
+        return 0;
+    }
+
     public JJKTabType getType() {
         return this.type;
     }
@@ -118,7 +122,7 @@ public abstract class JJKTab {
             this.scrollY = 56 - (double) (this.maxY + this.minY) / 2;
             this.centered = true;
         }
-        JujutsuScreen.scissor(pGuiGraphics, pX, pY, JujutsuScreen.WINDOW_INSIDE_WIDTH, JujutsuScreen.WINDOW_INSIDE_HEIGHT);
+        JujutsuScreen.scissor(pGuiGraphics, pX, pY, JujutsuScreen.insideWidth(), JujutsuScreen.insideHeight());
         pGuiGraphics.pose().pushPose();
         pGuiGraphics.pose().translate((float) pX, (float) pY, 0.0F);
 
@@ -127,8 +131,11 @@ public abstract class JJKTab {
         int k = i % 16;
         int l = j % 16;
 
-        for (int i1 = -1; i1 <= 15; ++i1) {
-            for (int j1 = -1; j1 <= 8; ++j1) {
+        int columns = JujutsuScreen.insideWidth() / JujutsuScreen.BACKGROUND_TILE_WIDTH + 2;
+        int rows = JujutsuScreen.insideHeight() / JujutsuScreen.BACKGROUND_TILE_HEIGHT + 2;
+
+        for (int i1 = -1; i1 <= columns; ++i1) {
+            for (int j1 = -1; j1 <= rows; ++j1) {
                 pGuiGraphics.blit(this.background, k + JujutsuScreen.BACKGROUND_TILE_WIDTH * i1, l + JujutsuScreen.BACKGROUND_TILE_HEIGHT * j1, 0.0F, 0.0F,
                         JujutsuScreen.BACKGROUND_TILE_WIDTH, JujutsuScreen.BACKGROUND_TILE_HEIGHT, JujutsuScreen.BACKGROUND_TILE_WIDTH, JujutsuScreen.BACKGROUND_TILE_HEIGHT);
             }

@@ -282,13 +282,7 @@ public class IncompleteDomainEntity extends DomainExpansionEntity implements IDo
 
     @Override
     public DomainExpansionEntity checkSureHitEffect() {
-        if (!this.getSureHitToggled()) return null;
-
-        if (this.isClashing()) return null;
-
-        if (!this.isCompleted()) return null;
-
-        return this;
+        return null;
     }
 
     @Override

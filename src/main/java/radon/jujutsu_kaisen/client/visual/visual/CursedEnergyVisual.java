@@ -21,6 +21,11 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 public class CursedEnergyVisual implements IVisual {
     public static final ThreadLocal<RandomSource> RANDOM = ThreadLocal.withInitial(RandomSource::createThreadSafe);
 
+    private static final int BASE_COUNT = 16;
+    private static final float REFERENCE_ENERGY = 11000.0F;
+    private static final float REFERENCE_DENSITY = 3.5F;
+    private static final float REACH_BIAS = 0.92F;
+
     @Override
     public boolean isValid(LivingEntity entity, ClientVisualHandler.ClientData data) {
         Minecraft mc = Minecraft.getInstance();
@@ -31,9 +36,9 @@ public class CursedEnergyVisual implements IVisual {
         if (!ConfigHolder.CLIENT.visibleCursedEnergy.get()) return false;
         if (!data.toggled.contains(JJKAbilities.CURSED_ENERGY_FLOW.get())) return false;
 
-        if (data.channeled == JJKAbilities.CURSED_ENERGY_SHIELD.get()) return true;
+        if (entity.getUUID().equals(mc.player.getUUID())) return false;
 
-        if (entity == mc.player) return false;
+        if (data.channeled == JJKAbilities.CURSED_ENERGY_SHIELD.get()) return true;
 
         if (!cap.hasTrait(Trait.SIX_EYES)) return false;
 
@@ -45,16 +50,20 @@ public class CursedEnergyVisual implements IVisual {
     public void tick(LivingEntity entity, ClientVisualHandler.ClientData data) {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.level == null) return;
+        if (mc.level == null || mc.player == null) return;
 
         float scale = data.channeled == JJKAbilities.CURSED_ENERGY_SHIELD.get() ? 1.5F : 1.0F;
+
+        float density = Math.max(1.0F, REFERENCE_DENSITY * data.energy / REFERENCE_ENERGY);
+        float reach = Math.max(1.0F, (float) Math.pow(density, 1.0D / 3.0D) * REACH_BIAS);
+
         RandomSource random = RANDOM.get();
         mc.execute(() -> {
-        for (int i = 0; i < 12 * scale; i++) {
-            double x = entity.getX() + (random.nextDouble() - 0.5D) * (entity.getBbWidth() * 1.5F * scale) - entity.getLookAngle().scale(0.35D).x;
-            double y = entity.getY() + random.nextDouble() * entity.getBbHeight();
-            double z = entity.getZ() + (random.nextDouble() - 0.5D) * (entity.getBbWidth() * 1.5F * scale) - entity.getLookAngle().scale(0.35D).z;
-            double speed = (entity.getBbHeight() * 0.3F) * random.nextDouble();
+        for (int i = 0; i < BASE_COUNT * scale * density; i++) {
+            double x = entity.getX() + (random.nextDouble() - 0.5D) * (entity.getBbWidth() * 1.5F * scale * reach) - entity.getLookAngle().scale(0.35D).x;
+            double y = entity.getY() + random.nextDouble() * entity.getBbHeight() * reach;
+            double z = entity.getZ() + (random.nextDouble() - 0.5D) * (entity.getBbWidth() * 1.5F * scale * reach) - entity.getLookAngle().scale(0.35D).z;
+            double speed = (entity.getBbHeight() * 0.3F) * random.nextDouble() * reach;
             mc.level.addParticle(new CursedEnergyParticle.CursedEnergyParticleOptions(ParticleColors.getCursedEnergyColor(entity), entity.getBbWidth() * 0.5F * scale,
                     0.2F, 6), x, y, z, 0.0D, speed * scale, 0.0D);
         }

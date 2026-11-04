@@ -146,8 +146,12 @@ public class CursedEnergyFlow extends Ability implements Ability.IToggled {
                 double x = owner.getX() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (owner.getBbWidth() * 2 * scale);
                 double y = owner.getY() + HelperMethods.RANDOM.nextDouble() * (owner.getBbHeight() * 1.25F * scale);
                 double z = owner.getZ() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (owner.getBbWidth() * 2 * scale);
-                level.sendParticles(new LightningParticle.LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
-                        x, y, z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+                for (ServerPlayer viewer : level.players()) {
+                    if (viewer == owner) continue;
+
+                    level.sendParticles(viewer, new LightningParticle.LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
+                            true, x, y, z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+                }
             }
 
             if (owner.isInWater()) {

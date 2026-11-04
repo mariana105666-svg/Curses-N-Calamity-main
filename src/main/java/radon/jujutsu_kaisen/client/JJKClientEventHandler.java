@@ -438,6 +438,8 @@ public class JJKClientEventHandler {
             event.registerBlockEntityRenderer(JJKBlockEntities.DOMAIN_SKY.get(), pContext -> new DomainSkyBlockRenderer());
             event.registerBlockEntityRenderer(JJKBlockEntities.FAKE_SKY.get(), FakeSkyRenderer::new);
 
+            event.registerEntityRenderer(JJKEntities.TEST_DUMMY.get(), net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BLOCKING_TEST_DUMMY.get(), net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
             event.registerEntityRenderer(JJKEntities.JOGO.get(), JogoRenderer::new);
             event.registerEntityRenderer(JJKEntities.JOGOAT.get(), JogoatRenderer::new);
             event.registerEntityRenderer(JJKEntities.DAGON.get(), DagonRenderer::new);

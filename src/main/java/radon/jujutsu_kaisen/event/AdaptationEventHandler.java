@@ -77,17 +77,14 @@ public class AdaptationEventHandler {
            
              if (!victim.getCapability(TenShadowsDataHandler.INSTANCE).isPresent()) return;
               ITenShadowsData shadowCap = victim.getCapability(TenShadowsDataHandler.INSTANCE).resolve().orElseThrow();
-            if (!shadowCap.isAdaptedTo(source) && !HelperMethods.isMelee(source) ) shadowCap.tryAdapt(source);
+            if (!shadowCap.isAdaptedTo(source)) shadowCap.tryAdapt(source);
 
             if (victim instanceof MahoragaEntity) {
                 // if (cap.isAdaptedTo(source)) {
                 //     victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.MASTER, 1.0F, 1.0F);
                 // }
 
-                if (HelperMethods.isMelee(source)) {
-                    event.setAmount(event.getAmount() * 0.1F);
-                }
-                else {
+                {
                     float process = (1.0F - shadowCap.getAdaptationProgress(source));
 
                     switch (shadowCap.getAdaptationType(source)) {
@@ -153,7 +150,7 @@ public class AdaptationEventHandler {
 
             boolean melee = HelperMethods.isMelee(source);
 
-            if (!melee && victim instanceof MahoragaEntity) {
+            if (victim instanceof MahoragaEntity) {
                 ITenShadowsData shadowerCap = victim.getCapability(TenShadowsDataHandler.INSTANCE).resolve().orElseThrow();
                   switch (shadowerCap.getAdaptationType(source)) {
                       case DAMAGE -> {

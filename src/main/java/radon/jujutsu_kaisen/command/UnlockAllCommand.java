@@ -38,21 +38,7 @@ public class UnlockAllCommand {
 
         if (cap == null) return 0;
 
-        cap.setBlackFlashed(true);
-
-        cap.unlockNode(ISorcererData.CE2_NODE);
-        cap.unlockNode(ISorcererData.BARRIER_NODE);
-        cap.unlockNode(ISorcererData.CE3_NODE);
-
-        cap.setEfficiency(ISorcererData.CE_MAX);
-        cap.setEfficiencyModerate(ISorcererData.CE2_MAX);
-        cap.setEfficiencyAdvanced(ISorcererData.CE3_MAX);
-
-        cap.unlockNode(ISorcererData.RCT_NODE);
-        cap.unlock(JJKAbilities.RCT1.get());
-        cap.setReverseEfficiency(ISorcererData.RCT_MAX);
-
-        cap.setTechniqueMastery(ISorcererData.TECHNIQUE_MASTERY_MAX);
+        cap.unlockAllNodes();
 
         SorcererUtil.checkMastery(player);
 

@@ -34,8 +34,16 @@ import java.util.UUID;
  
 
 public class DomainBlock extends Block implements EntityBlock {
+    private final boolean permeable;
+
     public DomainBlock(Properties pProperties) {
+        this(pProperties, true);
+    }
+
+    public DomainBlock(Properties pProperties, boolean permeable) {
         super(pProperties);
+
+        this.permeable = permeable;
     }
 
     @Override
@@ -47,7 +55,7 @@ public class DomainBlock extends Block implements EntityBlock {
                 if (entity.getCapability(SorcererDataHandler.INSTANCE).isPresent()) {
                     ISorcererData cap = entity.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
-                    if (cap.hasTrait(Trait.HEAVENLY_RESTRICTION) || (entity instanceof LivingEntity living && (JJKAbilities.hasToggled(living, JJKAbilities.BARRIER_TRAVEL.get()))) ) {
+                    if ((this.permeable && cap.hasTrait(Trait.HEAVENLY_RESTRICTION)) || (entity instanceof LivingEntity living && (JJKAbilities.hasToggled(living, JJKAbilities.BARRIER_TRAVEL.get()))) ) {
                         if (!pContext.isAbove(Shapes.block(), pPos, true)) {
                             return Shapes.empty();
                         }

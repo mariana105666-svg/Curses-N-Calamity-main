@@ -52,12 +52,14 @@ public class JujutsuScreen extends Screen {
 
     private static int active = 1;
 
+    private static int extra = 0;
+
     public static int insideWidth() {
         return WINDOW_INSIDE_WIDTH * active;
     }
 
     public static int insideHeight() {
-        return WINDOW_INSIDE_HEIGHT * active;
+        return WINDOW_INSIDE_HEIGHT * active + extra;
     }
 
     public static int windowWidth() {
@@ -79,11 +81,11 @@ public class JujutsuScreen extends Screen {
         return Math.max(1, Math.min(byWidth, byHeight));
     }
 
-    private int windowLeft() {
+    public int windowLeft() {
         return (this.width - windowWidth()) / 2;
     }
 
-    private int windowTop() {
+    public int windowTop() {
         return Math.max(TAB_ROOM, (this.height - windowHeight()) / 2);
     }
 
@@ -133,6 +135,7 @@ public class JujutsuScreen extends Screen {
             this.selectedTab.removeWidgets();
         }
         this.selectedTab = tab;
+        extra = tab.extraHeight();
         this.selectedTab.addWidgets();
     }
 
@@ -247,6 +250,7 @@ public class JujutsuScreen extends Screen {
     public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         abilitySize = Mth.clamp(abilitySize, 1, this.maxSize());
         active = this.selectedTab instanceof AbilityTab ? abilitySize : 1;
+        extra = this.selectedTab == null ? 0 : this.selectedTab.extraHeight();
 
         int i = this.windowLeft();
         int j = this.windowTop();

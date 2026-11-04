@@ -65,6 +65,8 @@ public interface ISorcererData {
 
     void unlockAll(List<Ability> abilities);
 
+    void unlockAllNodes();
+
     void lock(Ability ability);
 
     void lockAll();

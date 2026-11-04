@@ -53,6 +53,14 @@ public class ClientVisualHandler {
         synced.get(identifier).deserializeNBT(nbt);
     }
 
+    public static void energy(UUID identifier, float energy) {
+        ClientData data = synced.get(identifier);
+
+        if (data == null) return;
+
+        data.energy = energy;
+    }
+
     @Nullable
     public static ClientVisualHandler.ClientData get(UUID identifier) {
         return synced.get(identifier);
@@ -80,7 +88,10 @@ public class ClientVisualHandler {
                 if (cap.getCurrentStolen() != null) techniques.add(cap.getCurrentStolen());
                 if (cap.getAdditional() != null) techniques.add(cap.getAdditional());
 
-                return new ClientData(cap.getToggled(), cap.getChanneled(), cap.getTraits(), techniques, cap.getTechnique(), cap.getType(), cap.getExperience(), cap.getCursedEnergyColor(), cap.getActivePoses());
+                ClientData data = new ClientData(cap.getToggled(), cap.getChanneled(), cap.getTraits(), techniques, cap.getTechnique(), cap.getType(), cap.getExperience(), cap.getCursedEnergyColor(), cap.getActivePoses());
+                data.energy = cap.getEnergy();
+
+                return data;
             }
         }
         return null;
@@ -89,6 +100,8 @@ public class ClientVisualHandler {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
+
+        if (!entity.level().isClientSide) return;
 
         ClientData data = get(entity);
 
@@ -149,6 +162,7 @@ public class ClientVisualHandler {
         public CursedTechnique technique;
         public JujutsuType type;
         public float experience;
+        public float energy;
         public int cursedEnergyColor;
         public Map<ResourceLocation, ActivePose> activePoses;
 
@@ -250,6 +264,7 @@ public class ClientVisualHandler {
 
             this.type = JujutsuType.values()[nbt.getInt("type")];
             this.experience = nbt.getFloat("experience");
+            this.energy = nbt.getFloat("energy");
             this.cursedEnergyColor = nbt.getInt("cursed_energy_color");
 
             
@@ -321,6 +336,7 @@ public class ClientVisualHandler {
             }
             nbt.putInt("type", this.type.ordinal());
             nbt.putFloat("experience", this.experience);
+            nbt.putFloat("energy", this.energy);
             nbt.putInt("cursed_energy_color", this.cursedEnergyColor);
             ListTag posesTag = new ListTag();
             for (Map.Entry<ResourceLocation, ActivePose> entry : this.activePoses.entrySet()) {

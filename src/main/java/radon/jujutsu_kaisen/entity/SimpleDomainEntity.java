@@ -168,7 +168,9 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
                 this.invuln = false;
             }, 5);
         }
-        this.setHealth(this.getHealth() - pAmount);
+        float resistance = 1.0F + cap.getRefinement() / ISorcererData.DOMAIN_REFINEMENT_STEP;
+
+        this.setHealth(this.getHealth() - pAmount / resistance);
         return true;
     }
 

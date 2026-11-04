@@ -227,6 +227,18 @@ public class PacketHandler {
                 .encoder(UnstealAbilityC2SPacket::encode)
                 .consumerMainThread(UnstealAbilityC2SPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.s2c.DamageNumberS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(radon.jujutsu_kaisen.network.packet.s2c.DamageNumberS2CPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.s2c.DamageNumberS2CPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.DamageNumberS2CPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket::handle)
+                .add();
+
         INSTANCE.messageBuilder(SyncVisualDataS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(SyncVisualDataS2CPacket::new)
                 .encoder(SyncVisualDataS2CPacket::encode)
@@ -359,6 +371,10 @@ public class PacketHandler {
     }
 
 
+
+    public static <MSG> void sendToTracking(MSG message, net.minecraft.world.entity.Entity entity) {
+        INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), message);
+    }
 
     public static <MSG> void sendToClient(MSG message, ServerPlayer player) {
         INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), message);

@@ -30,7 +30,9 @@ public class GraniteBlastEntity extends BeamEntity {
 
     private static final float EXPLOSION_POWER = 2.5F;
 
-    private static final float DAMAGE = 12.0F;
+    private static final float TOTAL_MIN = 38.0625F;
+    private static final float TOTAL_MAX = 51.65625F;
+    private static final float JITTER = 0.2F;
 
     private static final EntityDataAccessor<Float> DATA_CHARGE =
             SynchedEntityData.defineId(GraniteBlastEntity.class, EntityDataSerializers.FLOAT);
@@ -207,7 +209,12 @@ public class GraniteBlastEntity extends BeamEntity {
     }
 
     protected float getBaseDamage() {
-        return DAMAGE * (1.0F + this.getChargeRatio());
+        if (!this.on) return 0.0F;
+
+        float total = TOTAL_MIN + (TOTAL_MAX - TOTAL_MIN) * this.getChargeRatio();
+        float jitter = 1.0F + (this.random.nextFloat() * 2.0F - 1.0F) * JITTER;
+
+        return (total / (this.getDuration() + 1)) * jitter;
     }
 
     @Override

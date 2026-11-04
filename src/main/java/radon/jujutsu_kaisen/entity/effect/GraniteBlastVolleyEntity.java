@@ -19,7 +19,8 @@ import java.util.List;
 public class GraniteBlastVolleyEntity extends GraniteBlastEntity {
     private static final float WIDTH = 0.5F;
 
-    private static final float DAMAGE = 12.0F;
+    private static final float TOTAL = 7.9F;
+    private static final float JITTER = 0.2F;
 
     private static final float EXPLOSION_POWER = 1.75F;
 
@@ -190,7 +191,11 @@ public class GraniteBlastVolleyEntity extends GraniteBlastEntity {
 
     @Override
     protected float getBaseDamage() {
-        return this.isCosmetic() ? 0.0F : DAMAGE;
+        if (this.isCosmetic() || !this.on) return 0.0F;
+
+        float jitter = 1.0F + (this.random.nextFloat() * 2.0F - 1.0F) * JITTER;
+
+        return (TOTAL / (this.getDuration() + 1)) * jitter;
     }
 
     @Override

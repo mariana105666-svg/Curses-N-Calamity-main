@@ -57,7 +57,7 @@ public class JJKBlocks {
                     .strength(-1.0F, 8.0F)
                     .isSuffocating(JJKBlocks::never)
                     .lightLevel(pState -> 4)
-                    .noLootTable()));
+                    .noLootTable(), false));
 
     public static RegistryObject<DomainAirBlock> DOMAIN_AIR = BLOCKS.register("domain_air", () ->
             new DomainAirBlock(BlockBehaviour.Properties.of()

@@ -21,6 +21,8 @@ public class CursedEnergyColorTab extends JJKTab {
     private static final Component TITLE = Component.translatable(String.format("gui.%s.cursed_energy_color", JujutsuKaisen.MOD_ID));
     private static final ResourceLocation BACKGROUND = new ResourceLocation("textures/gui/advancements/backgrounds/stone.png");
 
+    private static final int EXTRA_HEIGHT = 28;
+
     private Button position;
 
     private ForgeSlider rSlider;
@@ -28,6 +30,11 @@ public class CursedEnergyColorTab extends JJKTab {
     private ForgeSlider bSlider;
 
     private float oldR, oldG, oldB;
+
+    @Override
+    public int extraHeight() {
+        return EXTRA_HEIGHT;
+    }
 
     public CursedEnergyColorTab(Minecraft minecraft, JujutsuScreen screen, JJKTabType type, int index, int page) {
         super(minecraft, screen, type, index, page, Items.RED_DYE.getDefaultInstance(), TITLE, BACKGROUND, false);
@@ -57,8 +64,8 @@ public class CursedEnergyColorTab extends JJKTab {
     public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
-        int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
-        int j = (this.screen.height - JujutsuScreen.WINDOW_HEIGHT) / 2;
+        int i = this.screen.windowLeft();
+        int j = this.screen.windowTop();
 
         int centerY = j + (JujutsuScreen.WINDOW_HEIGHT / 2);
 
@@ -78,8 +85,8 @@ public class CursedEnergyColorTab extends JJKTab {
 
         Vector3f color = Vec3.fromRGB24(cap.getCursedEnergyColor()).toVector3f();
 
-        int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
-        int j = (this.screen.height - JujutsuScreen.WINDOW_HEIGHT) / 2;
+        int i = this.screen.windowLeft();
+        int j = this.screen.windowTop();
 
         int centerY = j + (JujutsuScreen.WINDOW_HEIGHT / 2);
 

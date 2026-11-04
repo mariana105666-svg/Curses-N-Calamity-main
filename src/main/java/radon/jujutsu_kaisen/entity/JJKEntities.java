@@ -596,6 +596,18 @@ public class JJKEntities {
                     .sized(0.5F, 0.5F)
                     .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "granite_blast_volley")
                             .toString()));
+    public static RegistryObject<EntityType<TestDummyEntity>> TEST_DUMMY = ENTITIES.register("test_dummy", () ->
+            EntityType.Builder.<TestDummyEntity>of(TestDummyEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 1.975F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "test_dummy")
+                            .toString()));
+
+    public static RegistryObject<EntityType<BlockingTestDummyEntity>> BLOCKING_TEST_DUMMY = ENTITIES.register("blocking_test_dummy", () ->
+            EntityType.Builder.<BlockingTestDummyEntity>of(BlockingTestDummyEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 1.975F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "blocking_test_dummy")
+                            .toString()));
+
     public static RegistryObject<EntityType<VesselEntity>> VESSEL = ENTITIES.register("vessel", () ->
             EntityType.Builder.<VesselEntity>of(VesselEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F)
@@ -644,6 +656,8 @@ public class JJKEntities {
 
     @SubscribeEvent
     public static void onCreateEntityAttributes(EntityAttributeCreationEvent event) {
+        event.put(TEST_DUMMY.get(), TestDummyEntity.createAttributes().build());
+        event.put(BLOCKING_TEST_DUMMY.get(), TestDummyEntity.createAttributes().build());
         event.put(VESSEL.get(), VesselEntity.createAttributes().build());
         event.put(PUPPET.get(), PuppetEntity.createAttributes().build());
         event.put(TOJI_FUSHIGURO.get(), MakiZeninEntity.createAttributes().build());

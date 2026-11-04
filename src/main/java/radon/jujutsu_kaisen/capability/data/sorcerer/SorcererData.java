@@ -48,6 +48,7 @@ import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.config.ServerConfig;
 import radon.jujutsu_kaisen.entity.IncompleteDomainEntity;
+import radon.jujutsu_kaisen.entity.base.DomainExpansionEntity;
 import radon.jujutsu_kaisen.entity.base.ISorcerer;
 import radon.jujutsu_kaisen.network.PacketHandler;
 import radon.jujutsu_kaisen.item.JJKItems;
@@ -55,6 +56,7 @@ import radon.jujutsu_kaisen.item.cursed_tool.HitenStaffItem;
 import radon.jujutsu_kaisen.network.packet.c2s.UncopyAbilityC2SPacket;
 import radon.jujutsu_kaisen.network.packet.c2s.UnstealAbilityC2SPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncEnergyS2CPacket;
+import radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncVisualDataS2CPacket;
 import radon.jujutsu_kaisen.util.CuriosUtil;
@@ -116,6 +118,8 @@ public class SorcererData implements ISorcererData {
 
     private float energy;
     private float lastSyncedEnergy = Float.NaN;
+
+    private static final int VISUAL_ENERGY_INTERVAL = 10;
     private int lives;
     private int dashes = 0;
     private int shieldTicks = 0;
@@ -304,6 +308,14 @@ public class SorcererData implements ISorcererData {
         this.lastSyncedEnergy = this.energy;
 
         PacketHandler.sendToClient(new SyncEnergyS2CPacket(this.energy), player);
+    }
+
+    private void syncVisualEnergy() {
+        if (this.owner.level().isClientSide) return;
+        if (this.owner.tickCount % VISUAL_ENERGY_INTERVAL != 0) return;
+        if (!this.toggled.contains(JJKAbilities.CURSED_ENERGY_FLOW.get())) return;
+
+        PacketHandler.sendToTracking(new SyncVisualEnergyS2CPacket(this.owner.getUUID(), this.energy), this.owner);
     }
 
     private void sync() {
@@ -1342,7 +1354,7 @@ public class SorcererData implements ISorcererData {
         this.updateTickEvents();
         this.updatePuppetRegister();
 
-        if (!this.owner.level().isClientSide && this.grantDomains()) this.syncFull();
+        if (!this.owner.level().isClientSide && this.refreshUnlocks()) this.syncFull();
 
         this.updateToggled();
         this.updateChanneled();
@@ -1420,6 +1432,7 @@ public class SorcererData implements ISorcererData {
         }
 
         this.syncEnergy();
+        this.syncVisualEnergy();
 
         if (this.traits.contains(Trait.HEAVENLY_RESTRICTION)) {
 
@@ -1569,7 +1582,7 @@ public class SorcererData implements ISorcererData {
     private void updateIncompleteDomainBoost() {
         if (!(this.owner.level() instanceof ServerLevel)) return;
 
-        IncompleteDomainEntity domain = this.getSummonByClass(IncompleteDomainEntity.class);
+        DomainExpansionEntity domain = this.getSummonByClass(DomainExpansionEntity.class);
 
         boolean boosted = domain != null && !domain.isRemoved() && domain.isAlive()
                 && domain.isInsideBarrier(this.owner.blockPosition());
@@ -1631,6 +1644,107 @@ public class SorcererData implements ISorcererData {
     @Override
     public void unlock(Ability ability) {
         this.unlocked.add(ability);
+    }
+
+    private boolean revoke(String node, @Nullable Ability ability) {
+        if (!this.nodes.remove(node)) return false;
+
+        if (ability != null) this.unlocked.remove(ability);
+
+        return true;
+    }
+
+    private boolean revokeUnlocks() {
+        boolean changed = false;
+
+        if (!this.hasTrait(Trait.RCT_OUTPUT)) {
+            changed |= this.revoke(RCT_OUTPUT_NODE, JJKAbilities.OUTPUT_RCT.get());
+        }
+
+        if (!this.nodes.contains(RCT_OUTPUT_NODE)) {
+            changed |= this.revoke(RCT_OUTPUT_PURIFY_NODE, null);
+        }
+
+        if (!SorcererUtil.canSimpleDomain(this)) {
+            changed |= this.revoke(SIMPLE_DOMAIN_NODE, JJKAbilities.SIMPLE_DOMAIN.get());
+        }
+
+        if (!SorcererUtil.canEnlargeSimpleDomain(this)) {
+            changed |= this.revoke(ENLARGED_SIMPLE_DOMAIN_NODE, JJKAbilities.SIMPLE_DOMAIN_ENLARGEMENT.get());
+        }
+
+        if (!SorcererUtil.canQuickDraw(this)) {
+            changed |= this.revoke(QUICK_DRAW_NODE, JJKAbilities.QUICK_DRAW.get());
+        }
+
+        if (!SorcererUtil.canHollowWickerBasket(this)) {
+            changed |= this.revoke(HOLLOW_WICKER_BASKET_NODE, JJKAbilities.HOLLOW_WICKER_BASKET.get());
+        }
+
+        if (!SorcererUtil.canCursedWomb(this)) {
+            changed |= this.revoke(CURSED_ENERGY_BOMB_NODE, JJKAbilities.CURSED_ENERGY_BOMB.get());
+            changed |= this.revoke(CURSED_ENERGY_BLAST_NODE, JJKAbilities.CURSED_ENERGY_BLAST.get());
+        }
+
+        if (!this.nodes.contains(SIMPLE_DOMAIN_NODE)) {
+            changed |= this.revoke(FALLING_BLOSSOM_NODE, JJKAbilities.FALLING_BLOSSOM_EMOTION.get());
+        }
+
+        return changed;
+    }
+
+    private boolean refreshUnlocks() {
+        boolean changed = false;
+
+        changed |= this.unlockModerate();
+        changed |= this.unlockSimpleDomain();
+        changed |= this.unlockSimpleDomainMastery();
+        changed |= this.unlockFuga();
+        changed |= this.unlockTechniqueNodes();
+        changed |= this.unlockDomain();
+        changed |= this.grantDomains();
+        changed |= this.unlockRefinement();
+        changed |= this.unlockOutput();
+
+        return changed;
+    }
+
+    @Override
+    public void unlockAllNodes() {
+        this.blackFlashed = true;
+
+        this.nodes.add(CE2_NODE);
+        this.nodes.add(BARRIER_NODE);
+        this.nodes.add(CE3_NODE);
+        this.nodes.add(RCT_NODE);
+
+        this.unlocked.add(JJKAbilities.RCT1.get());
+
+        this.efficiency = CE_MAX;
+        this.efficiencyModerate = CE2_MAX;
+        this.efficiencyAdvanced = CE3_MAX;
+        this.simpleDomainMastery = SIMPLE_DOMAIN_MAX;
+        this.techniqueMastery = TECHNIQUE_MASTERY_MAX;
+        this.refinement = Math.max(this.refinement, OPEN_DOMAIN_REFINEMENT);
+
+        if (this.nodes.add(VEIL_NODE)) {
+            this.unlocked.add(JJKAbilities.VEIL.get());
+            this.unlocked.add(JJKAbilities.QUICK_VEIL_CONFIG.get());
+        }
+
+        this.setReverseEfficiency(RCT_MAX);
+
+        this.unlockModerate();
+        this.unlockSimpleDomain();
+        this.unlockSimpleDomainMastery();
+        this.unlockFuga();
+        this.unlockTechniqueNodes();
+        this.unlockDomain();
+        this.grantDomains();
+        this.unlockRefinement();
+        this.unlockOutput();
+
+        this.syncFull();
     }
 
     @Override
@@ -2160,12 +2274,16 @@ public class SorcererData implements ISorcererData {
     public void addTrait(Trait trait) {
         this.traits.add(trait);
         this.sync();
+
+        if (this.refreshUnlocks()) this.syncFull();
     }
 
     @Override
     public void addTraits(List<Trait> traits) {
         this.traits.addAll(traits);
         this.sync();
+
+        if (this.refreshUnlocks()) this.syncFull();
     }
 
     @Override
@@ -2175,6 +2293,8 @@ public class SorcererData implements ISorcererData {
             this.hasWombAwakened = false;
         }
         this.sync();
+
+        if (this.revokeUnlocks()) this.syncFull();
     }
 
     @Override

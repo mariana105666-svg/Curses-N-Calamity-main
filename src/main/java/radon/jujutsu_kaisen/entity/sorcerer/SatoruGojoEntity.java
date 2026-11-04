@@ -43,6 +43,11 @@ public class SatoruGojoEntity extends SorcererEntity {
         return SorcererGrade.SPECIAL_GRADE.getRequiredExperience() * 3.5F;
     }
 
+    @Override
+    public float getRefinement() {
+        return ISorcererData.OPEN_DOMAIN_REFINEMENT;
+    }
+
      public static AttributeSupplier.Builder createAttributes() {
         return SorcererEntity.createAttributes()
                 .add(Attributes.ATTACK_DAMAGE)

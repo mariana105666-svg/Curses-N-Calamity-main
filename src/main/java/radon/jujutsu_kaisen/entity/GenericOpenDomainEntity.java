@@ -35,7 +35,7 @@ import java.util.UUID;
 public class GenericOpenDomainEntity extends OpenDomainExpansionEntity {
     private static final int TICKS_PER_RING = 2;
 
-    public static final int MAX_RADIUS = 96;
+    public static final int MAX_RADIUS = 112;
 
     private static final int MAX_GROUND_SEARCH = 40;
 

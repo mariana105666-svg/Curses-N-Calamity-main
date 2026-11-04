@@ -39,7 +39,7 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 import java.util.List;
 
 public abstract class DomainExpansion extends Ability implements Ability.IToggled {
-    public static final float OPEN_DOMAIN_RADIUS_MULTIPLIER = 1.5F;
+    public static final float OPEN_DOMAIN_BASE_RADIUS = 112.0F;
 
     @Override
     public boolean isScalable(LivingEntity owner) {
@@ -221,12 +221,9 @@ public abstract class DomainExpansion extends Ability implements Ability.IToggle
                 domain = this.createOpenBarrier(owner);
 
                 if (domain == null) {
-                    float base = cap.isOpenDomain()
-                            ? closedDomain.getSize() * (float) cap.getDomainConfig(DomainConfiguration.OPEN_DOMAIN_SIZE)
-                            : closedDomain.getRadius(owner);
+                    float base = OPEN_DOMAIN_BASE_RADIUS * (float) cap.getDomainConfig(DomainConfiguration.OPEN_DOMAIN_SIZE);
 
-                    int radius = Math.min(GenericOpenDomainEntity.MAX_RADIUS,
-                            Math.round(base * OPEN_DOMAIN_RADIUS_MULTIPLIER));
+                    int radius = Math.min(GenericOpenDomainEntity.MAX_RADIUS, Math.round(base));
                     // getBounds() halves the height, so double it to match the spherical radius
                     int height = radius * 2;
                     domain = new GenericOpenDomainEntity(owner, this, radius, height);

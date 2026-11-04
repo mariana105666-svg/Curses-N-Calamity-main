@@ -18,11 +18,20 @@ import radon.jujutsu_kaisen.ability.base.Ability;
 import radon.jujutsu_kaisen.entity.JJKEntities;
 
 public class MaximumGraniteBeamEntity extends GraniteBlastEntity {
+    private static final java.util.Map<java.util.UUID, Long> STEERING = new java.util.HashMap<>();
+
+    public static boolean isSteering(net.minecraft.world.entity.LivingEntity owner) {
+        Long last = STEERING.get(owner.getUUID());
+
+        return last != null && owner.level().getGameTime() - last <= 1L;
+    }
+
     public static final double RANGE = 80.0D;
 
     private static final float WIDTH = 4.0F;
 
-    private static final float DAMAGE = 8.0F;
+    private static final float TOTAL = 103.3125F;
+    private static final float JITTER = 0.2F;
 
     private static final int DURATION = 10 * 20;
 
@@ -76,7 +85,11 @@ public class MaximumGraniteBeamEntity extends GraniteBlastEntity {
 
     @Override
     protected float getBaseDamage() {
-        return DAMAGE * this.share();
+        if (!this.on) return 0.0F;
+
+        float jitter = 1.0F + (this.random.nextFloat() * 2.0F - 1.0F) * JITTER;
+
+        return (TOTAL / (this.getDuration() + 1)) * this.share() * jitter;
     }
 
     @Override
@@ -164,6 +177,8 @@ public class MaximumGraniteBeamEntity extends GraniteBlastEntity {
 
         if (this.getOwner() instanceof LivingEntity owner) {
             owner.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, ROOTED, false, false, false));
+
+            STEERING.put(owner.getUUID(), this.level().getGameTime());
         }
     }
 

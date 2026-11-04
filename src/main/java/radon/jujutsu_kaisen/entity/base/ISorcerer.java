@@ -76,8 +76,18 @@ public interface ISorcerer {
 
     JujutsuType getJujutsuType();
 
+    default float getRefinement() {
+        SorcererGrade grade = SorcererUtil.getGrade(this.getExperience());
+
+        if (grade.ordinal() >= SorcererGrade.SPECIAL_GRADE.ordinal()) return 300.0F;
+        if (grade.ordinal() >= SorcererGrade.GRADE_1.ordinal()) return 150.0F;
+
+        return 0.0F;
+    }
+
     default void init(ISorcererData data) {
         data.setExperience(this.getExperience());
+        data.setRefinement(this.getRefinement());
         data.setTechnique(this.getTechnique());
         data.setAdditional(this.getAdditional());
         data.setNature(this.getNature());

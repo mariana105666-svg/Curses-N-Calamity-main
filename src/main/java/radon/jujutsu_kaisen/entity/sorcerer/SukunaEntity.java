@@ -30,6 +30,7 @@ import radon.jujutsu_kaisen.ability.base.Summon;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.capability.data.sorcerer.CursedTechnique;
+import radon.jujutsu_kaisen.capability.data.sorcerer.DomainConfiguration;
 import radon.jujutsu_kaisen.capability.data.sorcerer.JujutsuType;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.capability.data.ten_shadows.ITenShadowsData;
@@ -53,6 +54,8 @@ public class SukunaEntity extends SorcererEntity {
     private UUID ownerUUID;
     @Nullable
     private LivingEntity cachedOwner;
+
+    protected static final int OPEN_DOMAIN_FINGERS = 15;
 
     protected int fingers;
     private boolean vessel;
@@ -309,10 +312,20 @@ public class SukunaEntity extends SorcererEntity {
         this.entityData.get(DATA_PLAYER).ifPresent(player -> pCompound.put("player", player));
     }
 
+    @Override
+    public float getRefinement() {
+        return ISorcererData.OPEN_DOMAIN_REFINEMENT;
+    }
+
      @Override
     public void init(ISorcererData data) {
         super.init(data);
         data.setAdditionalEnergy( (data.getMaxEnergy() * 0.8F) * (this.fingers / 20) );
+
+        if (this.fingers >= OPEN_DOMAIN_FINGERS) {
+            data.unlockNode(ISorcererData.OPEN_DOMAIN_NODE);
+            data.setDomainConfig(DomainConfiguration.OPEN_DOMAIN, true);
+        }
     }
 
     @Override
