@@ -28,7 +28,10 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public abstract class BeamEntity extends JujutsuProjectile {
@@ -48,6 +51,9 @@ public abstract class BeamEntity extends JujutsuProjectile {
     public float prevPitch;
 
     public int animation;
+
+    private final Map<Integer, Float> accumulated = new HashMap<>();
+    private final Map<Integer, Integer> accumulatedTicks = new HashMap<>();
 
     protected BeamEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
@@ -75,6 +81,43 @@ public abstract class BeamEntity extends JujutsuProjectile {
     protected abstract int getDuration();
 
     public abstract int getCharge();
+
+    protected int getDamageInterval() {
+        return 1;
+    }
+
+    private void accumulate(Entity entity, float amount) {
+        if (amount <= 0.0F) return;
+
+        this.accumulated.merge(entity.getId(), amount, Float::sum);
+        this.accumulatedTicks.merge(entity.getId(), 1, Integer::sum);
+    }
+
+    private void flush(@Nullable LivingEntity owner, boolean force) {
+        if (this.accumulated.isEmpty()) return;
+
+        int interval = this.getDamageInterval();
+
+        Iterator<Map.Entry<Integer, Float>> iterator = this.accumulated.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Map.Entry<Integer, Float> entry = iterator.next();
+
+            if (!force && this.accumulatedTicks.getOrDefault(entry.getKey(), 0) < interval) continue;
+
+            Entity entity = this.level().getEntity(entry.getKey());
+
+            iterator.remove();
+            this.accumulatedTicks.remove(entry.getKey());
+
+            if (entity == null) continue;
+            if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, this.getSource()), entry.getValue())) continue;
+
+            if (this.causesFire()) {
+                entity.setSecondsOnFire(5);
+            }
+        }
+    }
 
     protected boolean causesFire() {
         return false;
@@ -163,12 +206,11 @@ public abstract class BeamEntity extends JujutsuProjectile {
 
                 for (Entity entity : entities) {
                     if (entity == owner) continue;
-                    if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, this.getSource()), this.getDamage() * this.getPower())) continue;
 
-                    if (this.causesFire()) {
-                        entity.setSecondsOnFire(5);
-                    }
+                    this.accumulate(entity, this.getDamage() * this.getPower());
                 }
+
+                this.flush(owner, false);
 
                 if (!this.level().isClientSide) {
                     double radius = this.getDestructionRadius();
@@ -214,6 +256,10 @@ public abstract class BeamEntity extends JujutsuProjectile {
                 }
             }
             if (this.getTime() - this.getCharge() >= this.getDuration()) {
+                if (this.on) {
+                    this.flush(owner, true);
+                }
+
                 this.on = false;
             }
         }

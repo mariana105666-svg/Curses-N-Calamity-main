@@ -219,14 +219,10 @@ public class DomainBarrierEntity extends Entity implements IDomainBarrier {
        
        
         this.invulnTick = this.getTime();
-                System.out.println("hurting1");
-                System.out.println("max hp: " + this.getMaxHealth());
-                        System.out.println("hp remaining: " + this.getHealth());
 
         this.setHealth(this.getHealth() - pAmount);
  
         float ratio = this.getHealth() / this.getMaxHealth();
-        System.out.println("ratio: " + ratio );
         if (ratio == 0) {
              entity.level().playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.GLASS_BREAK, SoundSource.MASTER, 2.0F, 1.0F   );
         }
@@ -238,7 +234,6 @@ public class DomainBarrierEntity extends Entity implements IDomainBarrier {
                     pitch);
              //entity.level().playSound(null, pos.getX(), pos.getY(), pos.getZ(), JJKSounds.THUMP.get(), SoundSource.MASTER, 1.5F + (0.1F * ((ratio)/2) ), 1.0F + (1.0F - (ratio))  );
         }
-                        System.out.println(this.getHealth());
         return true;
     }
 
@@ -547,7 +542,6 @@ public class DomainBarrierEntity extends Entity implements IDomainBarrier {
                     }
                 }
             if (!stillWithin) {
-                System.out.println("positionback");
                 entity.teleportTo(pos.x, pos.y, pos.z);
             }
         }

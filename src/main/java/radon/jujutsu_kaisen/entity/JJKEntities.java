@@ -505,6 +505,71 @@ public class JJKEntities {
                     .sized(1.0F, 1.0F)
                     .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "lava_rock")
                             .toString()));
+    public static RegistryObject<EntityType<LiquidMetalSpearProjectile>> LIQUID_METAL_SPEAR = ENTITIES.register("liquid_metal_spear", () ->
+            EntityType.Builder.<LiquidMetalSpearProjectile>of(LiquidMetalSpearProjectile::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "liquid_metal_spear")
+                            .toString()));
+    public static RegistryObject<EntityType<LiquidCrushProjectile>> LIQUID_CRUSH_SHOT = ENTITIES.register("liquid_crush_shot", () ->
+            EntityType.Builder.<LiquidCrushProjectile>of(LiquidCrushProjectile::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "liquid_crush_shot")
+                            .toString()));
+    public static RegistryObject<EntityType<LiquidCrushEntity>> LIQUID_CRUSH = ENTITIES.register("liquid_crush", () ->
+            EntityType.Builder.<LiquidCrushEntity>of(LiquidCrushEntity::new, MobCategory.MISC)
+                    .sized(2.5F, 2.5F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "liquid_crush")
+                            .toString()));
+    public static RegistryObject<EntityType<MetalSpikeEntity>> METAL_SPIKE = ENTITIES.register("metal_spike", () ->
+            EntityType.Builder.<MetalSpikeEntity>of(MetalSpikeEntity::new, MobCategory.MISC)
+                    .sized(1.8F, 7.0F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "metal_spike")
+                            .toString()));
+    public static RegistryObject<EntityType<TrueSphereEntity>> TRUE_SPHERE = ENTITIES.register("true_sphere", () ->
+            EntityType.Builder.<TrueSphereEntity>of(TrueSphereEntity::new, MobCategory.MISC)
+                    .sized(4.0F, 4.0F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "true_sphere")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.ConvergenceOrbEntity>> CONVERGENCE_ORB = ENTITIES.register("convergence_orb", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.ConvergenceOrbEntity>of(radon.jujutsu_kaisen.entity.effect.ConvergenceOrbEntity::new, MobCategory.MISC)
+                    .sized(0.15F, 0.15F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "convergence_orb")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.SlicingExorcismStreamEntity>> SLICING_EXORCISM_STREAM = ENTITIES.register("slicing_exorcism_stream", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.SlicingExorcismStreamEntity>of(radon.jujutsu_kaisen.entity.effect.SlicingExorcismStreamEntity::new, MobCategory.MISC)
+                    .sized(3.4F, 3.4F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "slicing_exorcism_stream")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.CrimsonBindingEntity>> CRIMSON_BINDING = ENTITIES.register("crimson_binding", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.CrimsonBindingEntity>of(radon.jujutsu_kaisen.entity.effect.CrimsonBindingEntity::new, MobCategory.MISC)
+                    .sized(6.2F, 6.2F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "crimson_binding")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity>> WING_KING_BEAM = ENTITIES.register("wing_king_beam", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity>of(radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 1.2F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "wing_king_beam")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.PiercingBloodEntity>> PIERCING_BLOOD = ENTITIES.register("piercing_blood", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.PiercingBloodEntity>of(radon.jujutsu_kaisen.entity.effect.PiercingBloodEntity::new, MobCategory.MISC)
+                    .sized(4.0F, 4.0F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "piercing_blood")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.BloodChakramEntity>> BLOOD_CHAKRAM = ENTITIES.register("blood_chakram", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.BloodChakramEntity>of(radon.jujutsu_kaisen.entity.effect.BloodChakramEntity::new, MobCategory.MISC)
+                    .sized(1.1F, 1.1F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "blood_chakram")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.BloodCaltropEntity>> BLOOD_CALTROP = ENTITIES.register("blood_caltrop", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.BloodCaltropEntity>of(radon.jujutsu_kaisen.entity.effect.BloodCaltropEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 0.6F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "blood_caltrop")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.BloodBurstEntity>> BLOOD_BURST = ENTITIES.register("blood_burst", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.BloodBurstEntity>of(radon.jujutsu_kaisen.entity.effect.BloodBurstEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "blood_burst")
+                            .toString()));
     public static RegistryObject<EntityType<LightningEntity>> LIGHTNING = ENTITIES.register("lightning", () ->
             EntityType.Builder.<LightningEntity>of(LightningEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)

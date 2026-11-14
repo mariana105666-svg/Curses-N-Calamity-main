@@ -14,6 +14,7 @@ import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import radon.jujutsu_kaisen.client.visual.base.IVisual;
 import radon.jujutsu_kaisen.config.ConfigHolder;
+import radon.jujutsu_kaisen.entity.curse.RikaEntity;
 import radon.jujutsu_kaisen.item.JJKItems;
 import radon.jujutsu_kaisen.util.CuriosUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
@@ -54,7 +55,9 @@ public class CursedEnergyVisual implements IVisual {
 
         float scale = data.channeled == JJKAbilities.CURSED_ENERGY_SHIELD.get() ? 1.5F : 1.0F;
 
-        float density = Math.max(1.0F, REFERENCE_DENSITY * data.energy / REFERENCE_ENERGY);
+        float raw = Math.max(1.0F, REFERENCE_DENSITY * data.energy / REFERENCE_ENERGY);
+        float density = entity instanceof RikaEntity ? Math.min(raw, REFERENCE_DENSITY) : raw;
+
         float reach = Math.max(1.0F, (float) Math.pow(density, 1.0D / 3.0D) * REACH_BIAS);
 
         RandomSource random = RANDOM.get();

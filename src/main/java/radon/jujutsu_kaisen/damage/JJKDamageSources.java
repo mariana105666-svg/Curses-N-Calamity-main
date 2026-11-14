@@ -21,6 +21,8 @@ public class JJKDamageSources {
     public static final ResourceKey<DamageType> SOUL = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "soul"));
     public static final ResourceKey<DamageType> SELF = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "self"));
     public static final ResourceKey<DamageType> SPLIT_SOUL_KATANA = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "split_soul_katana"));
+    public static final ResourceKey<DamageType> BLOOD_LOSS = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "blood_loss"));
+    public static final ResourceKey<DamageType> THROMBOSIS = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "thrombosis"));
 
     public static JujutsuDamageSource jujutsuAttack(LivingEntity source, @Nullable Ability ability) {
         RegistryAccess registry = source.level().registryAccess();
@@ -56,6 +58,22 @@ public class JJKDamageSources {
         RegistryAccess registry = source.level().registryAccess();
         Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
         return new DamageSource(types.getHolderOrThrow(SPLIT_SOUL_KATANA), source);
+    }
+
+    public static DamageSource bloodLoss(LivingEntity source) {
+        RegistryAccess registry = source.level().registryAccess();
+        Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
+        return new DamageSource(types.getHolderOrThrow(BLOOD_LOSS));
+    }
+
+    public static DamageSource thrombosis(LivingEntity source) {
+        RegistryAccess registry = source.level().registryAccess();
+        Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
+        return new DamageSource(types.getHolderOrThrow(THROMBOSIS));
+    }
+
+    public static boolean isBlood(DamageSource source) {
+        return source.is(BLOOD_LOSS) || source.is(THROMBOSIS);
     }
 
     public static class JujutsuDamageSource extends DamageSource {

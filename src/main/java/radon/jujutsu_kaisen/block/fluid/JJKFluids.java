@@ -21,6 +21,15 @@ public class JJKFluids {
             JJKFluidTypes.CHIMERA_SHADOW_GARDEN, CHIMERA_SHADOW_GARDEN_SOURCE, CHIMERA_SHADOW_GARDEN_FLOWING)
             .block(JJKBlocks.CHIMERA_SHADOW_GARDEN);
 
+    public static final RegistryObject<FlowingFluid> BLOOD_SOURCE = FLUIDS.register("blood_source",
+            () -> new BloodFluid.Source(JJKFluids.BLOOD_PROPERTIES));
+    public static final RegistryObject<FlowingFluid> BLOOD_FLOWING = FLUIDS.register("blood_flowing",
+            () -> new BloodFluid.Flowing(JJKFluids.BLOOD_PROPERTIES));
+
+    public static final ForgeFlowingFluid.Properties BLOOD_PROPERTIES = new ForgeFlowingFluid.Properties(
+            JJKFluidTypes.BLOOD, BLOOD_SOURCE, BLOOD_FLOWING)
+            .block(JJKBlocks.BLOOD);
+
     public static final RegistryObject<FlowingFluid> FAKE_WATER_SOURCE = FLUIDS.register("fake_water_source",
             () -> new FakeWaterFluid.Source(JJKFluids.FAKE_WATER_PROPERTIES));
     public static final RegistryObject<FlowingFluid> FAKE_WATER_FLOWING = FLUIDS.register("fake_water_flowing",

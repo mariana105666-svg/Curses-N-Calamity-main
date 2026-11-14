@@ -74,14 +74,12 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
                 PoseResolver.resolveForLimb(data.activePoses, limb
                 );
             if (target != null) {
-                System.out.println("applying transformation");
                 PoseApplier.applyTransform(model, limb, target);
                 poseHappened = true;
             }
         }
         if (poseHappened && !data.traits.contains(Trait.PERFECT_BODY)) {
 
-            System.out.println("got pose");
             // this.leftArmPose  = HumanoidModel.ArmPose.EMPTY;
             // this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
             //pose.pose.apply(model, data, pose);

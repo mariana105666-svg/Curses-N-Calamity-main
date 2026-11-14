@@ -56,6 +56,8 @@ public class JJKItems {
             () -> new ArmBladeItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> SWORD_ARMS = ITEMS.register("sword_arms",
             () -> new radon.jujutsu_kaisen.item.armor.SwordArmsItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static RegistryObject<ArmorItem> INSECT_ARMOR = ITEMS.register("insect_armor",
+            () -> new radon.jujutsu_kaisen.item.armor.InsectArmorItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> GUN = ITEMS.register("gun",
             () -> new GunItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> HORSE_LEGS = ITEMS.register("horse_legs",
@@ -93,6 +95,10 @@ public class JJKItems {
 
     public static RegistryObject<Item> SORCERER_FLESH = ITEMS.register("sorcerer_flesh",
             () -> new SorcererFleshItem(new Item.Properties().food(JJKFoods.SORCERER_FLESH)));
+    public static RegistryObject<Item> BLOOD_EDGE = ITEMS.register("blood_edge",
+            () -> new BloodEdgeItem(JJKTiers.CURSED_TOOL, 8, -2.2F, new Item.Properties().stacksTo(1).fireResistant()));
+    public static RegistryObject<Item> BLOOD_BAG = ITEMS.register("blood_bag",
+            () -> new BloodBagItem(new Item.Properties().stacksTo(16)));
     public static RegistryObject<Item> CURSE_FLESH = ITEMS.register("curse_flesh",
             () -> new CurseFleshItem(new Item.Properties().food(JJKFoods.CURSE_FLESH)));
     public static RegistryObject<Item> MERGED_FLESH = ITEMS.register("merged_flesh",

@@ -140,9 +140,11 @@ public class QuickDash extends Dash {
 
         HitResult hit = RotationUtil.getLookAtHit(owner, getRange(owner));
 
+        boolean converged = radon.jujutsu_kaisen.blood.ConvergenceHandler.consume(owner);
+
         float power = Math.min(MAX_DASH,
                 DASH * (1.0F + this.getPower(owner) * 0.1F));
-        if (!owner.isShiftKeyDown()) {
+        if (!owner.isShiftKeyDown() && !converged) {
             power*=0.55f;
         }
 

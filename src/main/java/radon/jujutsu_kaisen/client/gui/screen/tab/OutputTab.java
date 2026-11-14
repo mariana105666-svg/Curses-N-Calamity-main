@@ -37,6 +37,13 @@ public class OutputTab extends JJKTab {
 
     private double previous = Double.NaN;
 
+    private static final int EXTRA_HEIGHT = 28;
+
+    @Override
+    public int extraHeight() {
+        return EXTRA_HEIGHT;
+    }
+
     public OutputTab(Minecraft minecraft, JujutsuScreen screen, JJKTabType type, int index, int page) {
         super(minecraft, screen, type, index, page, Items.COMPARATOR.getDefaultInstance(), TITLE, BACKGROUND, false);
     }
@@ -135,8 +142,8 @@ public class OutputTab extends JJKTab {
 
         if (this.minecraft == null) return;
 
-        int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
-        int j = (this.screen.height - JujutsuScreen.WINDOW_HEIGHT) / 2;
+        int i = this.screen.windowLeft();
+        int j = this.screen.windowTop();
 
         int xOffset = i + (JujutsuScreen.WINDOW_WIDTH - JujutsuScreen.WINDOW_INSIDE_WIDTH);
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);
@@ -153,8 +160,8 @@ public class OutputTab extends JJKTab {
     public void addWidgets() {
         if (this.minecraft == null || this.minecraft.player == null) return;
 
-        int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
-        int j = (this.screen.height - JujutsuScreen.WINDOW_HEIGHT) / 2;
+        int i = this.screen.windowLeft();
+        int j = this.screen.windowTop();
 
         int xOffset = i + (JujutsuScreen.WINDOW_WIDTH - JujutsuScreen.WINDOW_INSIDE_WIDTH);
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);

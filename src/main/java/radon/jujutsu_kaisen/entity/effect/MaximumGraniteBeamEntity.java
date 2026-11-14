@@ -33,6 +33,8 @@ public class MaximumGraniteBeamEntity extends GraniteBlastEntity {
     private static final float TOTAL = 103.3125F;
     private static final float JITTER = 0.2F;
 
+    private static final int DAMAGE_INTERVAL = 10;
+
     private static final int DURATION = 10 * 20;
 
     private static final int WIND_UP = 20;
@@ -90,6 +92,11 @@ public class MaximumGraniteBeamEntity extends GraniteBlastEntity {
         float jitter = 1.0F + (this.random.nextFloat() * 2.0F - 1.0F) * JITTER;
 
         return (TOTAL / (this.getDuration() + 1)) * this.share() * jitter;
+    }
+
+    @Override
+    protected int getDamageInterval() {
+        return DAMAGE_INTERVAL;
     }
 
     @Override

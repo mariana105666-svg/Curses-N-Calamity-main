@@ -143,6 +143,75 @@ public class ServerConfig {
     public final ForgeConfigSpec.IntValue outputRCTCost;
     public final ForgeConfigSpec.IntValue maximumCopiedTechniques;
     public final ForgeConfigSpec.IntValue maximumStolenTechniques;
+    public final ForgeConfigSpec.DoubleValue constructionMarkup;
+    public final ForgeConfigSpec.DoubleValue constructionBaseValue;
+    public final ForgeConfigSpec.BooleanValue constructionRequireRecipeBook;
+    public final ForgeConfigSpec.DoubleValue constructionLearnExperience;
+    public final ForgeConfigSpec.DoubleValue constructionMakeExperience;
+    public final ForgeConfigSpec.DoubleValue constructionEnchantmentCost;
+    public final ForgeConfigSpec.DoubleValue constructionPotionMultiplier;
+    public final ForgeConfigSpec.DoubleValue constructionPotionBase;
+    public final ForgeConfigSpec.IntValue constructionLearnRange;
+    public final ForgeConfigSpec.IntValue liquidMetalRequirement;
+    public final ForgeConfigSpec.DoubleValue liquidShieldReduction;
+    public final ForgeConfigSpec.DoubleValue liquidShieldDrain;
+    public final ForgeConfigSpec.DoubleValue liquidShieldCostPerDamage;
+    public final ForgeConfigSpec.DoubleValue liquidMetalCost;
+    public final ForgeConfigSpec.DoubleValue insectArmorDamage;
+    public final ForgeConfigSpec.DoubleValue insectArmorDefence;
+    public final ForgeConfigSpec.DoubleValue insectArmorSpeed;
+    public final ForgeConfigSpec.DoubleValue trueSphereDrain;
+    public final ForgeConfigSpec.DoubleValue bloodEdgeDrain;
+    public final ForgeConfigSpec.DoubleValue bloodEdgeHealth;
+    public final ForgeConfigSpec.DoubleValue bloodEdgeDamage;
+    public final ForgeConfigSpec.DoubleValue bloodEdgeSpeed;
+    public final ForgeConfigSpec.DoubleValue bloodStreamCost;
+    public final ForgeConfigSpec.DoubleValue bloodStreamDamage;
+    public final ForgeConfigSpec.DoubleValue bloodBindingCost;
+    public final ForgeConfigSpec.DoubleValue bloodBindingHealth;
+    public final ForgeConfigSpec.IntValue bloodBindingDuration;
+    public final ForgeConfigSpec.DoubleValue bloodWavesDrain;
+    public final ForgeConfigSpec.DoubleValue bloodWavesDamage;
+    public final ForgeConfigSpec.DoubleValue bloodWavesSelfDamage;
+    public final ForgeConfigSpec.DoubleValue bloodWingKingCost;
+    public final ForgeConfigSpec.DoubleValue bloodWingKingHealth;
+    public final ForgeConfigSpec.DoubleValue bloodWingKingDamage;
+    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleDrain;
+    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleHealth;
+    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleSpeed;
+    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleDamage;
+    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleDefence;
+    public final ForgeConfigSpec.DoubleValue bloodStackDrain;
+    public final ForgeConfigSpec.DoubleValue bloodStackSpeed;
+    public final ForgeConfigSpec.DoubleValue bloodStackDamage;
+    public final ForgeConfigSpec.DoubleValue bloodStackDefence;
+    public final ForgeConfigSpec.DoubleValue bloodClotMax;
+    public final ForgeConfigSpec.DoubleValue bloodClotRise;
+    public final ForgeConfigSpec.DoubleValue bloodClotDecay;
+    public final ForgeConfigSpec.DoubleValue bloodClotDamage;
+    public final ForgeConfigSpec.DoubleValue bloodConvergenceCost;
+    public final ForgeConfigSpec.DoubleValue bloodConvergenceHealth;
+    public final ForgeConfigSpec.IntValue bloodConvergenceMax;
+    public final ForgeConfigSpec.DoubleValue bloodHomingCost;
+    public final ForgeConfigSpec.DoubleValue bloodHomingHealth;
+    public final ForgeConfigSpec.DoubleValue bloodHomingDamage;
+    public final ForgeConfigSpec.DoubleValue bloodHomingRange;
+    public final ForgeConfigSpec.DoubleValue bloodHomingStrength;
+    public final ForgeConfigSpec.DoubleValue bloodHealthTierCost;
+    public final ForgeConfigSpec.DoubleValue bloodDeathPaintingTierCost;
+    public final ForgeConfigSpec.DoubleValue bloodBagHealthCost;
+    public final ForgeConfigSpec.DoubleValue bloodPiercingCost;
+    public final ForgeConfigSpec.DoubleValue bloodPiercingDamage;
+    public final ForgeConfigSpec.DoubleValue bloodChakramCost;
+    public final ForgeConfigSpec.DoubleValue bloodChakramDamage;
+    public final ForgeConfigSpec.DoubleValue bloodLaunchCost;
+    public final ForgeConfigSpec.DoubleValue bloodSupernovaCost;
+    public final ForgeConfigSpec.DoubleValue bloodSupernovaDamage;
+    public final ForgeConfigSpec.DoubleValue bloodCaltropCost;
+    public final ForgeConfigSpec.DoubleValue bloodCaltropDamage;
+    public final ForgeConfigSpec.DoubleValue bloodPoisonDamage;
+    public final ForgeConfigSpec.IntValue bloodPoisonDuration;
+    public final ForgeConfigSpec.DoubleValue trueSphereDamage;
     public final ForgeConfigSpec.ConfigValue<List<? extends String>> unlockableSorcererTechniques;
     public final ForgeConfigSpec.ConfigValue<List<? extends String>> unlockableCursedSpiritTechniques;
     public final ForgeConfigSpec.ConfigValue<List<? extends String>> sorcererTraitList;
@@ -571,6 +640,8 @@ public class ServerConfig {
                                 CursedTechnique.RATIO.name(),
                                 CursedTechnique.MYTHICAL_BEAST_AMBER.name(),
                                 CursedTechnique.CURSED_ENERGY_DISCHARGE.name(),
+                                CursedTechnique.CONSTRUCTION.name(),
+                                CursedTechnique.BLOOD_MANIPULATION.name(),
                                 CursedTechnique.TECHNIQUELESS.name()
                         ),
                         ignored -> true
@@ -595,6 +666,8 @@ public class ServerConfig {
                                 CursedTechnique.RATIO.name(),
                                 CursedTechnique.MYTHICAL_BEAST_AMBER.name(),
                                 CursedTechnique.CURSED_ENERGY_DISCHARGE.name(),
+                                CursedTechnique.CONSTRUCTION.name(),
+                                CursedTechnique.BLOOD_MANIPULATION.name(),
                                 CursedTechnique.TECHNIQUELESS.name()
                         ),
                         ignored -> true
@@ -678,6 +751,216 @@ public class ServerConfig {
         this.deathPaintingWeight = builder.comment("Weight of having been born as a Death Painting (lower value = rarer)")
                 .translation("config.jujutsu_kaisen.death_painting_weight")
                 .defineInRange("deathPaintingWeight", 16, 0, 1000000);
+        builder.pop();
+
+        builder.comment("Construction").push("construction");
+        this.constructionMarkup = builder.comment("The percentage added to the cursed energy price of an item for every process involved in making it")
+                .translation("config.jujutsu_kaisen.construction_markup")
+                .defineInRange("constructionMarkup", 5.0D, 0.0D, 1000.0D);
+        this.constructionBaseValue = builder.comment("The cursed energy price of an item that has no recipe and no price assigned by a datapack")
+                .translation("config.jujutsu_kaisen.construction_base_value")
+                .defineInRange("constructionBaseValue", 48.0D, 0.0D, 1000000.0D);
+        this.constructionRequireRecipeBook = builder.comment("When enabled only items unlocked in the recipe book may be constructed, everything else has to be seen or held first (disable this if you turn off recipe book syncing)")
+                .translation("config.jujutsu_kaisen.construction_require_recipe_book")
+                .define("constructionRequireRecipeBook", true);
+        this.constructionLearnExperience = builder.comment("The experience needed to learn an item, as a multiple of that item's cursed energy price (0 disables the requirement)")
+                .translation("config.jujutsu_kaisen.construction_learn_experience")
+                .defineInRange("constructionLearnExperience", 0.0D, 0.0D, 1000000.0D);
+        this.constructionMakeExperience = builder.comment("The experience needed to construct an item, as a multiple of that item's cursed energy price (0 disables the requirement)")
+                .translation("config.jujutsu_kaisen.construction_make_experience")
+                .defineInRange("constructionMakeExperience", 0.0D, 0.0D, 1000000.0D);
+        this.constructionEnchantmentCost = builder.comment("The cursed energy added for a level one common enchantment, scaled up for rarer enchantments and by the square of the level")
+                .translation("config.jujutsu_kaisen.construction_enchantment_cost")
+                .defineInRange("constructionEnchantmentCost", 64.0D, 0.0D, 1000000.0D);
+        this.constructionPotionMultiplier = builder.comment("The cursed energy price of every brewed potion, splash potion, lingering potion and tipped arrow is multiplied by this")
+                .translation("config.jujutsu_kaisen.construction_potion_multiplier")
+                .defineInRange("constructionPotionMultiplier", 8.0D, 0.0D, 1000000.0D);
+        this.constructionPotionBase = builder.comment("The cursed energy added to every brewed potion after the multiplier, so that even cheaply brewed effects are costly (tipped arrows carry an eighth of it each)")
+                .translation("config.jujutsu_kaisen.construction_potion_base")
+                .defineInRange("constructionPotionBase", 96.0D, 0.0D, 1000000.0D);
+        this.liquidMetalRequirement = builder.comment("How many metal items have to be made with Item Construction before Liquid Metal is unlocked (0 makes it available immediately)")
+                .translation("config.jujutsu_kaisen.liquid_metal_requirement")
+                .defineInRange("liquidMetalRequirement", 0, 0, 1000000);
+        this.liquidShieldReduction = builder.comment("The fraction of all incoming damage blocked while Liquid Shield is held, from 0 to 0.95")
+                .translation("config.jujutsu_kaisen.liquid_shield_reduction")
+                .defineInRange("liquidShieldReduction", 0.64D, 0.0D, 0.95D);
+        this.liquidShieldDrain = builder.comment("The cursed energy Liquid Shield drains every second while it is held")
+                .translation("config.jujutsu_kaisen.liquid_shield_drain")
+                .defineInRange("liquidShieldDrain", 25.0D, 0.0D, 100000.0D);
+        this.liquidShieldCostPerDamage = builder.comment("The cursed energy Liquid Shield spends for every point of damage it absorbs, so heavy attacks cost more to block")
+                .translation("config.jujutsu_kaisen.liquid_shield_cost_per_damage")
+                .defineInRange("liquidShieldCostPerDamage", 8.0D, 0.0D, 100000.0D);
+        this.liquidMetalCost = builder.comment("The cursed energy needed to create Liquid Metal, charged on top of an ability's own cost when the ring is not already out")
+                .translation("config.jujutsu_kaisen.liquid_metal_cost")
+                .defineInRange("liquidMetalCost", 350.0D, 0.0D, 1000000.0D);
+        this.insectArmorDamage = builder.comment("The fraction Insect Armor adds to the wearer's attack damage while it is worn")
+                .translation("config.jujutsu_kaisen.insect_armor_damage")
+                .defineInRange("insectArmorDamage", 0.35D, 0.0D, 100.0D);
+        this.insectArmorDefence = builder.comment("The fraction of all incoming damage Insect Armor blocks while it is worn, from 0 to 0.95")
+                .translation("config.jujutsu_kaisen.insect_armor_defence")
+                .defineInRange("insectArmorDefence", 0.28D, 0.0D, 0.95D);
+        this.insectArmorSpeed = builder.comment("The fraction Insect Armor adds to the wearer's movement speed while it is worn")
+                .translation("config.jujutsu_kaisen.insect_armor_speed")
+                .defineInRange("insectArmorSpeed", 0.40D, 0.0D, 100.0D);
+        this.bloodEdgeDrain = builder.comment("The base cursed energy Blood Edge drains every tick while held, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_edge_drain")
+                .defineInRange("bloodEdgeDrain", 0.3D, 0.0D, 100000.0D);
+        this.bloodEdgeHealth = builder.comment("The health Blood Edge costs on activation for users without Reverse Cursed Technique")
+                .translation("config.jujutsu_kaisen.blood_edge_health")
+                .defineInRange("bloodEdgeHealth", 10.0D, 0.0D, 100000.0D);
+        this.bloodEdgeDamage = builder.comment("The attack damage the Blood Edge blade deals, against a netherite sword's 8")
+                .translation("config.jujutsu_kaisen.blood_edge_damage")
+                .defineInRange("bloodEdgeDamage", 13.0D, 0.0D, 100000.0D);
+        this.bloodEdgeSpeed = builder.comment("The attack speed modifier of the Blood Edge blade, where a sword is -2.4 and a dagger is nearer to -1.6")
+                .translation("config.jujutsu_kaisen.blood_edge_speed")
+                .defineInRange("bloodEdgeSpeed", -1.9D, -100.0D, 100.0D);
+        this.bloodStreamCost = builder.comment("The cursed energy Slicing Exorcism Stream costs, unchanged by blood tier because it spends an existing Convergence orb")
+                .translation("config.jujutsu_kaisen.blood_stream_cost")
+                .defineInRange("bloodStreamCost", 160.0D, 0.0D, 1000000.0D);
+        this.bloodStreamDamage = builder.comment("The damage Slicing Exorcism Stream deals to everything near it, several times over its travel")
+                .translation("config.jujutsu_kaisen.blood_stream_damage")
+                .defineInRange("bloodStreamDamage", 7.5D, 0.0D, 100000.0D);
+        this.bloodBindingCost = builder.comment("The base cursed energy Crimson Binding costs when no blood bag is thrown, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_binding_cost")
+                .defineInRange("bloodBindingCost", 140.0D, 0.0D, 1000000.0D);
+        this.bloodBindingHealth = builder.comment("The health Crimson Binding costs users without Reverse Cursed Technique when no blood bag is thrown")
+                .translation("config.jujutsu_kaisen.blood_binding_health")
+                .defineInRange("bloodBindingHealth", 18.0D, 0.0D, 100000.0D);
+        this.bloodBindingDuration = builder.comment("How many seconds Crimson Binding restrains the targets it closes on")
+                .translation("config.jujutsu_kaisen.blood_binding_duration")
+                .defineInRange("bloodBindingDuration", 4, 1, 1000);
+        this.bloodWavesDrain = builder.comment("The base cursed energy Blood Waves drains every tick, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_waves_drain")
+                .defineInRange("bloodWavesDrain", 1.1D, 0.0D, 100000.0D);
+        this.bloodWavesDamage = builder.comment("The damage Blood Waves deals to everything nearby twice a second")
+                .translation("config.jujutsu_kaisen.blood_waves_damage")
+                .defineInRange("bloodWavesDamage", 3.0D, 0.0D, 100000.0D);
+        this.bloodWavesSelfDamage = builder.comment("The damage Blood Waves deals to the user twice a second when they have neither Reverse Cursed Technique nor the Death Painting trait")
+                .translation("config.jujutsu_kaisen.blood_waves_self_damage")
+                .defineInRange("bloodWavesSelfDamage", 6.0D, 0.0D, 100000.0D);
+        this.bloodWingKingCost = builder.comment("The base cursed energy Wing King costs, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_wing_king_cost")
+                .defineInRange("bloodWingKingCost", 230.0D, 0.0D, 1000000.0D);
+        this.bloodWingKingHealth = builder.comment("The health Wing King costs users without Reverse Cursed Technique")
+                .translation("config.jujutsu_kaisen.blood_wing_king_health")
+                .defineInRange("bloodWingKingHealth", 24.0D, 0.0D, 100000.0D);
+        this.bloodWingKingDamage = builder.comment("The damage one Wing King beam deals on contact")
+                .translation("config.jujutsu_kaisen.blood_wing_king_damage")
+                .defineInRange("bloodWingKingDamage", 15.0D, 0.0D, 100000.0D);
+        this.bloodFlowingRedScaleDrain = builder.comment("The base cursed energy Flowing Red Scale drains every tick, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_drain")
+                .defineInRange("bloodFlowingRedScaleDrain", 4.0D, 0.0D, 100000.0D);
+        this.bloodFlowingRedScaleHealth = builder.comment("The health Flowing Red Scale costs on activation for users without Reverse Cursed Technique")
+                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_health")
+                .defineInRange("bloodFlowingRedScaleHealth", 0.0D, 0.0D, 100000.0D);
+        this.bloodFlowingRedScaleSpeed = builder.comment("The fraction Flowing Red Scale adds to movement speed")
+                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_speed")
+                .defineInRange("bloodFlowingRedScaleSpeed", 0.25D, 0.0D, 100.0D);
+        this.bloodFlowingRedScaleDamage = builder.comment("The fraction Flowing Red Scale adds to attack damage")
+                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_damage")
+                .defineInRange("bloodFlowingRedScaleDamage", 0.3D, 0.0D, 100.0D);
+        this.bloodFlowingRedScaleDefence = builder.comment("The fraction of all incoming damage Flowing Red Scale blocks, from 0 to 0.95")
+                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_defence")
+                .defineInRange("bloodFlowingRedScaleDefence", 0.12D, 0.0D, 0.95D);
+        this.bloodStackDrain = builder.comment("The base cursed energy Flowing Red Scale Stack drains every tick on top of Flowing Red Scale, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_stack_drain")
+                .defineInRange("bloodStackDrain", 6.0D, 0.0D, 100000.0D);
+        this.bloodStackSpeed = builder.comment("The fraction Flowing Red Scale Stack adds to movement speed on top of Flowing Red Scale")
+                .translation("config.jujutsu_kaisen.blood_stack_speed")
+                .defineInRange("bloodStackSpeed", 0.5D, 0.0D, 100.0D);
+        this.bloodStackDamage = builder.comment("The fraction Flowing Red Scale Stack adds to attack damage on top of Flowing Red Scale")
+                .translation("config.jujutsu_kaisen.blood_stack_damage")
+                .defineInRange("bloodStackDamage", 0.75D, 0.0D, 100.0D);
+        this.bloodStackDefence = builder.comment("The fraction of all incoming damage blocked while Flowing Red Scale Stack is on, replacing the Flowing Red Scale figure, from 0 to 0.95")
+                .translation("config.jujutsu_kaisen.blood_stack_defence")
+                .defineInRange("bloodStackDefence", 0.3D, 0.0D, 0.95D);
+        this.bloodClotMax = builder.comment("The Blood Clot Risk meter maximum, which kills the user when reached")
+                .translation("config.jujutsu_kaisen.blood_clot_max")
+                .defineInRange("bloodClotMax", 100.0D, 1.0D, 100000.0D);
+        this.bloodClotRise = builder.comment("How much the Blood Clot Risk meter rises every tick while Flowing Red Scale Stack is on")
+                .translation("config.jujutsu_kaisen.blood_clot_rise")
+                .defineInRange("bloodClotRise", 0.08D, 0.0D, 100000.0D);
+        this.bloodClotDecay = builder.comment("How much the Blood Clot Risk meter falls every tick while both Flowing Red Scale and Stack are off")
+                .translation("config.jujutsu_kaisen.blood_clot_decay")
+                .defineInRange("bloodClotDecay", 0.05D, 0.0D, 100000.0D);
+        this.bloodClotDamage = builder.comment("The thrombosis damage dealt as the Blood Clot Risk meter climbs, doubled at critical risk")
+                .translation("config.jujutsu_kaisen.blood_clot_damage")
+                .defineInRange("bloodClotDamage", 3.0D, 0.0D, 100000.0D);
+        this.bloodConvergenceCost = builder.comment("The base cursed energy one Convergence orb costs, before the user's blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_convergence_cost")
+                .defineInRange("bloodConvergenceCost", 120.0D, 0.0D, 1000000.0D);
+        this.bloodConvergenceHealth = builder.comment("The health one Convergence orb costs users without Reverse Cursed Technique")
+                .translation("config.jujutsu_kaisen.blood_convergence_health")
+                .defineInRange("bloodConvergenceHealth", 12.0D, 0.0D, 100000.0D);
+        this.bloodConvergenceMax = builder.comment("How many Convergence orbs can follow the user at once")
+                .translation("config.jujutsu_kaisen.blood_convergence_max")
+                .defineInRange("bloodConvergenceMax", 4, 1, 64);
+        this.bloodHomingCost = builder.comment("The base cursed energy Homing Projectiles charges for every projectile it enhances, before the user's blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_homing_cost")
+                .defineInRange("bloodHomingCost", 50.0D, 0.0D, 1000000.0D);
+        this.bloodHomingHealth = builder.comment("The health Homing Projectiles costs users without Reverse Cursed Technique for every projectile it enhances")
+                .translation("config.jujutsu_kaisen.blood_homing_health")
+                .defineInRange("bloodHomingHealth", 1.0D, 0.0D, 100000.0D);
+        this.bloodHomingDamage = builder.comment("What an enhanced projectile's damage is multiplied by when it lands")
+                .translation("config.jujutsu_kaisen.blood_homing_damage")
+                .defineInRange("bloodHomingDamage", 6.0D, 1.0D, 100000.0D);
+        this.bloodHomingRange = builder.comment("How many blocks ahead an enhanced projectile looks for a target to turn towards")
+                .translation("config.jujutsu_kaisen.blood_homing_range")
+                .defineInRange("bloodHomingRange", 12.0D, 0.0D, 256.0D);
+        this.bloodHomingStrength = builder.comment("How sharply an enhanced projectile turns each tick, from 0 to 1, where low values miss more often")
+                .translation("config.jujutsu_kaisen.blood_homing_strength")
+                .defineInRange("bloodHomingStrength", 0.15D, 0.0D, 1.0D);
+        this.bloodHealthTierCost = builder.comment("The fraction of a Blood Manipulation ability's base cursed energy cost paid by users without Reverse Cursed Technique, who pay the rest in health")
+                .translation("config.jujutsu_kaisen.blood_health_tier_cost")
+                .defineInRange("bloodHealthTierCost", 0.35D, 0.0D, 100.0D);
+        this.bloodDeathPaintingTierCost = builder.comment("The fraction of a Blood Manipulation ability's base cursed energy cost paid by Death Paintings, who create blood directly with cursed energy")
+                .translation("config.jujutsu_kaisen.blood_death_painting_tier_cost")
+                .defineInRange("bloodDeathPaintingTierCost", 0.5D, 0.0D, 100.0D);
+        this.bloodBagHealthCost = builder.comment("The health spent to fill one blood bag")
+                .translation("config.jujutsu_kaisen.blood_bag_health_cost")
+                .defineInRange("bloodBagHealthCost", 100.0D, 1.0D, 100000.0D);
+        this.bloodPiercingCost = builder.comment("The cursed energy Piercing Blood drains every tick it is held, unchanged by blood tier because it spends an existing Convergence orb")
+                .translation("config.jujutsu_kaisen.blood_piercing_cost")
+                .defineInRange("bloodPiercingCost", 18.0D, 0.0D, 1000000.0D);
+        this.bloodPiercingDamage = builder.comment("The damage one Piercing Blood hit deals")
+                .translation("config.jujutsu_kaisen.blood_piercing_damage")
+                .defineInRange("bloodPiercingDamage", 15.625D, 0.0D, 100000.0D);
+        this.bloodChakramCost = builder.comment("The base cursed energy a Slicing Exorcism chakram costs, before the blood tier discount")
+                .translation("config.jujutsu_kaisen.blood_chakram_cost")
+                .defineInRange("bloodChakramCost", 70.0D, 0.0D, 1000000.0D);
+        this.bloodChakramDamage = builder.comment("The damage a Slicing Exorcism chakram deals")
+                .translation("config.jujutsu_kaisen.blood_chakram_damage")
+                .defineInRange("bloodChakramDamage", 20.0D, 0.0D, 100000.0D);
+        this.bloodLaunchCost = builder.comment("The cursed energy Convergence Launch costs, unchanged by blood tier because it only moves an existing orb")
+                .translation("config.jujutsu_kaisen.blood_launch_cost")
+                .defineInRange("bloodLaunchCost", 55.0D, 0.0D, 1000000.0D);
+        this.bloodSupernovaCost = builder.comment("The cursed energy Supernova costs, unchanged by blood tier because it spends an existing Convergence orb")
+                .translation("config.jujutsu_kaisen.blood_supernova_cost")
+                .defineInRange("bloodSupernovaCost", 140.0D, 0.0D, 1000000.0D);
+        this.bloodSupernovaDamage = builder.comment("The damage a Supernova deals at the centre of the blast")
+                .translation("config.jujutsu_kaisen.blood_supernova_damage")
+                .defineInRange("bloodSupernovaDamage", 28.75D, 0.0D, 100000.0D);
+        this.bloodCaltropCost = builder.comment("The cursed energy Caltrops costs, unchanged by blood tier because it spends an existing Convergence orb")
+                .translation("config.jujutsu_kaisen.blood_caltrop_cost")
+                .defineInRange("bloodCaltropCost", 75.0D, 0.0D, 1000000.0D);
+        this.bloodCaltropDamage = builder.comment("The damage a caltrop deals to whatever touches it")
+                .translation("config.jujutsu_kaisen.blood_caltrop_damage")
+                .defineInRange("bloodCaltropDamage", 23.75D, 0.0D, 100000.0D);
+        this.bloodPoisonDamage = builder.comment("The damage blood poisoning deals every second to those of the opposite type")
+                .translation("config.jujutsu_kaisen.blood_poison_damage")
+                .defineInRange("bloodPoisonDamage", 2.0D, 0.0D, 100000.0D);
+        this.bloodPoisonDuration = builder.comment("How many seconds blood poisoning lasts")
+                .translation("config.jujutsu_kaisen.blood_poison_duration")
+                .defineInRange("bloodPoisonDuration", 6, 1, 100000);
+        this.trueSphereDrain = builder.comment("The cursed energy True Sphere drains every second while it exists, it collapses when the user runs dry")
+                .translation("config.jujutsu_kaisen.true_sphere_drain")
+                .defineInRange("trueSphereDrain", 600.0D, 0.0D, 1000000.0D);
+        this.trueSphereDamage = builder.comment("The damage True Sphere deals to everything inside it twice a second")
+                .translation("config.jujutsu_kaisen.true_sphere_damage")
+                .defineInRange("trueSphereDamage", 45.0D, 0.0D, 100000.0D);
+        this.constructionLearnRange = builder.comment("How many blocks away an item can be and still be learned by looking at it")
+                .translation("config.jujutsu_kaisen.construction_learn_range")
+                .defineInRange("constructionLearnRange", 6, 1, 64);
         builder.pop();
     }
 

@@ -39,6 +39,10 @@ import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.ability.AbilityHandler;
 import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.base.Ability;
+import radon.jujutsu_kaisen.capability.data.sorcerer.CursedTechnique;
+import radon.jujutsu_kaisen.capability.data.sorcerer.JujutsuType;
+import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
+import radon.jujutsu_kaisen.entity.base.ISorcerer;
 import radon.jujutsu_kaisen.puppet.PuppetRecord;
 
 import java.util.List;
@@ -47,12 +51,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-public class PuppetEntity extends TamableAnimal {
-    public static final double HEALTH = 70.0D;
-    public static final double ATTACK = 9.0D;
+public class PuppetEntity extends TamableAnimal implements ISorcerer {
+    public static final double HEALTH = 100.0D;
+    public static final double ATTACK = 3 * 5.0D;
     public static final float REPAIR = 6.0F;
-    public static final double ARMOR = 10.0D;
-    public static final double TOUGHNESS = 6.0D;
+    public static final double ARMOR = 15.0D;
+    public static final double TOUGHNESS = 10.0D;
 
     private boolean working;
 
@@ -114,6 +118,52 @@ public class PuppetEntity extends TamableAnimal {
         this.setInfuser(null);
     }
 
+    public static float experience() {
+        return SorcererGrade.GRADE_2.getRequiredExperience();
+    }
+
+    @Override
+    public float getExperience() {
+        return experience();
+    }
+
+    @Override
+    public @Nullable CursedTechnique getTechnique() {
+        return null;
+    }
+
+    @Override
+    public JujutsuType getJujutsuType() {
+        return JujutsuType.SORCERER;
+    }
+
+    @Override
+    public boolean hasMeleeAttack() {
+        return true;
+    }
+
+    @Override
+    public boolean hasArms() {
+        return true;
+    }
+
+    @Override
+    public boolean canJump() {
+        return true;
+    }
+
+    @Override
+    public boolean canChant() {
+        return false;
+    }
+
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+
+        this.getCapability(SorcererDataHandler.INSTANCE).ifPresent(this::init);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, HEALTH)
@@ -126,9 +176,11 @@ public class PuppetEntity extends TamableAnimal {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new radon.jujutsu_kaisen.entity.ai.goal.WaterWalkingFloatGoal(this));
         this.goalSelector.addGoal(1, new PuppetAttackGoal(this, 1.2D));
-        this.goalSelector.addGoal(2, new PuppetFollowGoal(this, 1.1D, 5.0F, 2.5F));
+        this.goalSelector.addGoal(2, new radon.jujutsu_kaisen.entity.ai.goal.SorcererGoal(this));
+        this.goalSelector.addGoal(3, new PuppetFollowGoal(this, 1.1D, 5.0F, 2.5F));
+        this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
     }
 
     public boolean isWorking() {

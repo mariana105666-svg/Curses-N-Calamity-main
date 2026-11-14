@@ -112,6 +112,9 @@ public class AbilityTab extends JJKTab {
             Node.REVERSE_CURSED_TECHNIQUE, Node.RCT_PURIFY, Node.RCT_OUTPUT, Node.RCT_OUTPUT_PURIFY,
             Node.BURNOUT_HEALING, Node.BURNOUT_HEAL_SPEED, Node.BRAIN_RECOVERY);
 
+    private static final java.util.EnumSet<Node> METAL_NODES = java.util.EnumSet.of(
+            Node.METAL_FORMING, Node.LIQUID_METAL, Node.METAL_SPEAR, Node.LIQUID_SHIELD, Node.METAL_CAGE, Node.METAL_SPIKES, Node.TRUE_SPHERE);
+
     public static boolean DEBUG_NODES = false;
 
     private static final int ICON_SOURCE = 36;
@@ -141,6 +144,7 @@ public class AbilityTab extends JJKTab {
             case REVERSE -> cap.getReverseEfficiency();
             case MASTERY -> cap.getTechniqueMastery();
             case SIMPLE_DOMAIN -> cap.getSimpleDomainMastery();
+            case METAL_FORMING -> cap.getMetalFormingMastery();
             case REFINEMENT -> cap.getRefinement();
             case BURNOUT_SPEED -> cap.getBurnoutSpeed();
             case BRAIN_RECOVERY -> cap.getBrainRecovery();
@@ -162,6 +166,7 @@ public class AbilityTab extends JJKTab {
         REVERSE(ISorcererData.RCT_MAX, ""),
         MASTERY(ISorcererData.TECHNIQUE_MASTERY_MAX, "mastery"),
         SIMPLE_DOMAIN(ISorcererData.SIMPLE_DOMAIN_MAX, "mastery"),
+        METAL_FORMING(ISorcererData.METAL_FORMING_MAX, "mastery"),
         REFINEMENT(0.0F, ""),
         BURNOUT_SPEED(STAT_MAX, ""),
         BRAIN_RECOVERY(STAT_MAX, "");
@@ -215,7 +220,15 @@ public class AbilityTab extends JJKTab {
         DOMAIN_AMPLIFICATION("DA", 0, -228, 1.0F, "domain_amplification_node", "domain_amplification_node", Readout.NONE, Stat.NONE, "", 6),
         CURSED_ENERGY_BOMB("CEB", -304, -52, 1.0F, "cursed_energy_bomb_node", "", Readout.NONE, Stat.NONE, "", 1),
         CURSED_ENERGY_BLAST("CB", -304, -104, 1.0F, "cursed_energy_blast_node", "", Readout.NONE, Stat.NONE, "", 1),
-        INCOMPLETE_DOMAIN("ID", -20, -130, 1.0F, "incomplete_domain_node", "incomplete_domain_node", Readout.NONE, Stat.NONE, "", 6);
+        INCOMPLETE_DOMAIN("ID", -20, -130, 1.0F, "incomplete_domain_node", "incomplete_domain_node", Readout.NONE, Stat.NONE, "", 6),
+        METAL_FORMING("MF", -152, -52, 1.0F, "metal_forming_node", "metal_forming_node", Readout.BAR, Stat.METAL_FORMING, "", 1),
+        LIQUID_METAL("LM", -228, -52, 1.0F, "liquid_metal_node", "liquid_metal_node", Readout.NONE, Stat.NONE, "", 34),
+        METAL_SPEAR("MS", -304, -52, 1.0F, "metal_spear_node", "metal_spear_node", Readout.NONE, Stat.NONE, "", 35),
+        LIQUID_SHIELD("LS", -380, -52, 1.0F, "liquid_shield_node", "liquid_shield_node", Readout.NONE, Stat.NONE, "", 36),
+        METAL_CAGE("MC", -456, -52, 1.0F, "metal_cage_node", "metal_cage_node", Readout.NONE, Stat.NONE, "", 37),
+        METAL_SPIKES("MSP", -532, -52, 1.0F, "metal_spikes_node", "metal_spikes_node", Readout.NONE, Stat.NONE, "", 38),
+        TRUE_SPHERE("TS", -608, -52, 1.0F, "true_sphere_node", "true_sphere_node", Readout.NONE, Stat.NONE, "", 39),
+        METAL_SURF("MSF", -304, -104, 1.0F, "metal_surf_node", "metal_surf_node", Readout.NONE, Stat.NONE, "", 35);
 
         private final String label;
         private final int offsetX;
@@ -315,6 +328,10 @@ public class AbilityTab extends JJKTab {
         if (cap.hasTrait(radon.jujutsu_kaisen.capability.data.sorcerer.Trait.HEAVENLY_RESTRICTION)) return false;
 
         if (cap.getType() == radon.jujutsu_kaisen.capability.data.sorcerer.JujutsuType.CURSE && REVERSE_NODES.contains(node)) return false;
+
+        if (METAL_NODES.contains(node)) {
+            return radon.jujutsu_kaisen.util.SorcererUtil.canMetalForm(cap) && cap.hasNode(node.key);
+        }
 
         if (node == Node.CURSED_ENERGY || node == Node.CURSED_TECHNIQUE) return true;
 

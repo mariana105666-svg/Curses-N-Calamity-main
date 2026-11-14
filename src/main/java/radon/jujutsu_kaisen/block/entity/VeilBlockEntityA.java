@@ -208,7 +208,6 @@ public class VeilBlockEntityA extends BlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag pTag) {
         super.saveAdditional(pTag);
-                System.out.println("savingload");
         pTag.putBoolean("initialized", this.initialized);
 
         if (this.initialized) {
@@ -222,7 +221,6 @@ public class VeilBlockEntityA extends BlockEntity {
             }
      
         
-        System.out.println("okay1");
         if (this.parent != null) {
             pTag.put("parent", NbtUtils.writeBlockPos(this.parent));
         }

@@ -23,6 +23,7 @@ import radon.jujutsu_kaisen.ability.base.Ability.IPosedMove;
 import net.minecraft.world.phys.Vec3;
 import radon.jujutsu_kaisen.limb.Limb;
 import radon.jujutsu_kaisen.limb.Wound;
+import radon.jujutsu_kaisen.construction.ConstructionFavorite;
 import radon.jujutsu_kaisen.puppet.PuppetRecord;
 
 import java.util.*;
@@ -250,6 +251,50 @@ public interface ISorcererData {
 
     void setDisarmed(int duration);
 
+    float REGEN_SCALE_STEP = 10000.0F;
+    float REGEN_SCALE_FACTOR = 0.5F;
+
+    int FOOD_BOOST_DURATION = 60 * 20;
+    int COMBAT_DURATION = 45 * 20;
+
+    void setFoodBoost(float perSecond);
+
+    float getFoodBoost();
+
+    int getFoodBoostTime();
+
+    void setInCombat();
+
+    boolean isInCombat();
+
+    Set<ResourceLocation> getLearnedItems();
+
+    boolean hasLearnedItem(ResourceLocation item);
+
+    boolean learnItem(ResourceLocation item);
+
+    Map<ResourceLocation, Integer> getLearnedEnchantments();
+
+    int getLearnedEnchantmentLevel(ResourceLocation enchantment);
+
+    boolean learnEnchantment(ResourceLocation enchantment, int level);
+
+    Set<String> getLearnedPotions();
+
+    boolean hasLearnedPotion(String key);
+
+    boolean learnPotion(String key);
+
+    int MAX_FAVORITE_ITEMS = 3;
+
+    int getConstructedMetal();
+
+    void addConstructedMetal(int amount);
+
+    List<ConstructionFavorite> getFavoriteItems();
+
+    void setFavoriteItems(List<ConstructionFavorite> items);
+
     void setSilenced(int duration);
 
     void setSelfHit(int duration);
@@ -448,6 +493,14 @@ public interface ISorcererData {
     String BURNOUT_NODE = "burnout_healing_node";
     String BURNOUT_SPEED_NODE = "burnout_speed_node";
     String BRAIN_RECOVERY_NODE = "brain_recovery_node";
+    String METAL_FORMING_NODE = "metal_forming_node";
+    String LIQUID_METAL_NODE = "liquid_metal_node";
+    String METAL_SPEAR_NODE = "metal_spear_node";
+    String METAL_SURF_NODE = "metal_surf_node";
+    String LIQUID_SHIELD_NODE = "liquid_shield_node";
+    String METAL_CAGE_NODE = "metal_cage_node";
+    String METAL_SPIKES_NODE = "metal_spikes_node";
+    String TRUE_SPHERE_NODE = "true_sphere_node";
 
     float CE_MAX = 100.0F;
     float CE2_MAX = 250.0F;
@@ -458,6 +511,21 @@ public interface ISorcererData {
     float BLACK_FLASH_MASTERY = 25.0F;
     float FUGA_MASTERY = 75.0F;
     float SIMPLE_DOMAIN_MAX = 150.0F;
+    float METAL_FORMING_MAX = 350.0F;
+    float METAL_FORMING_PER_ITEM = 0.01F;
+    float LIQUID_METAL_MASTERY = 75.0F;
+    float METAL_SPEAR_MASTERY = 120.0F;
+    float METAL_SURF_MASTERY = 140.0F;
+    float LIQUID_SHIELD_MASTERY = 180.0F;
+    float METAL_CAGE_MASTERY = 215.0F;
+    float METAL_SPIKES_MASTERY = 250.0F;
+    float TRUE_SPHERE_MASTERY = 350.0F;
+    float LIQUID_METAL_PER_USE = 1.2F;
+    float METAL_SPEAR_PER_USE = 1.6F;
+    float METAL_SURF_PER_SECOND = 0.5F;
+    float LIQUID_SHIELD_PER_BLOCK = 2.3F;
+    float METAL_CAGE_PER_HIT = 2.1F;
+    float METAL_SPIKES_PER_USE = 2.5F;
     float SIMPLE_DOMAIN_PER_USE = 0.6F;
     float ENLARGED_SIMPLE_DOMAIN_MASTERY = 100.0F;
     float MINI_UZUMAKI_MASTERY = 150.0F;
@@ -505,6 +573,16 @@ public interface ISorcererData {
     void setSimpleDomainMastery(float experience);
 
     void addSimpleDomainMastery(float amount);
+
+    float getBloodClot();
+
+    void setBloodClot(float amount);
+
+    float getMetalFormingMastery();
+
+    void setMetalFormingMastery(float experience);
+
+    void addMetalFormingMastery(float amount);
 
     float getEfficiencyModerate();
 

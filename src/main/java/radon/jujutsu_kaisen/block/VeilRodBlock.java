@@ -112,9 +112,9 @@ public class VeilRodBlock extends RodBlock implements EntityBlock, SimpleWaterlo
         return JJKBlockEntities.VEIL_ROD.get().create(pPos, pState);
     }
 
-    // @Nullable
-    // @Override
-    // public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
-    //     return pLevel.isClientSide ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.VEIL_ROD.get(), VeilRodBlockEntity::tick);
-    // }
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
+        return pLevel.isClientSide ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.VEIL_ROD.get(), VeilRodBlockEntity::tick);
+    }
 }

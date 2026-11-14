@@ -20,6 +20,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
@@ -153,12 +154,12 @@ public class BodySteal extends Ability implements Ability.IToggled {
         ownerCap.setNature(nature);
 
         if (ConfigHolder.SERVER.bodyStealTraits.get() && ownerCap.getTraits() != null && targetCap.getTraits() != null) { 
-            for (Trait t : ownerCap.getTraits()) {
+            for (Trait t : new ArrayList<>(ownerCap.getTraits())) {
                 if (t != Trait.RCT_OUTPUT ) {
                     ownerCap.removeTrait(t);
                 }
             }
-            for (Trait t : targetCap.getTraits()) {
+            for (Trait t : new ArrayList<>(targetCap.getTraits())) {
                 if (t != Trait.RCT_OUTPUT && t != Trait.HEAVENLY_RESTRICTION) {
                     ownerCap.addTrait(t);
                 }

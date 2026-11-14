@@ -71,6 +71,10 @@ public class ClientAbilityHandler {
     private static boolean isRightDown;
     private static final Map<KeyMapping, Ability> activeChannels = new HashMap<>();
     private static final Map<KeyMapping, Boolean> isChannelingMap = new HashMap<>();
+    public static @Nullable Ability getHeld() {
+        return isChanneling ? channeled : null;
+    }
+
     @Mod.EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static class ClientAbilityHandlerForgeEvents {
         @SubscribeEvent
@@ -266,6 +270,15 @@ public static void onClientTick(TickEvent.ClientTickEvent event) {
                 }
                 if (JJKKeys.OPEN_JUJUTSU_MENU.consumeClick()) {
                     mc.setScreen(new JujutsuScreen());
+                }
+                if (JJKKeys.QUICK_CONSTRUCT_1.consumeClick()) {
+                    PacketHandler.sendToServer(new radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket(0));
+                }
+                if (JJKKeys.QUICK_CONSTRUCT_2.consumeClick()) {
+                    PacketHandler.sendToServer(new radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket(1));
+                }
+                if (JJKKeys.QUICK_CONSTRUCT_3.consumeClick()) {
+                    PacketHandler.sendToServer(new radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket(2));
                 }
                 if (JJKKeys.SHOW_ABILITY_MENU.consumeClick()) {
                     mc.setScreen(new AbilityScreen());

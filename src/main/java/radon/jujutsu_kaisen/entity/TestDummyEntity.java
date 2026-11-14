@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -147,9 +148,21 @@ public class TestDummyEntity extends ArmorStand implements ISorcerer {
         if (this.isInvulnerableTo(pSource)) return false;
         if (this.isRemoved()) return false;
 
-        this.invulnerableTime = 0;
+        if (this.invulnerableTime > 10 && !pSource.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
+            if (pAmount <= this.lastHurt) return false;
 
-        this.actuallyHurt(pSource, pAmount);
+            this.actuallyHurt(pSource, pAmount - this.lastHurt);
+
+            this.lastHurt = pAmount;
+        } else {
+            this.lastHurt = pAmount;
+            this.invulnerableTime = 20;
+
+            this.actuallyHurt(pSource, pAmount);
+
+            this.hurtDuration = 10;
+            this.hurtTime = this.hurtDuration;
+        }
 
         this.setHealth(this.getMaxHealth());
 

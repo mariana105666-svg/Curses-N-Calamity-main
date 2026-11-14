@@ -50,8 +50,7 @@ public class SorcererDataHandler {
                 newCap.clearToggled();
                 newCap.setCurrentCopied(null);
                 newCap.setCurrentStolen(null);
-                newCap.resetCopy();
-                
+
                 newCap.resetBlackFlash();
                 newCap.resetExtraEnergy();
                 newCap.resetSpeedStacks();

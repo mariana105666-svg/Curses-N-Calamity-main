@@ -15,6 +15,15 @@ public class JJKFluidTypes {
     public static final RegistryObject<FluidType> CHIMERA_SHADOW_GARDEN = FLUID_TYPES.register("chimera_shadow_garden",
             () -> new JJKFluidType(0xE0000000, FluidType.Properties.create()
                     .canSwim(false)));
+    public static final RegistryObject<FluidType> BLOOD = FLUID_TYPES.register("blood",
+            () -> new JJKFluidType(0xFF8E0D16, FluidType.Properties.create()
+                    .fallDistanceModifier(0.0F)
+                    .canSwim(false)
+                    .canDrown(false)
+                    .canExtinguish(true)
+                    .motionScale(0.0035D)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
     public static final RegistryObject<FluidType> FAKE_WATER = FLUID_TYPES.register("fake_water",
             () -> new JJKFluidType(0xFF3F76E4, FluidType.Properties.create()
                     .fallDistanceModifier(0.0F)

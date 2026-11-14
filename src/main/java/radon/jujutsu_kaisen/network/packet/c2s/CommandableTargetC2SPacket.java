@@ -40,6 +40,8 @@ public class CommandableTargetC2SPacket {
 
             assert sender != null;
 
+            if (radon.jujutsu_kaisen.puppet.PuppetInfusionHandler.isInfusing(sender)) return;
+
             sender.getCapability(SorcererDataHandler.INSTANCE).ifPresent(cap -> {
                 ServerLevel level = sender.serverLevel();
                 LivingEntity target = (LivingEntity) level.getEntity(this.target);

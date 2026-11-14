@@ -192,8 +192,12 @@ public class Veil extends Ability implements Ability.IToggled {
         if (placement == null || !canPlace(level, owner, placement.center(), placement.radius())) return;
 
         if (placement.anchored()) {
-            level.addFreshEntity(new VeilEntity(owner, placement.center(), placement.radius(),
-                    placement.modifiers(), placement.rod()));
+            VeilEntity veil = new VeilEntity(owner, placement.center(), placement.radius(),
+                    vet(owner, placement.modifiers()), placement.rod());
+
+            veil.setRod(placement.rod());
+
+            level.addFreshEntity(veil);
 
             announce(owner, level);
             return;

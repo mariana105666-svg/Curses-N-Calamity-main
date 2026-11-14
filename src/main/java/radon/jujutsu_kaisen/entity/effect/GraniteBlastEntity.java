@@ -30,9 +30,11 @@ public class GraniteBlastEntity extends BeamEntity {
 
     private static final float EXPLOSION_POWER = 2.5F;
 
-    private static final float TOTAL_MIN = 38.0625F;
-    private static final float TOTAL_MAX = 51.65625F;
+    private static final float TOTAL_MIN = 22.8375F;
+    private static final float TOTAL_MAX = 30.99375F;
     private static final float JITTER = 0.2F;
+
+    private static final int DAMAGE_INTERVAL = 10;
 
     private static final EntityDataAccessor<Float> DATA_CHARGE =
             SynchedEntityData.defineId(GraniteBlastEntity.class, EntityDataSerializers.FLOAT);
@@ -248,6 +250,11 @@ public class GraniteBlastEntity extends BeamEntity {
 
     protected float getExplosionPower() {
         return EXPLOSION_POWER * (1.0F + this.getChargeRatio());
+    }
+
+    @Override
+    protected int getDamageInterval() {
+        return DAMAGE_INTERVAL;
     }
 
     @Override

@@ -16,7 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import radon.jujutsu_kaisen.VeilHandler;
+import radon.jujutsu_kaisen.block.entity.IVeil;
+import radon.jujutsu_kaisen.entity.VeilEntity;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.VeilBlock;
 import radon.jujutsu_kaisen.block.domain.DomainAirBlock;
@@ -41,6 +45,7 @@ import java.util.UUID;
 public class VeilRodBlockEntity extends BlockEntity {
     public static final int RANGE = 128;
     public static final int INTERVAL = 2;
+    private static final int RECHECK = 20;
     private static final float COST = 0.1F;
     private int blockCursor;
 
@@ -231,6 +236,52 @@ public class VeilRodBlockEntity extends BlockEntity {
 // }
 
 
+
+    public static void tick(Level level, BlockPos pos, BlockState state, VeilRodBlockEntity rod) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+
+        if (++rod.counter < RECHECK) return;
+
+        rod.counter = 0;
+
+        if (rod.ownerUUID == null) return;
+
+        int radius = Mth.clamp(rod.size, ConfigHolder.SERVER.minimumVeilSize.get(),
+                ConfigHolder.SERVER.maximumVeilSize.get());
+
+        VeilEntity existing = rod.veil(serverLevel);
+
+        if (existing != null) {
+            if (existing.getRadius() != radius) existing.discard();
+
+            return;
+        }
+
+        if (!(serverLevel.getEntity(rod.ownerUUID) instanceof LivingEntity owner)) return;
+
+        Vec3 center = pos.getCenter();
+
+        if (VeilHandler.wouldOverlapVeil(serverLevel, center, radius)) return;
+
+        VeilEntity veil = new VeilEntity(owner, center, radius,
+                rod.modifiers == null ? new ArrayList<>() : rod.modifiers, pos);
+
+        veil.setRod(pos);
+
+        serverLevel.addFreshEntity(veil);
+    }
+
+    @Nullable
+    private VeilEntity veil(ServerLevel level) {
+        for (IVeil candidate : VeilHandler.getVeils(level, this.getBlockPos())) {
+            VeilEntity veil = candidate.getVeil();
+
+            if (veil == null || veil.isRemoved()) continue;
+
+            if (this.getBlockPos().equals(veil.getRod())) return veil;
+        }
+        return null;
+    }
 
     public int getSize() {
         return this.size;

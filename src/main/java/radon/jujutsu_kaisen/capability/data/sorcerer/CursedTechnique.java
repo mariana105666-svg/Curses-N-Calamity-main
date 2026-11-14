@@ -54,7 +54,16 @@ public enum CursedTechnique {
 
     CURSED_ENERGY_DISCHARGE(JJKAbilities.SWEET_BURNING_MATSURI.get(), JJKAbilities.GRANITE_BLAST.get(), JJKAbilities.GRANITE_BLAST_VOLLEY.get(), JJKAbilities.GRANITE_RING.get(), JJKAbilities.MAXIMUM_GRANITE_BEAM.get()),
 
-    PUPPET_MANIPULATION(null, JJKAbilities.TUNNEL.get(), JJKAbilities.EXCAVATE.get(), JJKAbilities.FOLLOW.get(), JJKAbilities.CHARGE_BLAST.get(), JJKAbilities.SWORD_ARMS.get(), JJKAbilities.PUPPET_1.get(), JJKAbilities.PUPPET_2.get(), JJKAbilities.PUPPET_3.get(), JJKAbilities.PUPPET_4.get(), JJKAbilities.PUPPET_5.get(), JJKAbilities.PUPPET_6.get(), JJKAbilities.PUPPET_7.get(), JJKAbilities.PUPPET_8.get());
+    PUPPET_MANIPULATION(null, JJKAbilities.TUNNEL.get(), JJKAbilities.EXCAVATE.get(), JJKAbilities.FOLLOW.get(), JJKAbilities.CHARGE_BLAST.get(), JJKAbilities.SWORD_ARMS.get(), JJKAbilities.PUPPET_1.get(), JJKAbilities.PUPPET_2.get(), JJKAbilities.PUPPET_3.get(), JJKAbilities.PUPPET_4.get(), JJKAbilities.PUPPET_5.get(), JJKAbilities.PUPPET_6.get(), JJKAbilities.PUPPET_7.get(), JJKAbilities.PUPPET_8.get()),
+
+    CONSTRUCTION(null, JJKAbilities.ITEM_CONSTRUCTION.get(), JJKAbilities.LIQUID_METAL.get(), JJKAbilities.METAL_SPEARS.get(), JJKAbilities.METAL_SURF.get(), JJKAbilities.LIQUID_CRUSH.get(), JJKAbilities.LIQUID_SHIELD.get(), JJKAbilities.METAL_SPIKES.get(), JJKAbilities.TRUE_SPHERE.get(), JJKAbilities.INSECT_ARMOR.get()),
+
+    BLOOD_MANIPULATION(null, JJKAbilities.CONVERGENCE.get(), JJKAbilities.HOMING_PROJECTILES.get(),
+            JJKAbilities.FLOWING_RED_SCALE.get(), JJKAbilities.FLOWING_RED_SCALE_STACK.get(), JJKAbilities.BLOOD_EDGE.get(),
+            JJKAbilities.SLICING_EXORCISM_STREAM.get(), JJKAbilities.CRIMSON_BINDING.get(), JJKAbilities.BLOOD_WAVES.get(),
+            JJKAbilities.WING_KING.get(), JJKAbilities.CREATE_BLOOD_BAG.get(),
+            JJKAbilities.PIERCING_BLOOD.get(), JJKAbilities.SLICING_EXORCISM_CHAKRAM.get(),
+            JJKAbilities.CONVERGENCE_LAUNCH.get(), JJKAbilities.SUPERNOVA.get(), JJKAbilities.CALTROPS.get());
 
     private final @Nullable Ability domain;
     private final Ability[] abilities;

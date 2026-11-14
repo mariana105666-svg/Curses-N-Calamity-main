@@ -195,6 +195,9 @@ public class JJKBlocks {
                     .noLootTable()
                     .sound(SoundType.GLASS)));
 
+    public static RegistryObject<BloodBlock> BLOOD = BLOCKS.register("blood", () ->
+            new BloodBlock(JJKFluids.BLOOD_SOURCE, BlockBehaviour.Properties.copy(Blocks.WATER)));
+
     public static RegistryObject<FakeWaterDurationBlock> FAKE_WATER_DURATION = BLOCKS.register("fake_water_duration", () ->
             new FakeWaterDurationBlock(JJKFluids.FAKE_WATER_SOURCE, BlockBehaviour.Properties.copy(Blocks.WATER)));
     public static RegistryObject<FakeWaterDomainBlock> FAKE_WATER_DOMAIN = BLOCKS.register("fake_water_domain", () ->

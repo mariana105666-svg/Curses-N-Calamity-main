@@ -22,6 +22,10 @@ public class GraniteBlastVolleyEntity extends GraniteBlastEntity {
     private static final float TOTAL = 7.9F;
     private static final float JITTER = 0.2F;
 
+    private static final int DAMAGE_INTERVAL = 10;
+
+    private static final int DURATION = 3;
+
     private static final float EXPLOSION_POWER = 1.75F;
 
     private static final float DRIFT_DECAY = 0.72F;
@@ -87,14 +91,19 @@ public class GraniteBlastVolleyEntity extends GraniteBlastEntity {
 
     @Override
     public int getCharge() {
-        return this.entityData.get(DATA_LIFETIME) < 0 ? super.getCharge() : 0;
+        return 0;
+    }
+
+    @Override
+    protected int getDamageInterval() {
+        return DAMAGE_INTERVAL;
     }
 
     @Override
     public int getDuration() {
         int lifetime = this.entityData.get(DATA_LIFETIME);
 
-        return lifetime < 0 ? super.getDuration() : lifetime;
+        return lifetime < 0 ? DURATION : lifetime;
     }
 
     private boolean isCosmetic() {

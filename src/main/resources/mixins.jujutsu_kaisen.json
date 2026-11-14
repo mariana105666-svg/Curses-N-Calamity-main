@@ -35,6 +35,7 @@
     "common.ItemEntityMixin",
     "common.LivingEntityMixin",
     "common.MeleeAttackGoalMixin",
-    "common.MobMixin"
+    "common.MobMixin",
+    "common.PlayerMixin"
   ]
 }

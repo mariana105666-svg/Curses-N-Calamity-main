@@ -70,6 +70,9 @@ public class VeilEntity extends Entity implements IVeil {
     @Nullable
     private BlockPos center;
 
+    @Nullable
+    private BlockPos rod;
+
     private int total;
 
     private int cursor;
@@ -144,6 +147,10 @@ public class VeilEntity extends Entity implements IVeil {
         if (this.center != null) {
             pCompound.put("center", NbtUtils.writeBlockPos(this.center));
         }
+
+        if (this.rod != null) {
+            pCompound.put("rod", NbtUtils.writeBlockPos(this.rod));
+        }
     }
 
     @Override
@@ -158,6 +165,10 @@ public class VeilEntity extends Entity implements IVeil {
 
         if (pCompound.contains("center")) {
             this.center = NbtUtils.readBlockPos(pCompound.getCompound("center"));
+        }
+
+        if (pCompound.contains("rod")) {
+            this.rod = NbtUtils.readBlockPos(pCompound.getCompound("rod"));
         }
     }
 
@@ -397,6 +408,19 @@ public class VeilEntity extends Entity implements IVeil {
         return this.center;
     }
 
+    @Nullable
+    public BlockPos getRod() {
+        return this.rod;
+    }
+
+    public void setRod(@Nullable BlockPos rod) {
+        this.rod = rod;
+    }
+
+    private boolean anchored() {
+        return this.rod == null || this.level().getBlockState(this.rod).is(JJKBlocks.VEIL_ROD.get());
+    }
+
     private void check() {
         // if (this.center != null) {
         //     if (!this.level().getBlockState(this.center).is(JJKBlocks.VEIL_ROD.get())) {
@@ -472,6 +496,11 @@ public class VeilEntity extends Entity implements IVeil {
         boolean completed = this.getTime() >= radius * 2;
 
         if (this.getTime() % CHECK_INTERVAL == 0) {
+            if (!this.anchored()) {
+                this.discard();
+                return;
+            }
+
             this.claimed = IncompleteDomainEntity.isClaimed((ServerLevel) this.level(), this);
 
             if (this.claimed) {

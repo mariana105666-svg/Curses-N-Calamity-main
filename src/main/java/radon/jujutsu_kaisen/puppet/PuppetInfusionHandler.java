@@ -43,6 +43,10 @@ public class PuppetInfusionHandler {
         }
     }
 
+    public static boolean isInfusing(LivingEntity owner) {
+        return INFUSING.contains(owner.getUUID());
+    }
+
     public static PuppetEntity candidate(LivingEntity owner) {
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
 

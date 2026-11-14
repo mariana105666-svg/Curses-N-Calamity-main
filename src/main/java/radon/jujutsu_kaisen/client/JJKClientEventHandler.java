@@ -104,11 +104,20 @@ public class JJKClientEventHandler {
 
                 HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND && mc.player.getMainArm() == HumanoidArm.RIGHT ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
 
-                if ((transformation.getBodyPart() == ITransformation.Part.RIGHT_ARM && arm == HumanoidArm.RIGHT) || (transformation.getBodyPart() == ITransformation.Part.LEFT_ARM && arm == HumanoidArm.LEFT)) {
+                ITransformation.Part part = transformation.getBodyPart();
+
+                if (part == ITransformation.Part.RIGHT_ARM && arm != HumanoidArm.RIGHT) continue;
+                if (part == ITransformation.Part.LEFT_ARM && arm != HumanoidArm.LEFT) continue;
+
+                if (part == ITransformation.Part.RIGHT_ARM || part == ITransformation.Part.LEFT_ARM || part == ITransformation.Part.BODY) {
                     PlayerRenderer renderer = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(mc.player);
                     PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 
                     GeoArmorRenderer<T> armor = (GeoArmorRenderer<T>) ForgeHooksClient.getArmorModel(mc.player, transformation.getItem().getDefaultInstance(), EquipmentSlot.CHEST, model);
+
+                    if (part == ITransformation.Part.BODY && !(armor instanceof radon.jujutsu_kaisen.client.render.item.armor.IFirstPersonArmor)) continue;
+
+                    if (armor instanceof radon.jujutsu_kaisen.client.render.item.armor.IFirstPersonArmor first) first.setRenderArm(arm);
 
                     VertexConsumer consumer = event.getMultiBufferSource().getBuffer(RenderType.armorCutoutNoCull(armor.getTextureLocation((T) transformation.getItem())));
 
@@ -164,6 +173,8 @@ public class JJKClientEventHandler {
                     }
                     armor.renderToBuffer(event.getPoseStack(), consumer, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
                     event.getPoseStack().popPose();
+
+                    if (armor instanceof radon.jujutsu_kaisen.client.render.item.armor.IFirstPersonArmor first) first.setRenderArm(null);
 
                     event.setCanceled(custom);
                 }
@@ -338,10 +349,14 @@ public class JJKClientEventHandler {
             if (event.getSkin("default") instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new JJKOverlayLayer<>(renderer));
                 renderer.addLayer(new radon.jujutsu_kaisen.client.layer.SeveredArmLayer<>(renderer));
+                renderer.addLayer(new radon.jujutsu_kaisen.client.layer.LiquidMetalLayer<>(renderer));
+                renderer.addLayer(new radon.jujutsu_kaisen.client.layer.BloodMarkingLayer<>(renderer));
             }
             if (event.getSkin("slim") instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new JJKOverlayLayer<>(renderer));
                 renderer.addLayer(new radon.jujutsu_kaisen.client.layer.SeveredArmLayer<>(renderer));
+                renderer.addLayer(new radon.jujutsu_kaisen.client.layer.LiquidMetalLayer<>(renderer));
+                renderer.addLayer(new radon.jujutsu_kaisen.client.layer.BloodMarkingLayer<>(renderer));
             }
         }
 
@@ -362,6 +377,9 @@ public class JJKClientEventHandler {
             event.register(JJKKeys.INCREASE_OUTPUT);
             event.register(JJKKeys.DECREASE_OUTPUT);
             event.register(JJKKeys.QUICK_VEIL);
+            event.register(JJKKeys.QUICK_CONSTRUCT_1);
+            event.register(JJKKeys.QUICK_CONSTRUCT_2);
+            event.register(JJKKeys.QUICK_CONSTRUCT_3);
         }
 
         @SubscribeEvent
@@ -379,6 +397,7 @@ public class JJKClientEventHandler {
             event.registerAboveAll("blink_overlay", BlinkOverlay.OVERLAY);
             event.registerAboveAll("domain_clash_overlay", DomainClashOverlay.OVERLAY);
             event.registerAboveAll("infusion_overlay", radon.jujutsu_kaisen.client.gui.overlay.InfusionOverlay.OVERLAY);
+            event.registerAboveAll("blood_clot_overlay", radon.jujutsu_kaisen.client.gui.overlay.BloodClotOverlay.OVERLAY);
         }
 
         @SubscribeEvent
@@ -544,6 +563,19 @@ public class JJKClientEventHandler {
             event.registerEntityRenderer(JJKEntities.CURSED_BUD.get(), CursedBudRenderer::new);
             event.registerEntityRenderer(JJKEntities.FOREST_WAVE.get(), ForestWaveRenderer::new);
             event.registerEntityRenderer(JJKEntities.LAVA_ROCK.get(), LavaRockRenderer::new);
+            event.registerEntityRenderer(JJKEntities.LIQUID_METAL_SPEAR.get(), radon.jujutsu_kaisen.client.render.entity.projectile.LiquidMetalSpearRenderer::new);
+            event.registerEntityRenderer(JJKEntities.LIQUID_CRUSH_SHOT.get(), radon.jujutsu_kaisen.client.render.entity.projectile.LiquidCrushShotRenderer::new);
+            event.registerEntityRenderer(JJKEntities.LIQUID_CRUSH.get(), radon.jujutsu_kaisen.client.render.entity.effect.LiquidCrushRenderer::new);
+            event.registerEntityRenderer(JJKEntities.METAL_SPIKE.get(), radon.jujutsu_kaisen.client.render.entity.effect.MetalSpikeRenderer::new);
+            event.registerEntityRenderer(JJKEntities.TRUE_SPHERE.get(), radon.jujutsu_kaisen.client.render.entity.effect.TrueSphereRenderer::new);
+            event.registerEntityRenderer(JJKEntities.CONVERGENCE_ORB.get(), radon.jujutsu_kaisen.client.render.entity.effect.ConvergenceOrbRenderer::new);
+            event.registerEntityRenderer(JJKEntities.SLICING_EXORCISM_STREAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.SlicingExorcismStreamRenderer::new);
+            event.registerEntityRenderer(JJKEntities.CRIMSON_BINDING.get(), radon.jujutsu_kaisen.client.render.entity.effect.CrimsonBindingRenderer::new);
+            event.registerEntityRenderer(JJKEntities.WING_KING_BEAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.WingKingBeamRenderer::new);
+            event.registerEntityRenderer(JJKEntities.PIERCING_BLOOD.get(), radon.jujutsu_kaisen.client.render.entity.effect.PiercingBloodRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BLOOD_CHAKRAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.BloodChakramRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BLOOD_CALTROP.get(), radon.jujutsu_kaisen.client.render.entity.effect.BloodCaltropRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BLOOD_BURST.get(), radon.jujutsu_kaisen.client.render.entity.effect.BloodBurstRenderer::new);
             event.registerEntityRenderer(JJKEntities.LIGHTNING.get(), LightningRenderer::new);
             event.registerEntityRenderer(JJKEntities.PROJECTION_FRAME.get(), ProjectionFrameRenderer::new);
             event.registerEntityRenderer(JJKEntities.FOREST_ROOTS.get(), ForestRootsRenderer::new);

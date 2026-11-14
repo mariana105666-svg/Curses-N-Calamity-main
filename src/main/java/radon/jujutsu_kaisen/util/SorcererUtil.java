@@ -96,6 +96,10 @@ public class SorcererUtil {
                 || cap.hasStolen(radon.jujutsu_kaisen.capability.data.sorcerer.CursedTechnique.CURSE_MANIPULATION);
     }
 
+    public static boolean canMetalForm(ISorcererData cap) {
+        return cap.getTechniques().contains(radon.jujutsu_kaisen.capability.data.sorcerer.CursedTechnique.CONSTRUCTION);
+    }
+
     public static boolean canCursedWomb(ISorcererData cap) {
         return cap.getType() == radon.jujutsu_kaisen.capability.data.sorcerer.JujutsuType.CURSE
                 && cap.hasTrait(radon.jujutsu_kaisen.capability.data.sorcerer.Trait.CURSED_WOMB)

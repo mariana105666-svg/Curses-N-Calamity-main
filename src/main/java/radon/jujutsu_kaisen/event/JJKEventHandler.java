@@ -16,6 +16,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -105,7 +110,6 @@ public class JJKEventHandler {
         public static void onLivingDrops(LivingDropsEvent event) {
             if (event.getEntity().getPersistentData().getBoolean("no_exp")) {
                 event.setCanceled(true);
-                System.out.println("no exp1");
             }
         }
         @SubscribeEvent
@@ -113,7 +117,6 @@ public class JJKEventHandler {
             LivingEntity entity = event.getEntity();
             if (entity.getPersistentData().getBoolean("no_exp")) {
                 event.setDroppedExperience(0);
-                System.out.println("no exp2");
             }
         }
 
@@ -126,7 +129,6 @@ public class JJKEventHandler {
                 BlockPos to = BlockPos.containing(event.getTargetX(), event.getTargetY(), event.getTargetZ());
         
                 if (!VeilHandler.isTeleportValid(level, from) || !VeilHandler.isTeleportValid(level, to) ) {
-                    System.out.println("invalid tp");
                     event.setCanceled(true);
                 }
                 else {
@@ -140,7 +142,6 @@ public class JJKEventHandler {
         @SubscribeEvent
         public static void onDimensionTravel(EntityTravelToDimensionEvent event) {
             Entity entity = event.getEntity();
-            System.out.println("no tp");
             if (!VeilHandler.isTeleportValid(entity.level(), entity.blockPosition())) {
                 event.setCanceled(true);
             }
@@ -561,6 +562,58 @@ if (JJKAbilities.hasTrait(attacker, Trait.PERFECT_BODY)) {
 
             float blocked = event.getAmount()/armor;
             event.setAmount(blocked);
+        }
+
+        @SubscribeEvent
+        public static void onUseItemFinish(LivingEntityUseItemEvent.Finish event) {
+            if (event.getEntity().level().isClientSide) return;
+            if (!(event.getEntity() instanceof Player player)) return;
+
+            FoodProperties food = event.getItem().getFoodProperties(player);
+
+            if (food == null || food.getNutrition() <= 0) return;
+
+            player.getCapability(SorcererDataHandler.INSTANCE)
+                    .ifPresent(cap -> cap.setFoodBoost(food.getNutrition()));
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+        public static void onCombat(LivingAttackEvent event) {
+            LivingEntity victim = event.getEntity();
+
+            if (victim.level().isClientSide) return;
+
+            markCombat(victim);
+
+            Entity attacker = event.getSource().getEntity();
+
+            if (attacker instanceof Projectile projectile) {
+                attacker = projectile.getOwner();
+            }
+
+            if (attacker instanceof LivingEntity living) {
+                markCombat(living);
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+        public static void onCombatProjectile(ProjectileImpactEvent event) {
+            Projectile projectile = event.getProjectile();
+
+            if (projectile.level().isClientSide) return;
+
+            if (event.getRayTraceResult() instanceof EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity victim) {
+                markCombat(victim);
+            }
+
+            if (projectile.getOwner() instanceof LivingEntity owner) {
+                markCombat(owner);
+            }
+        }
+
+        private static void markCombat(LivingEntity entity) {
+            entity.getCapability(SorcererDataHandler.INSTANCE).ifPresent(ISorcererData::setInCombat);
         }
 
         @SubscribeEvent

@@ -16,6 +16,8 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.ability.base.Ability;
+import radon.jujutsu_kaisen.ability.puppet_manipulation.PuppetAbility;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
@@ -198,6 +200,10 @@ public class PossessionHandler {
         cap.setVessel(null);
         cap.setPossessed(null);
         cap.setInside(false);
+
+        for (Ability ability : new java.util.ArrayList<>(cap.getToggled())) {
+            if (ability instanceof PuppetAbility) cap.toggle(ability);
+        }
     }
 
     @Nullable
@@ -217,7 +223,7 @@ public class PossessionHandler {
 
         AttributeInstance max = puppet.getAttribute(Attributes.MAX_HEALTH);
 
-        if (max != null) max.setBaseValue(record.getMaxHealth());
+        if (max != null) max.setBaseValue(PuppetEntity.HEALTH);
 
         puppet.setHealth(Mth.clamp(record.getHealth(), 1.0F, puppet.getMaxHealth()));
         puppet.link(owner, record.getName());

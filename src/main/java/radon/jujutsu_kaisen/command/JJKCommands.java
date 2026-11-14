@@ -40,5 +40,6 @@ public class JJKCommands {
         ResetStatusesCommand.register(event.getDispatcher());
         AdminVeilCommand.register(event.getDispatcher());
         GuaranteedBlackFlashCommand.register(event.getDispatcher());
+        ConstructionCommand.register(event.getDispatcher());
     }
 }

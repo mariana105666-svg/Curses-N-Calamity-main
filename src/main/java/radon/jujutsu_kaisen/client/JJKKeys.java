@@ -39,6 +39,12 @@ public class JJKKeys {
             InputConstants.KEY_DOWN);
     public static KeyMapping QUICK_VEIL = createKeyMapping("quick_veil",
             InputConstants.KEY_N);
+    public static KeyMapping QUICK_CONSTRUCT_1 = createKeyMapping("quick_construct_1",
+            InputConstants.UNKNOWN.getValue());
+    public static KeyMapping QUICK_CONSTRUCT_2 = createKeyMapping("quick_construct_2",
+            InputConstants.UNKNOWN.getValue());
+    public static KeyMapping QUICK_CONSTRUCT_3 = createKeyMapping("quick_construct_3",
+            InputConstants.UNKNOWN.getValue());
 
     private static KeyMapping createKeyMapping(String name, int keyCode) {
         return new KeyMapping(String.format("key.%s.%s", JujutsuKaisen.MOD_ID, name), keyCode, KEY_CATEGORY_JUJUTSU_KAISEN);

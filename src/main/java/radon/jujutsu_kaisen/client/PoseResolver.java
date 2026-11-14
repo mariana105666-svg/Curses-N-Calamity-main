@@ -20,20 +20,13 @@ public final class PoseResolver {
                 
         for (ActivePose active : activePoses.values()) {
             JJKPose pose = active.pose;
-            System.out.println("limb 2");
             if (pose == null) continue;
-            System.out.println("not limb");
             if (!pose.definition().affects(limb)) continue;
-            System.out.println("affected limb");
             int priority = pose.priority();
             if (priority > bestPriority) {
                 bestPriority = priority;
                 best = active;
             }
-            System.out.println(
-    pose.id() + " affects " + limb + ": " +
-    pose.definition().affects(limb)
-);
         }
 
         return best;

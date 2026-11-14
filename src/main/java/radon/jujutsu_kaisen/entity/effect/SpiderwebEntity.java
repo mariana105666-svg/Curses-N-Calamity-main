@@ -31,6 +31,7 @@ import radon.jujutsu_kaisen.ability.shrine.Spiderweb;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.client.particle.JJKParticles;
+import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.effect.JJKEffects;
 import radon.jujutsu_kaisen.effect.base.JJKEffectUtil;
 import radon.jujutsu_kaisen.entity.JJKEntities;
@@ -43,6 +44,9 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 public class SpiderwebEntity extends JujutsuProjectile {
     private static final float RADIUS = 3.0F;
     private static final float MAX_RADIUS = 16.0F;
+
+    private static final float DAMAGE_MIN = 12.0F;
+    private static final float DAMAGE_MAX = 32.0F;
 
     private static final EntityDataAccessor<BlockPos> DATA_CENTER = SynchedEntityData.defineId(SpiderwebEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_FACE = SynchedEntityData.defineId(SpiderwebEntity.class, EntityDataSerializers.INT);
@@ -269,12 +273,16 @@ for (int x = minX; x <= maxX; x++) {
         center.x - radius, center.y - radius, center.z - radius,
         center.x + radius, center.y + radius, center.z + radius
 );
+        float ratio = (float) Math.min(Spiderweb.MAX_CHARGE, this.charge) / Spiderweb.MAX_CHARGE;
+        float damage = (DAMAGE_MIN + (DAMAGE_MAX - DAMAGE_MIN) * ratio) * this.getPower();
+
          for (Entity entity : owner.level().getEntities(null, box)) {
             if (!(entity instanceof LivingEntity living) || living == owner || !owner.canAttack(living) || !entity.onGround() ) continue;
             Vec3 entityCenter = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
             Vec3 offset = entityCenter.subtract(center);
             //if (offset.dot(look) >= 0) continue;
             if (offset.length() > radius) continue;
+            living.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.SPIDERWEB.get()), damage);
             JJKEffectUtil.addEffect(living, new MobEffectInstance(JJKEffects.STUN.get(), 20, 0, false, false, false));
             Vec3 knock = offset.normalize();
             living.push(knock.x * 0.1, knock.y * 0.1, knock.z * 0.1);

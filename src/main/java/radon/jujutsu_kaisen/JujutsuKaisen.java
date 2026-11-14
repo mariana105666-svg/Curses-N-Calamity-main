@@ -113,6 +113,8 @@ public class JujutsuKaisen {
         MenuScreens.register(JJKMenus.BOUNTY.get(), BountyScreen::new);
 
         ItemBlockRenderTypes.setRenderLayer(JJKFluids.FAKE_WATER_SOURCE.get(), RenderType.translucent());
+        ItemBlockRenderTypes.setRenderLayer(JJKFluids.BLOOD_SOURCE.get(), RenderType.translucent());
+        ItemBlockRenderTypes.setRenderLayer(JJKFluids.BLOOD_FLOWING.get(), RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(JJKBlocks.SHINING_SEA_OF_FLOWERS_FLOOR.get(), RenderType.cutout());
         ItemBlockRenderTypes.setRenderLayer(JJKBlocks.SHINING_SEA_OF_FLOWERS_DECORATION_ONE.get(), RenderType.cutout());
         ItemBlockRenderTypes.setRenderLayer(JJKBlocks.SHINING_SEA_OF_FLOWERS_DECORATION_TWO.get(), RenderType.cutout());

@@ -102,6 +102,29 @@ public class JJKRenderTypes extends RenderType {
                 .setCullState(NO_CULL)
                 .createCompositeState(false));
 
+    private static final Function<ResourceLocation, RenderType> LIQUID_METAL = Util.memoize((pLocation) ->
+            create("liquid_metal", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 2048, true, false, CompositeState.builder()
+                    .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+                    .setTextureState(new TextureStateShard(pLocation, false, false))
+                    .setTransparencyState(NO_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE)
+                    .createCompositeState(true)));
+    private static final Function<ResourceLocation, RenderType> LIQUID_METAL_GLOW = Util.memoize((pLocation) ->
+            create("liquid_metal_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 2048, false, false, CompositeState.builder()
+                    .setShaderState(RENDERTYPE_ENERGY_SWIRL_SHADER)
+                    .setTextureState(new TextureStateShard(pLocation, false, false))
+                    .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false)));
+
     private static final RenderType LIGHTNING = create("lightning", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
             false, true, RenderType.CompositeState.builder()
                     .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
@@ -135,6 +158,14 @@ public class JJKRenderTypes extends RenderType {
 
     public static RenderType fake_sky() {
         return FAKE_SKY;
+    }
+
+    public static RenderType liquidMetal(ResourceLocation pLocation) {
+        return LIQUID_METAL.apply(pLocation);
+    }
+
+    public static RenderType liquidMetalGlow(ResourceLocation pLocation) {
+        return LIQUID_METAL_GLOW.apply(pLocation);
     }
 
     public static @NotNull RenderType lightning() {

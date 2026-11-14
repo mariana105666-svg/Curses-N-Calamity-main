@@ -121,10 +121,40 @@ public class JujutsuScreen extends Screen {
     private JJKTab selectedTab;
     private static int tabPage, maxPages;
 
+    private static final int NEXT_SLOT = 7;
+    private static final int BACK_SLOT = 0;
+
     private boolean isScrolling;
 
     public JujutsuScreen() {
         super(GameNarrator.NO_TITLE);
+    }
+
+    private void selectPage() {
+        for (JJKTab tab : this.tabs) {
+            if (tab.getPage() != tabPage) continue;
+
+            this.setSelectedTab(tab);
+            return;
+        }
+    }
+
+    private boolean isOverArrow(int slot, double x, double y) {
+        return JJKTabType.ABOVE.isMouseOver(this.windowLeft(), this.windowTop(), slot, x, y);
+    }
+
+    private void drawArrow(GuiGraphics graphics, int offsetX, int offsetY, int slot, String label) {
+        JJKTabType.ABOVE.draw(graphics, offsetX, offsetY, false, slot);
+
+        int x = offsetX + JJKTabType.ABOVE.getX(slot) + 14 - this.font.width(label) / 2;
+        int y = offsetY + JJKTabType.ABOVE.getY(slot) + 12;
+
+        graphics.drawString(this.font, label, x, y, -1, true);
+    }
+
+    private void renderArrows(GuiGraphics graphics, int offsetX, int offsetY) {
+        if (tabPage < maxPages) this.drawArrow(graphics, offsetX, offsetY, NEXT_SLOT, ">");
+        if (tabPage > 0) this.drawArrow(graphics, offsetX, offsetY, BACK_SLOT, "<");
     }
 
     private void setSelectedTab(@NotNull JJKTab tab) {
@@ -178,39 +208,24 @@ public class JujutsuScreen extends Screen {
         this.tabs.clear();
         this.selectedTab = null;
 
-        int index = 0;
         this.tabs.add(new StatsTab(this.minecraft, this, JJKTabType.ABOVE, 0, 0));
-        index++;
-        this.tabs.add(new DomainCustomizationTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new PactTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new BindingVowTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new AbilityTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new ChantTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new CursedEnergyColorTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
-        index++;
-        this.tabs.add(new OutputTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
+        this.tabs.add(new DomainCustomizationTab(this.minecraft, this, JJKTabType.ABOVE, 1, 0));
+        this.tabs.add(new PactTab(this.minecraft, this, JJKTabType.ABOVE, 2, 0));
+        this.tabs.add(new BindingVowTab(this.minecraft, this, JJKTabType.ABOVE, 3, 0));
+        this.tabs.add(new AbilityTab(this.minecraft, this, JJKTabType.ABOVE, 4, 0));
+        this.tabs.add(new ChantTab(this.minecraft, this, JJKTabType.ABOVE, 5, 0));
+        this.tabs.add(new CursedEnergyColorTab(this.minecraft, this, JJKTabType.ABOVE, 6, 0));
+        this.tabs.add(new OutputTab(this.minecraft, this, JJKTabType.ABOVE, 1, 1));
 
         if (hasQuickVeil()) {
-            index++;
-            this.tabs.add(new QuickVeilTab(this.minecraft, this, JJKTabType.ABOVE, index % JJKTabType.MAX_TABS, index / JJKTabType.MAX_TABS));
+            this.tabs.add(new QuickVeilTab(this.minecraft, this, JJKTabType.ABOVE, 2, 1));
         }
 
-        this.setSelectedTab(this.tabs.get(0));
+        maxPages = 1;
 
-        if (this.tabs.size() > JJKTabType.MAX_TABS) {
-            int guiLeft = (this.width - WINDOW_WIDTH) / 2;
-            int guiTop = (this.height - WINDOW_HEIGHT) / 2;
-            this.addRenderableWidget(Button.builder(Component.literal("<"), b -> tabPage = Math.max(tabPage - 1, 0))
-                    .pos(guiLeft, guiTop - 50).size(20, 20).build());
-            this.addRenderableWidget(Button.builder(Component.literal(">"), b -> tabPage = Math.min(tabPage + 1, maxPages))
-                    .pos(guiLeft + WINDOW_WIDTH - 20, guiTop - 50).size(20, 20).build());
-            maxPages = this.tabs.size() / JJKTabType.MAX_TABS;
-        }
+        if (tabPage > maxPages) tabPage = 0;
+
+        this.selectPage();
     }
 
     @Override
@@ -222,6 +237,20 @@ public class JujutsuScreen extends Screen {
 
         int i = this.windowLeft();
         int j = this.windowTop();
+
+        if (pButton == 0) {
+            if (tabPage < maxPages && this.isOverArrow(NEXT_SLOT, pMouseX, pMouseY)) {
+                tabPage++;
+                this.selectPage();
+                return true;
+            }
+
+            if (tabPage > 0 && this.isOverArrow(BACK_SLOT, pMouseX, pMouseY)) {
+                tabPage--;
+                this.selectPage();
+                return true;
+            }
+        }
 
         if (this.selectedTab != null) {
             this.selectedTab.mouseClicked(pMouseX - i - 9, pMouseY - j - 18, pButton);
@@ -256,11 +285,6 @@ public class JujutsuScreen extends Screen {
         int j = this.windowTop();
         this.renderBackground(pGuiGraphics);
 
-        if (maxPages != 0) {
-            net.minecraft.network.chat.Component page = Component.literal(String.format("%d / %d", tabPage + 1, maxPages + 1));
-            int width = this.font.width(page);
-            pGuiGraphics.drawString(this.font, page.getVisualOrderText(), i + (windowWidth() / 2) - (width / 2), j - 44, -1);
-        }
         this.renderInside(pGuiGraphics, pMouseX, pMouseY, i, j);
         this.renderWindow(pGuiGraphics, i, j);
         this.renderSize(pGuiGraphics, i, j, pMouseX, pMouseY);
@@ -314,6 +338,8 @@ public class JujutsuScreen extends Screen {
                 tab.drawIcon(pGuiGraphics, pOffsetX, pOffsetY);
             }
         }
+
+        this.renderArrows(pGuiGraphics, pOffsetX, pOffsetY);
     }
 
     private void renderTooltips(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, int pOffsetX, int pOffsetY) {

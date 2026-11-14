@@ -170,7 +170,6 @@ public class Punch extends Ability implements Ability.ICharged{
                 for (LivingEntity entity : owner.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(offset, finalNewRange, finalNewRange+2, finalNewRange),
                         entity -> entity != owner )) {
                                 broke[0] = true;
-                                 System.out.println("hurt pig");
                     //&& owner.hasLineOfSight(entity)
                     boolean found = false;
                     for (String target: targets) {

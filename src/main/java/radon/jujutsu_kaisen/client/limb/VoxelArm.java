@@ -209,7 +209,22 @@ public final class VoxelArm {
                     for (Direction d : Direction.values()) {
                         int nx = x + d.getStepX(), ny = y + d.getStepY(), nz = z + d.getStepZ();
 
-                        if (grid.has(nx, ny, nz)) continue;
+                        boolean neighbour = grid.has(nx, ny, nz);
+                        float other = neighbour ? grid.tall(nx, ny, nz) : 0.0F;
+
+                        float lo = y0;
+
+                        if (neighbour) {
+                            if (d == Direction.UP) {
+                                if (tall >= 1.0F) continue;
+                            } else if (d == Direction.DOWN) {
+                                if (other >= 1.0F) continue;
+                            } else {
+                                if (other >= tall) continue;
+
+                                lo = y0 + sy * other;
+                            }
+                        }
 
                         boolean surface = !grid.inside(nx, ny, nz);
 
@@ -217,13 +232,13 @@ public final class VoxelArm {
 
                         if (surface) {
                             float[] uv = box.uv(d, centre(d, x0, x1, Direction.Axis.X),
-                                    centre(d, y0, y1, Direction.Axis.Y), centre(d, z0, z1, Direction.Axis.Z));
+                                    centre(d, lo, y1, Direction.Axis.Y), centre(d, z0, z1, Direction.Axis.Z));
 
-                            quad(buffer, matrix, normal, light, d, x0, y0, z0, x1, y1, z1, uv[0], uv[1], 1.0F, 1.0F, 1.0F);
+                            quad(buffer, matrix, normal, light, d, x0, lo, z0, x1, y1, z1, uv[0], uv[1], 1.0F, 1.0F, 1.0F);
                         } else {
                             float[] c = flesh(grid.width, grid.depth, x, z, y);
 
-                            quad(buffer, matrix, normal, light, d, x0, y0, z0, x1, y1, z1, 0.5F, 0.5F, c[0], c[1], c[2]);
+                            quad(buffer, matrix, normal, light, d, x0, lo, z0, x1, y1, z1, 0.5F, 0.5F, c[0], c[1], c[2]);
                         }
                     }
                 }

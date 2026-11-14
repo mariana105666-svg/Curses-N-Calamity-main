@@ -100,7 +100,12 @@ public class CursedEnergyFlow extends Ability implements Ability.IToggled {
 
     @Override
     public void run(LivingEntity owner) {
-        if (!owner.level().getBlockState(owner.blockPosition()).getFluidState().isEmpty()) {
+        net.minecraft.world.level.material.FluidState standing = owner.level().getBlockState(owner.blockPosition()).getFluidState();
+
+        boolean blood = standing.getType() == radon.jujutsu_kaisen.block.fluid.JJKFluids.BLOOD_SOURCE.get()
+                || standing.getType() == radon.jujutsu_kaisen.block.fluid.JJKFluids.BLOOD_FLOWING.get();
+
+        if (!standing.isEmpty() && !blood) {
             Vec3 movement = owner.getDeltaMovement();
 
             if (movement.y < 0.0D) {

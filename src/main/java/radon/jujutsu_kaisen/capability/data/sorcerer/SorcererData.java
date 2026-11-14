@@ -45,6 +45,7 @@ import radon.jujutsu_kaisen.client.JJKPose;
 import radon.jujutsu_kaisen.client.JJKPoses;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
+import radon.jujutsu_kaisen.construction.ConstructionFavorite;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.config.ServerConfig;
 import radon.jujutsu_kaisen.entity.IncompleteDomainEntity;
@@ -129,6 +130,9 @@ public class SorcererData implements ISorcererData {
     private float additionalEnergy;
 
     private JujutsuType type;
+    private float foodBoost;
+    private int foodBoostTime;
+    private int combatTime;
     private int silenced;
     private int disarmed;
     private int disable;
@@ -175,6 +179,12 @@ public class SorcererData implements ISorcererData {
 
     private final Set<String> nodes;
 
+    private final Set<ResourceLocation> learnedItems;
+    private final Map<ResourceLocation, Integer> learnedEnchantments;
+    private final Set<String> learnedPotions;
+    private final List<ConstructionFavorite> favoriteItems;
+    private int constructedMetal;
+
     private float efficiencyModerate;
 
     private float efficiencyAdvanced;
@@ -183,6 +193,8 @@ public class SorcererData implements ISorcererData {
 
     private float techniqueMastery;
     private float simpleDomainMastery;
+    private float metalFormingMastery;
+    private float bloodClot;
 
     private float burnoutSpeed;
 
@@ -283,6 +295,10 @@ public class SorcererData implements ISorcererData {
         this.delayedTickEvents = new ArrayList<>();
         this.cooldowns = new HashMap<>();
         this.nodes = new HashSet<>();
+        this.learnedItems = new HashSet<>();
+        this.learnedEnchantments = new HashMap<>();
+        this.learnedPotions = new HashSet<>();
+        this.favoriteItems = new ArrayList<>();
         this.rewards = new HashMap<>();
         this.disrupted = new HashMap<>();
         this.durations = new HashMap<>();
@@ -565,6 +581,87 @@ public class SorcererData implements ISorcererData {
     }
 
     @Override
+    public int getConstructedMetal() {
+        return this.constructedMetal;
+    }
+
+    @Override
+    public void addConstructedMetal(int amount) {
+        if (amount <= 0) return;
+
+        this.constructedMetal += amount;
+
+        this.syncFull();
+    }
+
+    @Override
+    public Set<ResourceLocation> getLearnedItems() {
+        return this.learnedItems;
+    }
+
+    @Override
+    public boolean hasLearnedItem(ResourceLocation item) {
+        return this.learnedItems.contains(item);
+    }
+
+    @Override
+    public boolean learnItem(ResourceLocation item) {
+        return this.learnedItems.add(item);
+    }
+
+    @Override
+    public Map<ResourceLocation, Integer> getLearnedEnchantments() {
+        return this.learnedEnchantments;
+    }
+
+    @Override
+    public int getLearnedEnchantmentLevel(ResourceLocation enchantment) {
+        return this.learnedEnchantments.getOrDefault(enchantment, 0);
+    }
+
+    @Override
+    public boolean learnEnchantment(ResourceLocation enchantment, int level) {
+        if (level <= 0) return false;
+        if (this.learnedEnchantments.getOrDefault(enchantment, 0) >= level) return false;
+
+        this.learnedEnchantments.put(enchantment, level);
+
+        return true;
+    }
+
+    @Override
+    public Set<String> getLearnedPotions() {
+        return this.learnedPotions;
+    }
+
+    @Override
+    public boolean hasLearnedPotion(String key) {
+        return this.learnedPotions.contains(key);
+    }
+
+    @Override
+    public boolean learnPotion(String key) {
+        return this.learnedPotions.add(key);
+    }
+
+    @Override
+    public List<ConstructionFavorite> getFavoriteItems() {
+        return this.favoriteItems;
+    }
+
+    @Override
+    public void setFavoriteItems(List<ConstructionFavorite> items) {
+        this.favoriteItems.clear();
+
+        for (ConstructionFavorite item : items) {
+            if (this.favoriteItems.size() >= MAX_FAVORITE_ITEMS) break;
+            if (this.favoriteItems.contains(item)) continue;
+
+            this.favoriteItems.add(item);
+        }
+    }
+
+    @Override
     public float getEfficiencyModerate() {
         return this.efficiencyModerate;
     }
@@ -771,6 +868,60 @@ public class SorcererData implements ISorcererData {
         this.setSimpleDomainMastery(this.simpleDomainMastery + amount);
     }
 
+    @Override
+    public float getBloodClot() {
+        return this.bloodClot;
+    }
+
+    @Override
+    public void setBloodClot(float amount) {
+        this.bloodClot = Mth.clamp(amount, 0.0F, ConfigHolder.SERVER.bloodClotMax.get().floatValue());
+    }
+
+    @Override
+    public float getMetalFormingMastery() {
+        return this.metalFormingMastery;
+    }
+
+    @Override
+    public void setMetalFormingMastery(float experience) {
+        float clamped = Mth.clamp(experience, 0.0F, METAL_FORMING_MAX);
+        boolean changed = this.metalFormingMastery != clamped;
+
+        this.metalFormingMastery = clamped;
+
+        if (this.unlockMetalFormingNodes()) changed = true;
+
+        if (changed) this.syncFull();
+    }
+
+    private boolean unlockMetalFormingNodes() {
+        if (!SorcererUtil.canMetalForm(this)) return false;
+
+        boolean changed = false;
+
+        if (this.metalFormingMastery >= LIQUID_METAL_MASTERY && this.nodes.add(LIQUID_METAL_NODE)) changed = true;
+        if (this.metalFormingMastery >= METAL_SPEAR_MASTERY && this.nodes.add(METAL_SPEAR_NODE)) changed = true;
+        if (this.metalFormingMastery >= METAL_SURF_MASTERY && this.nodes.add(METAL_SURF_NODE)) changed = true;
+        if (this.metalFormingMastery >= LIQUID_SHIELD_MASTERY && this.nodes.add(LIQUID_SHIELD_NODE)) changed = true;
+        if (this.metalFormingMastery >= METAL_CAGE_MASTERY && this.nodes.add(METAL_CAGE_NODE)) changed = true;
+        if (this.metalFormingMastery >= METAL_SPIKES_MASTERY && this.nodes.add(METAL_SPIKES_NODE)) changed = true;
+        if (this.metalFormingMastery >= TRUE_SPHERE_MASTERY && this.nodes.add(TRUE_SPHERE_NODE)) changed = true;
+
+        return changed;
+    }
+
+    @Override
+    public void addMetalFormingMastery(float amount) {
+        if (!SorcererUtil.canMetalForm(this)) return;
+
+        boolean changed = this.nodes.add(METAL_FORMING_NODE);
+
+        this.setMetalFormingMastery(this.metalFormingMastery + amount);
+
+        if (changed) this.syncFull();
+    }
+
     private boolean unlockTechniqueNodes() {
         boolean changed = false;
 
@@ -813,11 +964,68 @@ public class SorcererData implements ISorcererData {
         return changed;
     }
 
+    private float getRegeneration() {
+        float base = ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue();
+
+        if (this.owner instanceof Player player && ConfigHolder.SERVER.foodCERegen.get()) {
+            base *= player.getFoodData().getFoodLevel() / 20.0F;
+        }
+
+        float steps = this.experience / REGEN_SCALE_STEP;
+
+        base *= 1.0F + REGEN_SCALE_FACTOR * steps * steps;
+
+        base += this.foodBoost / 20.0F;
+
+        return base;
+    }
+
+    @Override
+    public void setFoodBoost(float perSecond) {
+        if (perSecond <= 0.0F) return;
+        if (this.combatTime > 0) return;
+        if (this.foodBoostTime > 0 && perSecond <= this.foodBoost) return;
+
+        this.foodBoost = perSecond;
+        this.foodBoostTime = FOOD_BOOST_DURATION;
+    }
+
+    @Override
+    public float getFoodBoost() {
+        return this.foodBoostTime > 0 ? this.foodBoost : 0.0F;
+    }
+
+    @Override
+    public int getFoodBoostTime() {
+        return this.foodBoostTime;
+    }
+
+    @Override
+    public void setInCombat() {
+        this.combatTime = COMBAT_DURATION;
+        this.foodBoost = 0.0F;
+        this.foodBoostTime = 0;
+    }
+
+    @Override
+    public boolean isInCombat() {
+        return this.combatTime > 0;
+    }
+
     private boolean unlockFuga() {
-        if (this.techniqueMastery < FUGA_MASTERY) return false;
         if (this.technique != CursedTechnique.SHRINE && !this.hasStolen(CursedTechnique.SHRINE)) return false;
 
-        return this.nodes.add(FUGA_NODE);
+        boolean changed = false;
+
+        if (this.techniqueMastery >= FUGA_MASTERY) {
+            changed |= this.nodes.add(FUGA_NODE);
+        }
+
+        if (this.nodes.contains(FUGA_NODE)) {
+            changed |= this.unlocked.add(JJKAbilities.FIRE_ARROW.get());
+        }
+
+        return changed;
     }
 
     private boolean hasAnyDomain() {
@@ -1427,8 +1635,16 @@ public class SorcererData implements ISorcererData {
             this.silenced--;
         }
 
+        if (this.foodBoostTime > 0 && --this.foodBoostTime == 0) {
+            this.foodBoost = 0.0F;
+        }
+
+        if (this.combatTime > 0) {
+            this.combatTime--;
+        }
+
         if (!this.owner.level().isClientSide) {
-            this.energy = Math.min(this.energy + (ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue() * ((this.owner instanceof Player player && ConfigHolder.SERVER.foodCERegen.get()) ? (player.getFoodData().getFoodLevel() / 20.0F) : 1.0F)), this.getMaxEnergy());
+            this.energy = Math.min(this.energy + this.getRegeneration(), this.getMaxEnergy());
         }
 
         this.syncEnergy();
@@ -1725,6 +1941,16 @@ public class SorcererData implements ISorcererData {
         this.efficiencyAdvanced = CE3_MAX;
         this.simpleDomainMastery = SIMPLE_DOMAIN_MAX;
         this.techniqueMastery = TECHNIQUE_MASTERY_MAX;
+        this.metalFormingMastery = METAL_FORMING_MAX;
+
+        this.nodes.add(METAL_FORMING_NODE);
+        this.nodes.add(LIQUID_METAL_NODE);
+        this.nodes.add(METAL_SPEAR_NODE);
+        this.nodes.add(METAL_SURF_NODE);
+        this.nodes.add(LIQUID_SHIELD_NODE);
+        this.nodes.add(METAL_CAGE_NODE);
+        this.nodes.add(METAL_SPIKES_NODE);
+        this.nodes.add(TRUE_SPHERE_NODE);
         this.refinement = Math.max(this.refinement, OPEN_DOMAIN_REFINEMENT);
 
         if (this.nodes.add(VEIL_NODE)) {
@@ -2110,6 +2336,9 @@ public class SorcererData implements ISorcererData {
 
     @Override
     public float getRealPower() {
+        if (this.isPossessing()) {
+            return SorcererUtil.getPower(radon.jujutsu_kaisen.entity.PuppetEntity.experience());
+        }
         return SorcererUtil.getPower(this.experience);
     }
 
@@ -2570,7 +2799,9 @@ public float getMaxEnergy() {
             : this.maxEnergy;
 
 
-    float baseCapacity = baseEnergy * this.getRealPower() * ((float) Math.log(this.getRealPower() + 1)) * 0.5F;
+    float own = SorcererUtil.getPower(this.experience);
+
+    float baseCapacity = baseEnergy * own * ((float) Math.log(own + 1)) * 0.5F;
     float maxEXP = this.getRealPower(ConfigHolder.SERVER.maximumExperienceAmount.get().floatValue() );
     float maxCapacity = baseEnergy * maxEXP  * ((float) Math.log(maxEXP + 1)) * 0.5F;
     float timeMultiplier = (this.bindingVows.contains(BindingVow.OVERTIME))
@@ -2983,6 +3214,8 @@ public float getMaxEnergy() {
         this.reverseEfficiency = 0.0F;
         this.techniqueMastery = 0.0F;
         this.simpleDomainMastery = 0.0F;
+        this.metalFormingMastery = 0.0F;
+        this.bloodClot = 0.0F;
         this.refinement = 0.0F;
         this.mastery.clear();
         this.nodes.clear();
@@ -3308,6 +3541,12 @@ public float getMaxEnergy() {
                 this.addTrait(Trait.RAW_OUTPUT);
             }
 
+            if (this.technique == CursedTechnique.BLOOD_MANIPULATION
+                    && (isUniqueTraitAllowed(Trait.DEATH_PAINTING) || !traits.contains(Trait.DEATH_PAINTING))
+                    && HelperMethods.RANDOM.nextInt(4) == 0) {
+                this.addTrait(Trait.DEATH_PAINTING);
+            }
+
             int rollCount = 0;
             int weightMult = 1;
             
@@ -3356,7 +3595,7 @@ public float getMaxEnergy() {
                     }
                 }
                 List<String> incompatibilities = ConfigHolder.SERVER.incompatibleTraits.get();
-                if (chosen != null && !isIncompatible(chosen, traits, incompatibilities) && (isUniqueTraitAllowed(chosen) || !traits.contains(chosen))  && rollCount < ConfigHolder.SERVER.maxTraits.get() && !this.hasTrait(chosen) ) {
+                if (chosen != null && !isIncompatible(chosen, traits, incompatibilities) && !isIncompatible(chosen, this.traits, incompatibilities) && (isUniqueTraitAllowed(chosen) || !traits.contains(chosen))  && rollCount < ConfigHolder.SERVER.maxTraits.get() && !this.hasTrait(chosen) ) {
                     this.addTrait(chosen);
                     rollCount++;
                     weightMult *= ConfigHolder.SERVER.traitScalingModifier.get();
@@ -3532,6 +3771,9 @@ public float getMaxEnergy() {
         nbt.putInt("burnout", this.burnout);
         nbt.putInt("disable", this.disable);
         nbt.putInt("disarmed", this.disarmed);
+        nbt.putFloat("food_boost", this.foodBoost);
+        nbt.putInt("food_boost_time", this.foodBoostTime);
+        nbt.putInt("combat_time", this.combatTime);
         nbt.putInt("silenced", this.silenced);
         nbt.putInt("self_hit", this.selfHit);
         nbt.putInt("throat_damage", this.throatDamage);
@@ -3615,6 +3857,8 @@ public float getMaxEnergy() {
         nbt.putFloat("reverse_efficiency", this.reverseEfficiency);
         nbt.putFloat("technique_mastery", this.techniqueMastery);
         nbt.putFloat("simple_domain_mastery", this.simpleDomainMastery);
+        nbt.putFloat("metal_forming_mastery", this.metalFormingMastery);
+        nbt.putFloat("blood_clot", this.bloodClot);
 
         ListTag nodesTag = new ListTag();
 
@@ -3622,6 +3866,35 @@ public float getMaxEnergy() {
             nodesTag.add(StringTag.valueOf(node));
         }
         nbt.put("nodes", nodesTag);
+
+        ListTag learnedTag = new ListTag();
+
+        for (ResourceLocation item : this.learnedItems) {
+            learnedTag.add(StringTag.valueOf(item.toString()));
+        }
+        nbt.put("learned_items", learnedTag);
+
+        CompoundTag enchantmentsTag = new CompoundTag();
+
+        for (Map.Entry<ResourceLocation, Integer> entry : this.learnedEnchantments.entrySet()) {
+            enchantmentsTag.putInt(entry.getKey().toString(), entry.getValue());
+        }
+        nbt.put("learned_enchantments", enchantmentsTag);
+
+        ListTag potionsTag = new ListTag();
+
+        for (String key : this.learnedPotions) {
+            potionsTag.add(StringTag.valueOf(key));
+        }
+        nbt.put("learned_potions", potionsTag);
+
+        ListTag favoritesTag = new ListTag();
+
+        for (ConstructionFavorite item : this.favoriteItems) {
+            favoritesTag.add(item.save());
+        }
+        nbt.put("favorite_items", favoritesTag);
+        nbt.putInt("constructed_metal", this.constructedMetal);
         nbt.putFloat("burnout_speed", this.burnoutSpeed);
         nbt.putFloat("brain_recovery", this.brainRecovery);
         nbt.putFloat("body_health", this.bodyHealth);
@@ -3868,6 +4141,9 @@ public float getMaxEnergy() {
         this.experience = nbt.getFloat("experience");
         this.output = nbt.getFloat("output");
         this.energy = nbt.getFloat("energy");
+        this.foodBoost = nbt.getFloat("food_boost");
+        this.foodBoostTime = nbt.getInt("food_boost_time");
+        this.combatTime = nbt.getInt("combat_time");
         this.maxEnergy = nbt.getFloat("max_energy");
         this.extraEnergy = nbt.getFloat("extra_energy");
         this.additionalEnergy = nbt.getFloat("additional_energy");
@@ -3959,11 +4235,53 @@ public float getMaxEnergy() {
         this.reverseEfficiency = nbt.getFloat("reverse_efficiency");
         this.techniqueMastery = nbt.getFloat("technique_mastery");
         this.simpleDomainMastery = nbt.getFloat("simple_domain_mastery");
+        this.metalFormingMastery = nbt.getFloat("metal_forming_mastery");
+        this.bloodClot = nbt.getFloat("blood_clot");
 
         this.nodes.clear();
 
         for (Tag tag : nbt.getList("nodes", Tag.TAG_STRING)) {
             this.nodes.add(tag.getAsString());
+        }
+
+        this.learnedItems.clear();
+
+        for (Tag tag : nbt.getList("learned_items", Tag.TAG_STRING)) {
+            ResourceLocation item = ResourceLocation.tryParse(tag.getAsString());
+
+            if (item == null) continue;
+
+            this.learnedItems.add(item);
+        }
+
+        this.learnedEnchantments.clear();
+
+        CompoundTag enchantmentsTag = nbt.getCompound("learned_enchantments");
+
+        for (String name : enchantmentsTag.getAllKeys()) {
+            ResourceLocation enchantment = ResourceLocation.tryParse(name);
+
+            if (enchantment == null) continue;
+
+            this.learnedEnchantments.put(enchantment, enchantmentsTag.getInt(name));
+        }
+
+        this.learnedPotions.clear();
+
+        for (Tag tag : nbt.getList("learned_potions", Tag.TAG_STRING)) {
+            this.learnedPotions.add(tag.getAsString());
+        }
+
+        this.constructedMetal = nbt.getInt("constructed_metal");
+
+        this.favoriteItems.clear();
+
+        for (Tag tag : nbt.getList("favorite_items", Tag.TAG_COMPOUND)) {
+            ConstructionFavorite favorite = ConstructionFavorite.load((CompoundTag) tag);
+
+            if (favorite == null) continue;
+
+            this.favoriteItems.add(favorite);
         }
         this.burnoutSpeed = nbt.getFloat("burnout_speed");
         this.brainRecovery = nbt.getFloat("brain_recovery");

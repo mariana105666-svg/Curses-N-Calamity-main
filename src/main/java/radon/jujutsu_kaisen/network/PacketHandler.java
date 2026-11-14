@@ -239,6 +239,16 @@ public class PacketHandler {
                 .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.SyncVisualEnergyS2CPacket::handle)
                 .add();
 
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.s2c.SyncLiquidMetalS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(radon.jujutsu_kaisen.network.packet.s2c.SyncLiquidMetalS2CPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.s2c.SyncLiquidMetalS2CPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.SyncLiquidMetalS2CPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.s2c.SyncBloodClotS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(radon.jujutsu_kaisen.network.packet.s2c.SyncBloodClotS2CPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.s2c.SyncBloodClotS2CPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.SyncBloodClotS2CPacket::handle)
+                .add();
         INSTANCE.messageBuilder(SyncVisualDataS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(SyncVisualDataS2CPacket::new)
                 .encoder(SyncVisualDataS2CPacket::encode)
@@ -344,6 +354,11 @@ public class PacketHandler {
                 .encoder(ExcavateStartC2SPacket::encode)
                 .consumerMainThread(ExcavateStartC2SPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(InsectFlightC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(InsectFlightC2SPacket::new)
+                .encoder(InsectFlightC2SPacket::encode)
+                .consumerMainThread(InsectFlightC2SPacket::handle)
+                .add();
         INSTANCE.messageBuilder(ExcavateCancelC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
                 .decoder(ExcavateCancelC2SPacket::new)
                 .encoder(ExcavateCancelC2SPacket::encode)
@@ -363,6 +378,26 @@ public class PacketHandler {
                 .decoder(radon.jujutsu_kaisen.network.packet.s2c.ExcavateStateS2CPacket::new)
                 .encoder(radon.jujutsu_kaisen.network.packet.s2c.ExcavateStateS2CPacket::encode)
                 .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.ExcavateStateS2CPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.s2c.OpenConstructionS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(radon.jujutsu_kaisen.network.packet.s2c.OpenConstructionS2CPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.s2c.OpenConstructionS2CPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.s2c.OpenConstructionS2CPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.c2s.ConstructItemC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(radon.jujutsu_kaisen.network.packet.c2s.ConstructItemC2SPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.c2s.ConstructItemC2SPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.c2s.ConstructItemC2SPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.c2s.QuickConstructC2SPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket::handle)
                 .add();
     }
 

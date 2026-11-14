@@ -125,7 +125,6 @@ public class Cleave extends Ability implements Ability.IDomainAttack, Ability.IA
 
 
             if (domain != null && !(target instanceof Player) && !(target instanceof SorcererEntity) && target.getHealth() <= realdamage ) {
-                System.out.println("no exp");
                 target.getPersistentData().putBoolean("no_exp", true);
             }
 
