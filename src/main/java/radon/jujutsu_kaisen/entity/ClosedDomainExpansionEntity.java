@@ -277,6 +277,10 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
         return this.domainBarrier.isInsideBarrier(pos);
     }
 
+    public @org.jetbrains.annotations.Nullable DomainBarrierEntity getDomainBarrier() {
+        return this.domainBarrier;
+    }
+
     @Override
     public DomainExpansionEntity checkSureHitEffect() {
         if (this.domainBarrier == null) return null;

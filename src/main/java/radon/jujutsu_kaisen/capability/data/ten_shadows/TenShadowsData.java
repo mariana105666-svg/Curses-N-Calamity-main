@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import radon.jujutsu_kaisen.JJKConstants;
+import radon.jujutsu_kaisen.construction.LiquidMetalAdaptation;
 import radon.jujutsu_kaisen.ability.IAdditionalAdaptation;
 import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.base.Ability;
@@ -249,6 +250,8 @@ public class TenShadowsData implements ITenShadowsData {
 
             if (current == ability) return entry.getValue();
 
+            if (LiquidMetalAdaptation.related(current, ability)) return entry.getValue();
+
             Ability.Classification first = current.getClassification();
             Ability.Classification second = ability.getClassification();
 
@@ -334,6 +337,8 @@ public class TenShadowsData implements ITenShadowsData {
             if (current == null) continue;
 
             if (current == ability) return true;
+
+            if (LiquidMetalAdaptation.related(current, ability)) return true;
 
             Ability.Classification first = current.getClassification();
             Ability.Classification second = ability.getClassification();

@@ -60,6 +60,13 @@ public class LiquidMetalLayer<T extends LivingEntity, M extends EntityModel<T>> 
     private static final float BOARD_NOSE = 0.52F;
     private static final float BOARD_RIM = 0.62F;
     private static final float BOARD_CURL = 0.1F;
+    private static final float SURF_STRETCH = 1.24F;
+    private static final float SURF_NARROW = 0.78F;
+    private static final float SURF_FLATTEN = 0.92F;
+    private static final float SURF_POINT = 1.7F;
+    private static final float SURF_CHURN = 1.0F;
+    private static final float SURF_BROAD = 0.38F;
+    private static final float SURF_FINGER = 0.55F;
 
     public LiquidMetalLayer(RenderLayerParent<T, M> parent) {
         super(parent);
@@ -324,7 +331,7 @@ public class LiquidMetalLayer<T extends LivingEntity, M extends EntityModel<T>> 
             float t = (float) row / (PANEL_ROWS - 1);
 
             float phi = Mth.lerp(t, -PANEL_PITCH, PANEL_PITCH) * open;
-            float width = (float) Math.pow(Mth.sin(t * (float) Math.PI), 0.38D);
+            float width = (float) Math.pow(Math.max(0.0F, Mth.sin(t * (float) Math.PI)), 0.38D);
 
             for (int column = 0; column < PANEL_COLUMNS; column++) {
                 float across = Mth.lerp((float) column / (PANEL_COLUMNS - 1), -1.0F, 1.0F);
@@ -432,24 +439,58 @@ public class LiquidMetalLayer<T extends LivingEntity, M extends EntityModel<T>> 
 
         Vector3f centre = new Vector3f(0.0F, BOARD_DROP, 0.0F);
 
-        float straight = Math.max(0.0F, BOARD_LENGTH * 0.5F - BOARD_NOSE);
+        float surged = LiquidMetalChargeHandler.surge(entity.getUUID(), partialTick);
+        float flow = LiquidMetalChargeHandler.flow(entity.getUUID(), partialTick);
+
+        float speed = Math.abs(surged);
+        float way = surged < 0.0F ? -1.0F : 1.0F;
+
+        float span = BOARD_LENGTH * Mth.lerp(speed, 1.0F, SURF_STRETCH);
+        float half = span * 0.5F;
+        float lead = (span - BOARD_LENGTH) * 0.5F;
+
+        float point = Math.min(half, BOARD_NOSE * Mth.lerp(speed, 1.0F, SURF_POINT));
+        float tail = Math.min(half, BOARD_NOSE);
+
+        float narrow = Mth.lerp(speed, 1.0F, SURF_NARROW);
+        float flatten = Mth.lerp(speed, 1.0F, SURF_FLATTEN);
+        float churned = Mth.lerp(speed, 1.0F, SURF_CHURN);
+        float seed = entity.getId() * 0.37F;
+        float phase = flow * ((float) Math.PI * 2.0F);
 
         Vector3f[][] grid = new Vector3f[BOARD_RINGS][BOARD_SIDES + 1];
         Vector3f[][] halo = new Vector3f[BOARD_RINGS][BOARD_SIDES + 1];
 
         for (int ring = 0; ring < BOARD_RINGS; ring++) {
-            float t = (float) ring / (BOARD_RINGS - 1);
+            float even = (float) ring / (BOARD_RINGS - 1);
 
-            float axis = (t - 0.5F) * BOARD_LENGTH;
-            float along = axis + BOARD_SHIFT;
+            float t = (float) (0.5D - Math.cos(even * Math.PI) * 0.5D);
+
+            float tw = way > 0.0F ? t : 1.0F - t;
+
+            float axis = (t - 0.5F) * span;
+            float along = axis + BOARD_SHIFT + lead * way;
 
             float reach = Math.abs(axis);
 
-            float profile = reach <= straight ? 1.0F
-                    : (float) Math.sqrt(Math.max(0.0D, 1.0D - Math.pow((reach - straight) / BOARD_NOSE, 2.0D)));
+            boolean ahead = axis * way >= 0.0F;
 
-            float sway = Mth.sin(t * 2.1F - time * 1.6F) * 0.03F + Mth.sin(t * 4.7F + time * 1.1F) * 0.02F;
-            float bob = Mth.sin(t * 2.6F - time * 2.1F) * 0.025F + Mth.sin(t * 5.3F + time * 1.4F) * 0.015F;
+            float nose = ahead ? point : tail;
+            float straight = Math.max(0.0F, half - nose);
+            float run = half - straight;
+
+            float taper = reach <= straight || run <= 1.0E-5F ? 0.0F : Mth.clamp((reach - straight) / run, 0.0F, 1.0F);
+
+            float round = (float) Math.sqrt(Math.max(0.0D, 1.0D - taper * taper));
+
+            float wide = ahead ? Mth.lerp(speed, round, 1.0F - SURF_BROAD * (float) Math.pow(taper, 2.2D)) : round;
+            float thin = ahead ? Mth.lerp(speed, round, (float) Math.pow(1.0F - taper, 0.26D)) : round;
+
+            float settle = Mth.lerp(speed, 1.0F, 0.45F);
+
+            float sway = (Mth.sin(t * 2.1F - time * 1.6F) * 0.03F + Mth.sin(t * 4.7F + time * 1.1F) * 0.02F)
+                    * Mth.lerp(speed, 1.0F, 0.15F);
+            float bob = (Mth.sin(t * 2.6F - time * 2.1F) * 0.025F + Mth.sin(t * 5.3F + time * 1.4F) * 0.015F) * settle;
 
             float curl = BOARD_CURL * t * t * t;
 
@@ -457,6 +498,8 @@ public class LiquidMetalLayer<T extends LivingEntity, M extends EntityModel<T>> 
                     .add(new Vector3f(right).mul(sway))
                     .add(new Vector3f(lift).mul(bob + curl))
                     .add(centre);
+
+            Vector3f shell = new Vector3f(heading).mul(Math.signum(axis) * 0.035F * (1.0F - wide)).add(spine);
 
             for (int side = 0; side <= BOARD_SIDES; side++) {
                 float angle = (side % BOARD_SIDES) * ((float) Math.PI * 2.0F / BOARD_SIDES);
@@ -467,35 +510,53 @@ public class LiquidMetalLayer<T extends LivingEntity, M extends EntityModel<T>> 
                 float across = Math.signum(cos) * (float) Math.pow(Math.abs(cos), BOARD_RIM);
                 float upward = Math.signum(sin) * (float) Math.pow(Math.abs(sin), BOARD_RIM);
 
-                float churn = Mth.sin(t * 5.1F + angle * 2.0F - time * 2.3F) * 0.08F
+                float churn = (Mth.sin(t * 5.1F + angle * 2.0F - time * 2.3F) * 0.08F
                         + Mth.sin(t * 8.7F - angle * 3.0F + time * 1.7F) * 0.055F
                         + Mth.sin(t * 3.3F + angle * 5.0F + time * 3.1F) * 0.04F
-                        + Mth.sin(t * 13.0F + angle * 1.0F - time * 1.3F) * 0.025F;
+                        + Mth.sin(t * 13.0F + angle * 1.0F - time * 1.3F) * 0.025F) * churned;
 
-                float swell = profile * (1.0F + churn);
+                float swell = 1.0F + churn;
 
-                float halfWidth = BOARD_WIDTH * swell;
-                float halfThick = BOARD_THICK * swell;
+                float halfWidth = BOARD_WIDTH * wide * swell * narrow;
+                float halfThick = BOARD_THICK * thin * swell * flatten;
+
+                float reaching = Mth.clamp((tw - 0.3F) * 1.7F, 0.0F, 1.0F);
+
+                float lunge = way * speed * (Mth.sin(tw * 4.3F - phase * 2.0F + seed) * 0.09F
+                        + reaching * wide * Mth.sin(tw * 5.9F + across * 2.1F - phase * 3.0F) * 0.10F
+                        + reaching * thin * Mth.sin(tw * 7.3F + angle * 2.0F - phase * 4.0F) * 0.05F);
+
+                Vector3f surge = new Vector3f(heading).mul(lunge + (ahead
+                        ? way * taper * speed * SURF_FINGER * (0.55F + 0.45F * fingers(across, phase, seed))
+                        : 0.0F));
 
                 grid[ring][side] = new Vector3f(spine)
+                        .add(surge)
                         .add(new Vector3f(right).mul(halfWidth * across))
                         .add(new Vector3f(lift).mul(halfThick * upward));
 
-                halo[ring][side] = new Vector3f(spine)
-                        .add(new Vector3f(right).mul((halfWidth + 0.035F) * across))
-                        .add(new Vector3f(lift).mul((halfThick + 0.03F) * upward));
+                halo[ring][side] = new Vector3f(shell)
+                        .add(surge)
+                        .add(new Vector3f(right).mul((halfWidth + 0.035F * wide) * across))
+                        .add(new Vector3f(lift).mul((halfThick + 0.03F * thin) * upward));
             }
         }
 
         VertexConsumer body = buffer.getBuffer(JJKRenderTypes.liquidMetal(TEXTURE));
 
-        LiquidMetalMesh.blob(body, poseStack.last(), grid, 1.3F, -time * 0.5F,
+        LiquidMetalMesh.blob(body, poseStack.last(), grid, 1.3F, -flow,
                 0.74F, 0.76F, 0.79F, 1.0F, light);
 
         VertexConsumer glow = buffer.getBuffer(JJKRenderTypes.liquidMetalGlow(TEXTURE));
 
-        LiquidMetalMesh.blob(glow, poseStack.last(), halo, 1.0F, time * 0.2F,
-                0.42F, 0.44F, 0.48F, 0.16F, light);
+        LiquidMetalMesh.blob(glow, poseStack.last(), halo, 1.0F, flow * 0.4F,
+                0.42F, 0.44F, 0.48F, Mth.lerp(speed, 0.16F, 0.24F), light);
+    }
+
+    private static float fingers(float across, float phase, float seed) {
+        return Mth.sin(across * 3.7F - phase + seed) * 0.5F
+                + Mth.sin(across * 7.1F - phase * 2.0F + seed * 1.7F) * 0.3F
+                + Mth.sin(across * 11.3F - phase * 3.0F + seed * 0.6F) * 0.2F;
     }
 
     private static float length(List<Vector3f> path) {

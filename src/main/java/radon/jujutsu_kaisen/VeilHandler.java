@@ -83,21 +83,22 @@ public class VeilHandler {
     }
 
      public static Set<IBarrier> getBarriers(ServerLevel level, BlockPos target) {
-        Set<IBarrier> result = new HashSet<>();
+        Set<UUID> registered = barriers.get(level.dimension());
 
-        if (!barriers.containsKey(level.dimension())) return result;
-                  //System.out.println("domain looped -2");
-        for (UUID identifier : barriers.get(level.dimension())) {
+        if (registered == null || registered.isEmpty()) return Set.of();
+
+        Set<IBarrier> result = null;
+
+        for (UUID identifier : registered) {
             IBarrier barrier = get(level, identifier);
-            //System.out.println(barrier == null);
-           // System.out.println(!barrier.isInsideBarrier(target));
-            //System.out.println(target);
-            //  System.out.println("domain looped -1");
+
             if (barrier == null || !barrier.isInsideBarrier(target)) continue;
-             // System.out.println("domain looped -0.5");
+
+            if (result == null) result = new HashSet<>();
+
             result.add(barrier);
         }
-        return result;
+        return result == null ? Set.of() : result;
     }
 
     public static Set<IDomainBarrier> getDomainBarriers(ServerLevel level, AABB bounds) {
@@ -130,19 +131,50 @@ public class VeilHandler {
     }
 
      public static Set<IDomainBarrier> getDomainBarriers(ServerLevel level, BlockPos target) {
-        Set<IDomainBarrier> result = new HashSet<>();
+        Set<UUID> registered = barriers.get(level.dimension());
 
-        if (!barriers.containsKey(level.dimension())) return result;
-                  //System.out.println("domain looped -2a");
-        for (UUID identifier : barriers.get(level.dimension())) {
+        if (registered == null || registered.isEmpty()) return Set.of();
+
+        Set<IDomainBarrier> result = null;
+
+        for (UUID identifier : registered) {
             IBarrier barrier = get(level, identifier);
-            //System.out.println(barrier == null);
-              //System.out.println("domain looped -1");
-            if (barrier == null ||  !(barrier instanceof IDomainBarrier barrierEntity) || !barrierEntity.isInsideBarrier(target)) continue;
-            //  System.out.println("domain looped -0.5");
+
+            if (!(barrier instanceof IDomainBarrier barrierEntity) || !barrierEntity.isInsideBarrier(target)) continue;
+
+            if (result == null) result = new HashSet<>();
+
             result.add(barrierEntity);
         }
-        return result;
+        return result == null ? Set.of() : result;
+    }
+
+    public static boolean hasForeignDomainBarrier(ServerLevel level, BlockPos target, IDomainBarrier self) {
+        Set<UUID> registered = barriers.get(level.dimension());
+
+        if (registered == null || registered.isEmpty()) return false;
+
+        for (UUID identifier : registered) {
+            IBarrier barrier = get(level, identifier);
+
+            if (barrier == self) continue;
+            if (!(barrier instanceof IDomainBarrier barrierEntity)) continue;
+            if (!barrierEntity.isInsideBarrier(target)) continue;
+
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean hasVeil(ServerLevel level) {
+        Set<UUID> registered = barriers.get(level.dimension());
+
+        if (registered == null || registered.isEmpty()) return false;
+
+        for (UUID identifier : registered) {
+            if (get(level, identifier) instanceof IVeil) return true;
+        }
+        return false;
     }
     
 
@@ -210,14 +242,20 @@ public class VeilHandler {
 
 
       public static Set<IVeil> getVeils(ServerLevel level, BlockPos target) {
-        Set<IVeil> result = new HashSet<>();
+        Set<IBarrier> found = getBarriers(level, target);
 
-        for (IBarrier barrier : getBarriers(level, target)) {
+        if (found.isEmpty()) return Set.of();
+
+        Set<IVeil> result = null;
+
+        for (IBarrier barrier : found) {
             if (!(barrier instanceof IVeil veil)) continue;
+
+            if (result == null) result = new HashSet<>();
 
             result.add(veil);
         }
-        return result;
+        return result == null ? Set.of() : result;
     }
 
     public static Set<IVeil> getVeils(ServerLevel level, AABB bounds) {
@@ -521,6 +559,7 @@ public class VeilHandler {
 
     public static boolean isProtected(Level level, BlockPos target) {
         if ( !(level instanceof ServerLevel servLevel)) return false;
+        if (!hasVeil(servLevel)) return false;
         Set<IVeil> veils = getVeils(servLevel, target);
         if (veils.isEmpty()) return false;
 

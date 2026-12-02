@@ -1,0 +1,19 @@
+{
+  "type": "cnc:mob_spawn",
+  "biomes": {
+    "excluding": [
+      "#forge:no_mob_spawns"
+    ],
+    "if_any": [
+      "#minecraft:is_beach"
+    ]
+  },
+  "spawners": [
+    {
+      "type": "cnc:dagon",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

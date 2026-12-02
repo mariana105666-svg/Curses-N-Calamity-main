@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": {
+      "tag": "cnc:flesh"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "minecraft:armor_stand"
+    }
+  },
+  "pattern": [
+    "FEF",
+    "IAI",
+    "III"
+  ],
+  "result": {
+    "item": "cnc:puppet"
+  }
+}

@@ -72,7 +72,7 @@ public class LimbHandler {
     private static final float BLADE_RESTRICTION_CHANCE = 0.2F;
     private static final float FULL_CHARGE = 0.9F;
 
-    private static final String SEVER_TAG = "jujutsu_kaisen:last_sever";
+    private static final String SEVER_TAG = "cnc:last_sever";
     private static final int SEVER_COOLDOWN = 60;
 
     private LimbHandler() {
@@ -290,7 +290,7 @@ public class LimbHandler {
         if (severed == handler.getModifiers().containsKey(SEVERED)) return;
 
         Multimap<String, AttributeModifier> modifiers = HashMultimap.create();
-        modifiers.put(limb.curio(), new AttributeModifier(SEVERED, "jujutsu_kaisen:severed_arm", -1.0D,
+        modifiers.put(limb.curio(), new AttributeModifier(SEVERED, "cnc:severed_arm", -1.0D,
                 AttributeModifier.Operation.ADDITION));
 
         if (!severed) {

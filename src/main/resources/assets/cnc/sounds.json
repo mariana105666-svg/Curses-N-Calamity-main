@@ -1,0 +1,147 @@
+{
+  "slash": {
+    "sounds": [
+      "cnc:slash"
+    ]
+  },
+  "wheel": {
+    "sounds": [
+      "cnc:wheel"
+    ]
+  },
+  "unlimited_void": {
+    "sounds": [
+      "cnc:unlimited_void"
+    ]
+  },
+  "wolf_howling": {
+    "sounds": [
+      "cnc:wolf_howling"
+    ]
+  },
+    "collapse": {
+    "sounds": [
+      "cnc:collapse"
+    ]
+  },
+  "ratio_rule": {
+    "sounds": [
+      "cnc:ratio_rule"
+    ]
+  },
+  "cursed_speech": {
+    "sounds": [
+      "cnc:cursed_speech"
+    ]
+  },
+  "clap": {
+    "sounds": [
+      "cnc:clap"
+    ]
+  },
+  "jacobs_charge": {
+    "sounds": [
+      "cnc:jacobs_charge"
+    ]
+  },
+  "jacobs_strong_charge": {
+    "sounds": [
+      "cnc:jacobs_strong_charge"
+    ]
+  },
+  "jacobs_fire": {
+    "sounds": [
+      "cnc:jacobs_fire"
+    ]
+  },
+  "jacobs_strong_fire": {
+    "sounds": [
+      "cnc:jacobs_strong_fire"
+    ]
+  },
+  "forest_spikes": {
+    "sounds": [
+      "cnc:forest_spikes"
+    ]
+  },
+  "malevolent_shrine": {
+    "sounds": [
+      "cnc:malevolent_shrine"
+    ]
+  },
+  "fire_arrow": {
+    "sounds": [
+      "cnc:fire_arrow"
+    ]
+  },
+  "electricity": {
+    "sounds": [
+      "cnc:electricity"
+    ]
+  },
+  "cleave": {
+    "sounds": [
+      "cnc:cleave"
+    ]
+  },
+  "swallow": {
+    "sounds": [
+      "cnc:swallow"
+    ]
+  },
+  "dash": {
+    "sounds": [
+      "cnc:dash"
+    ]
+  },
+  "hollow_purple": {
+    "sounds": [
+      "cnc:hollow_purple"
+    ]
+  },
+  "hollow_purple_explosion": {
+    "sounds": [
+      "cnc:hollow_purple_explosion"
+    ]
+  },
+  "blue": {
+    "sounds": [
+      "cnc:blue"
+    ]
+  },
+  "red_explosion": {
+    "sounds": [
+      "cnc:red_explosion"
+    ]
+  },
+  "slam": {
+    "sounds": [
+      "cnc:slam"
+    ]
+  },
+  "pure_love": {
+    "sounds": [
+      "cnc:pure_love"
+    ]
+  },
+  "flame_explosion": {
+    "sounds": [
+      "cnc:flame_explosion"
+    ]
+  },
+  "thump": {
+    "sounds": [
+      "cnc:thump"
+    ]
+  },
+  "shoot": {
+    "sounds": [
+      "cnc:shoot"
+    ]
+  },
+  "spark": {
+    "sounds": [
+      "cnc:spark"
+    ]
+  }
+}

@@ -23,7 +23,8 @@ public class BloodWaves extends Ability implements Ability.IToggled {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        return target != null && !target.isDeadOrDying() && owner.distanceTo(target) < 8.0F;
+        return target != null && !target.isDeadOrDying() && owner.distanceTo(target) < 8.0F
+                && BloodManipulationHandler.tier(owner) != BloodManipulationHandler.Tier.HEALTH;
     }
 
     @Override

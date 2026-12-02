@@ -42,7 +42,7 @@ public class InfusionOverlay {
 
         if (filled > 0) graphics.fill(x, y, x + filled, y + HEIGHT, rgb);
 
-        Component label = Component.translatable("gui.jujutsu_kaisen.infusing_ce");
+        Component label = Component.translatable("gui.cnc.infusing_ce");
 
         graphics.drawCenteredString(mc.font, label, screenWidth / 2,
                 y - LABEL_GAP - mc.font.lineHeight, 0xFFFFFFFF);

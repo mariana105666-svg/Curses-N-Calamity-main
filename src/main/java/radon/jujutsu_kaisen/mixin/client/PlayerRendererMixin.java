@@ -31,8 +31,8 @@ public abstract class PlayerRendererMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void jujutsu_kaisen$rightStump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
-        this.jujutsu_kaisen$stump(pose, buffers, light, player, Limb.RIGHT_ARM, ci);
+    private void cnc$rightStump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
+        this.cnc$stump(pose, buffers, light, player, Limb.RIGHT_ARM, ci);
     }
 
     @Inject(
@@ -40,11 +40,11 @@ public abstract class PlayerRendererMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void jujutsu_kaisen$leftStump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
-        this.jujutsu_kaisen$stump(pose, buffers, light, player, Limb.LEFT_ARM, ci);
+    private void cnc$leftStump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
+        this.cnc$stump(pose, buffers, light, player, Limb.LEFT_ARM, ci);
     }
 
-    private void jujutsu_kaisen$stump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, Limb limb, CallbackInfo ci) {
+    private void cnc$stump(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, Limb limb, CallbackInfo ci) {
         ClientVisualHandler.ClientData data = ClientVisualHandler.get(player);
 
         if (data == null) return;
@@ -83,7 +83,7 @@ public abstract class PlayerRendererMixin {
             method = "scale(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;F)V",
             at = @At("TAIL")
     )
-    private void jujutsu_kaisen$puppetScale(AbstractClientPlayer player, PoseStack pose, float partialTick, CallbackInfo ci) {
+    private void cnc$puppetScale(AbstractClientPlayer player, PoseStack pose, float partialTick, CallbackInfo ci) {
         ClientVisualHandler.ClientData data = ClientVisualHandler.get(player);
 
         if (data == null || data.toggled == null) return;
@@ -103,7 +103,7 @@ public abstract class PlayerRendererMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void jujutsu_kaisen$puppetSkin(AbstractClientPlayer player, CallbackInfoReturnable<ResourceLocation> cir) {
+    private void cnc$puppetSkin(AbstractClientPlayer player, CallbackInfoReturnable<ResourceLocation> cir) {
         ClientVisualHandler.ClientData data = ClientVisualHandler.get(player);
 
         if (data == null || data.toggled == null) return;

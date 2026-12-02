@@ -29,6 +29,7 @@ import radon.jujutsu_kaisen.blood.BloodType;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.JJKEntities;
+import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
 import java.util.HashMap;
@@ -266,10 +267,7 @@ public class PiercingBloodEntity extends Entity {
 
                         if (this.distance(middle) > RADIUS + 0.45D) continue;
 
-                        BlockState state = this.level().getBlockState(pos);
-
-                        if (state.isAir()) continue;
-                        if (state.getDestroySpeed(this.level(), pos) < 0.0F) continue;
+                        if (!HelperMethods.isDestroyable(this.level(), this.getStreamOwner(), pos)) continue;
 
                         this.level().destroyBlock(pos, false);
                     }

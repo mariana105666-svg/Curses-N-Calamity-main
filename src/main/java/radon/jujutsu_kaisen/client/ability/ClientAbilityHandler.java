@@ -72,8 +72,10 @@ public class ClientAbilityHandler {
     private static final Map<KeyMapping, Ability> activeChannels = new HashMap<>();
     private static final Map<KeyMapping, Boolean> isChannelingMap = new HashMap<>();
     public static @Nullable Ability getHeld() {
-        return isChanneling ? channeled : null;
+        return isChanneling ? channeled : AbilityKeybindHandler.getHeld();
     }
+
+    private static final float ARM_STUB = 0.5F;
 
     @Mod.EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static class ClientAbilityHandlerForgeEvents {
@@ -92,6 +94,28 @@ public class ClientAbilityHandler {
             PlayerModel<?> player = null;
             if (humanoid instanceof PlayerModel<?> pm) {
                 player = pm;
+            }
+
+            boolean bare = entity.getItemBySlot(EquipmentSlot.CHEST).is(radon.jujutsu_kaisen.item.JJKItems.ULTRA_SPIN.get());
+
+            if (!bare) {
+                for (Ability ability : data.toggled) {
+                    if (!(ability instanceof ITransformation transformation)) continue;
+                    if (!transformation.hidesArms()) continue;
+
+                    bare = true;
+                    break;
+                }
+            }
+
+            float stub = bare ? ARM_STUB : 1.0F;
+
+            humanoid.rightArm.yScale = stub;
+            humanoid.leftArm.yScale = stub;
+
+            if (player != null) {
+                player.rightSleeve.yScale = stub;
+                player.leftSleeve.yScale = stub;
             }
 
             for (Ability ability : data.toggled) {

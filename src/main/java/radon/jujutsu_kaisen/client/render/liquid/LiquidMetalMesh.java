@@ -11,6 +11,8 @@ import org.joml.Vector3f;
 import java.util.List;
 
 public class LiquidMetalMesh {
+    private static final int CAP_RINGS = 3;
+
     private LiquidMetalMesh() {
     }
 
@@ -61,6 +63,81 @@ public class LiquidMetalMesh {
                 vertex(consumer, matrix, normals, b, nb, u1, v0, red, green, blue, alpha, light);
                 vertex(consumer, matrix, normals, c, nc, u1, v1, red, green, blue, alpha, light);
                 vertex(consumer, matrix, normals, d, nd, u0, v1, red, green, blue, alpha, light);
+            }
+        }
+
+        if (closed) return;
+
+        cap(consumer, matrix, normals, points.get(0), frames[0], tangents[0], radii[0], sides, false,
+                uScroll, red, green, blue, alpha, light);
+
+        cap(consumer, matrix, normals, points.get(count - 1), frames[count - 1], tangents[count - 1], radii[count - 1], sides, true,
+                distances[count - 1] * vDensity + uScroll, red, green, blue, alpha, light);
+    }
+
+    private static void cap(VertexConsumer consumer, Matrix4f matrix, Matrix3f normals, Vector3f centre, Vector3f[] frame,
+                            Vector3f tangent, float radius, int sides, boolean forward, float v,
+                            float red, float green, float blue, float alpha, int light) {
+        if (radius <= 1.0E-5F) return;
+
+        Vector3f axis = new Vector3f(tangent).mul(forward ? 1.0F : -1.0F);
+
+        Vector3f[][] rings = new Vector3f[CAP_RINGS + 1][sides];
+        Vector3f[][] facing = new Vector3f[CAP_RINGS + 1][sides];
+
+        for (int step = 0; step <= CAP_RINGS; step++) {
+            float angle = (float) step / CAP_RINGS * ((float) Math.PI / 2.0F);
+
+            float flat = Mth.cos(angle);
+            float rise = Mth.sin(angle);
+
+            for (int s = 0; s < sides; s++) {
+                float theta = (float) (s * 2.0D * Math.PI / sides);
+
+                float cos = Mth.cos(theta);
+                float sin = Mth.sin(theta);
+
+                Vector3f outward = new Vector3f(
+                        frame[0].x * cos + frame[1].x * sin,
+                        frame[0].y * cos + frame[1].y * sin,
+                        frame[0].z * cos + frame[1].z * sin);
+
+                rings[step][s] = new Vector3f(outward).mul(radius * flat)
+                        .add(axis.x * radius * rise, axis.y * radius * rise, axis.z * radius * rise)
+                        .add(centre);
+
+                Vector3f normal = new Vector3f(outward).mul(flat).add(axis.x * rise, axis.y * rise, axis.z * rise);
+
+                if (normal.lengthSquared() < 1.0E-7F) {
+                    normal.set(axis);
+                } else {
+                    normal.normalize();
+                }
+                facing[step][s] = normal;
+            }
+        }
+
+        for (int step = 0; step < CAP_RINGS; step++) {
+            for (int s = 0; s < sides; s++) {
+                int following = (s + 1) % sides;
+
+                float u0 = (float) s / sides;
+                float u1 = (float) (s + 1) / sides;
+
+                float v0 = v + step * 0.04F;
+                float v1 = v + (step + 1) * 0.04F;
+
+                if (forward) {
+                    vertex(consumer, matrix, normals, rings[step][s], facing[step][s], u0, v0, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step][following], facing[step][following], u1, v0, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step + 1][following], facing[step + 1][following], u1, v1, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step + 1][s], facing[step + 1][s], u0, v1, red, green, blue, alpha, light);
+                } else {
+                    vertex(consumer, matrix, normals, rings[step + 1][s], facing[step + 1][s], u0, v1, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step + 1][following], facing[step + 1][following], u1, v1, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step][following], facing[step][following], u1, v0, red, green, blue, alpha, light);
+                    vertex(consumer, matrix, normals, rings[step][s], facing[step][s], u0, v0, red, green, blue, alpha, light);
+                }
             }
         }
     }

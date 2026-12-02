@@ -11,6 +11,8 @@ import radon.jujutsu_kaisen.item.crafting.MergedFleshRecipe;
 
 public class JJKRecipeSerializers {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, JujutsuKaisen.MOD_ID);
-    public static final RegistryObject<RecipeSerializer<?>> MERGED_FLESH = RECIPE_SERIALIZERS.register("merged_flesh", () ->
+    public static final RegistryObject<RecipeSerializer<?>> JUJUTSU_REBIRTH = RECIPE_SERIALIZERS.register("jujutsu_rebirth", () ->
+            new SimpleCraftingRecipeSerializer<>(radon.jujutsu_kaisen.item.crafting.JujutsuRebirthRecipe::new));
+    public static final RegistryObject<RecipeSerializer<?>> MERGED_FLESH =RECIPE_SERIALIZERS.register("merged_flesh", () ->
             new SimpleCraftingRecipeSerializer<>(MergedFleshRecipe::new));
 }

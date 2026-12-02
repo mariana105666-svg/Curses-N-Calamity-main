@@ -22,6 +22,20 @@ public class SlicingExorcismStreamRenderer extends EntityRenderer<SlicingExorcis
     private static final int FLARE_RINGS = 7;
     private static final float FLARE = 1.6F;
 
+    private static final int HEAD_RINGS = 12;
+    private static final float HEAD = 1.5F;
+    private static final float HEAD_SWELL = 0.45F;
+    private static final float HEAD_ROUND = 2.6F;
+    private static final float HEAD_PULSE = 0.18F;
+    private static final float HEAD_PULSE_SPEED = 0.55F;
+
+    private static final float RIPPLE = 0.09F;
+    private static final float RIPPLE_SCALE = 2.2F;
+    private static final float RIPPLE_SPEED = 0.9F;
+
+    private static final float SLOSH = 0.06F;
+    private static final float SLOSH_SPEED = 0.7F;
+
     private static final int DROPS = 48;
     private static final float DROP_RATE = 0.085F;
     private static final float DROP_REACH = 2.7F;
@@ -51,7 +65,7 @@ public class SlicingExorcismStreamRenderer extends EntityRenderer<SlicingExorcis
         pPoseStack.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot())));
         pPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(pPartialTick, pEntity.xRotO, pEntity.getXRot())));
 
-        BloodMesh.draw(pPoseStack, pBuffer, this.stream(length, 1.0F), -age * 0.3F, 0.95F * fade, lit);
+        BloodMesh.draw(pPoseStack, pBuffer, this.stream(length, 1.0F, age), -age * 0.3F, 0.95F * fade, lit);
 
         this.splatter(pPoseStack, pBuffer, length, age, fade, lit, false);
 
@@ -63,7 +77,7 @@ public class SlicingExorcismStreamRenderer extends EntityRenderer<SlicingExorcis
         pPoseStack.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot())));
         pPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(pPartialTick, pEntity.xRotO, pEntity.getXRot())));
 
-        BloodMesh.glow(pPoseStack, pBuffer, this.stream(length, 1.18F), age * 0.14F, 0.16F * fade);
+        BloodMesh.glow(pPoseStack, pBuffer, this.stream(length, 1.18F, age), age * 0.14F, 0.16F * fade);
 
         this.splatter(pPoseStack, pBuffer, length, age, fade, lit, true);
 
@@ -160,28 +174,50 @@ public class SlicingExorcismStreamRenderer extends EntityRenderer<SlicingExorcis
         }
     }
 
-    private Vector3f[][] stream(float length, float swell) {
-        Vector3f[][] grid = new Vector3f[RINGS][SIDES + 1];
+    private Vector3f[][] stream(float length, float swell, float age) {
+        int total = RINGS + HEAD_RINGS;
+
+        Vector3f[][] grid = new Vector3f[total][SIDES + 1];
 
         float girth = SlicingExorcismStreamEntity.RADIUS * swell;
 
-        float flare = Math.min(FLARE, length);
+        float head = Math.min(HEAD, length * 0.5F);
+        float flare = Math.min(FLARE, length - head);
+        float body = length - head;
 
-        for (int ring = 0; ring < RINGS; ring++) {
-            float reach = ring <= FLARE_RINGS
-                    ? (float) ring / FLARE_RINGS * flare
-                    : flare + (float) (ring - FLARE_RINGS) / (RINGS - 1 - FLARE_RINGS) * (length - flare);
+        float pulse = 1.0F + HEAD_PULSE * Mth.sin(age * HEAD_PULSE_SPEED);
+
+        for (int ring = 0; ring < total; ring++) {
+            float reach;
+            float shape;
+            float u = 0.0F;
+
+            if (ring < RINGS) {
+                reach = ring <= FLARE_RINGS
+                        ? (float) ring / FLARE_RINGS * flare
+                        : flare + (float) (ring - FLARE_RINGS) / (RINGS - FLARE_RINGS) * (body - flare);
+
+                shape = Math.max(0.08F, Mth.clamp(reach / FLARE, 0.0F, 1.0F));
+            } else {
+                u = (float) (ring - RINGS + 1) / HEAD_RINGS;
+
+                reach = body + u * head;
+
+                float cap = (float) Math.sqrt(Math.max(0.0D, 1.0D - Math.pow(u, HEAD_ROUND)));
+
+                shape = (1.0F + HEAD_SWELL * pulse * Mth.sin(Mth.PI * u)) * cap;
+            }
 
             float z = -length + reach;
 
-            float grow = Mth.clamp(reach / FLARE, 0.0F, 1.0F);
-
-            float taper = Math.max(0.08F, grow) * Mth.clamp((length - reach) * 4.0F, 0.85F, 1.0F);
-
-            float half = girth * taper;
+            float ripple = 1.0F + RIPPLE * Mth.sin(z * RIPPLE_SCALE - age * RIPPLE_SPEED);
 
             for (int side = 0; side <= SIDES; side++) {
                 float theta = (float) side / SIDES * Mth.TWO_PI;
+
+                float slosh = 1.0F + SLOSH * (0.35F + u) * Mth.sin(theta * 3.0F + age * SLOSH_SPEED + z * 1.7F);
+
+                float half = girth * shape * ripple * slosh;
 
                 grid[ring][side] = new Vector3f(Mth.cos(theta) * half, Mth.sin(theta) * half, z);
             }

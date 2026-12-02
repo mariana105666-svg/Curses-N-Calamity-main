@@ -18,4 +18,6 @@ public class JJKEffects {
     public static RegistryObject<MobEffect> INVISIBILITY = EFFECTS.register("invisibility", () -> new JJKEffect(MobEffectCategory.BENEFICIAL, 0x00FF00));
     public static RegistryObject<MobEffect> BLOOD_POISON = EFFECTS.register("blood_poison", () -> new BloodPoisonEffect(MobEffectCategory.HARMFUL, 0x8B0000));
     public static RegistryObject<MobEffect> TRANSFIGURED_SOUL = EFFECTS.register("transfigured_soul", () -> new JJKEffect(MobEffectCategory.HARMFUL, 0xFFFFFF));
+    public static RegistryObject<MobEffect> TECHNIQUE_SEAL = EFFECTS.register("technique_seal", () -> new JJKEffect(MobEffectCategory.HARMFUL, 0x94DDFF));
+    public static RegistryObject<MobEffect> CANCER =EFFECTS.register("sickness", () -> new CancerEffect(MobEffectCategory.HARMFUL, 0x3B1E2A));
 }

@@ -48,6 +48,8 @@ public class CommandableTargetC2SPacket {
 
                 if (target == null) return;
 
+                if (target instanceof radon.jujutsu_kaisen.entity.PuppetEntity other && !other.isLinked()) return;
+
                 for (radon.jujutsu_kaisen.puppet.PuppetRecord record : cap.getPuppets()) {
                     UUID id = record.getEntity();
 

@@ -113,7 +113,8 @@ public class AbilityTab extends JJKTab {
             Node.BURNOUT_HEALING, Node.BURNOUT_HEAL_SPEED, Node.BRAIN_RECOVERY);
 
     private static final java.util.EnumSet<Node> METAL_NODES = java.util.EnumSet.of(
-            Node.METAL_FORMING, Node.LIQUID_METAL, Node.METAL_SPEAR, Node.LIQUID_SHIELD, Node.METAL_CAGE, Node.METAL_SPIKES, Node.TRUE_SPHERE);
+            Node.METAL_FORMING, Node.LIQUID_METAL, Node.METAL_SPEAR, Node.LIQUID_SHIELD, Node.METAL_CAGE, Node.METAL_SPIKES,
+            Node.TRUE_SPHERE, Node.METAL_SURF);
 
     public static boolean DEBUG_NODES = false;
 
@@ -197,29 +198,29 @@ public class AbilityTab extends JJKTab {
         DOMAIN_REFINEMENT("DR", -152, -200, 1.0F, "domain_refinement_node", "domain_refinement_node", Readout.NUMBER, Stat.REFINEMENT, "", 6),
         OPEN_DOMAIN("OD", -228, -252, 1.0F, "open_domain_node", "open_domain_node", Readout.NONE, Stat.NONE, "", 7),
         INSTANT_DOMAIN("0.2", -228, -148, 1.0F, "instant_domain_node", "instant_domain_node", Readout.NONE, Stat.NONE, "", 7),
-        RCT_PURIFY("P", 228, 0, 1.0F, "rct_purify_node", "rct_purify_node", Readout.NONE, Stat.NONE, "", 3),
-        RCT_OUTPUT("RO", 152, 0, 1.0F, "rct_output_node", "rct_output_node", Readout.NONE, Stat.NONE, "", 3),
+        RCT_PURIFY("P", 228, 0, 1.0F, "rct_purify_node", "rct_purify_node", Readout.NONE, Stat.NONE, "", "ability/rct2", 3),
+        RCT_OUTPUT("RO", 152, 0, 1.0F, "rct_output_node", "rct_output_node", Readout.NONE, Stat.NONE, "", "ability/output_rct", 3),
         RCT_OUTPUT_PURIFY("OP", 190, 52, 1.0F, "rct_output_purify_node", "rct_output_purify_node", Readout.NONE, Stat.NONE, "", 11, 10),
-        BURNOUT_HEALING("BH", 228, -52, 1.0F, "burnout_healing_node", "burnout_healing_node", Readout.NONE, Stat.NONE, "", 3),
+        BURNOUT_HEALING("BH", 228, -52, 1.0F, "burnout_healing_node", "burnout_healing_node", Readout.NONE, Stat.NONE, "", "ability/rct3", 3),
         BURNOUT_HEAL_SPEED("HS", 304, -104, 1.0F, "burnout_speed_node", "burnout_speed_node", Readout.BAR, Stat.BURNOUT_SPEED, "", 13),
         BRAIN_RECOVERY("BR", 304, 0, 1.0F, "brain_recovery_node", "brain_recovery_node", Readout.BAR, Stat.BRAIN_RECOVERY, "", 13),
-        VEIL("V", 116, -156, 1.0F, "veil_node", "veil_node", Readout.NONE, Stat.NONE, "", 5),
-        MAHORAGA("", -152, -78, 1.0F, "mahoraga_node", "", Readout.NONE, Stat.NONE, "", "general_wheel", 1),
+        VEIL("V", 116, -156, 1.0F, "veil_node", "veil_node", Readout.NONE, Stat.NONE, "", "ability/quick_veil", 5),
+        MAHORAGA("", -152, -78, 1.0F, "mahoraga_node", "", Readout.NONE, Stat.NONE, "", "gui/container/general_wheel", 1),
         MAHORAGA_WHEEL("W", -228, -78, 1.0F, "mahoraga_wheel_node", "mahoraga_wheel_node", Readout.NONE, Stat.NONE, "", 17),
         REVERSE_BARRIER("RBS", -76, -256, 1.0F, "reverse_barrier_node", "reverse_barrier_node", Readout.NONE, Stat.NONE, "", 6),
         SELECTIVE_TARGETING("ST", -76, -328, 1.0F, "selective_targeting_node", "selective_targeting_node", Readout.NONE, Stat.NONE, "", 19),
-        FUGA("F", -152, -52, 1.0F, "fuga_node", "", Readout.NONE, Stat.NONE, "", 1),
-        SIMPLE_DOMAIN("SD", -76, 0, 1.0F, "simple_domain_node", "simple_domain_node", Readout.BAR, Stat.SIMPLE_DOMAIN, "", 0),
-        ENLARGED_SIMPLE_DOMAIN("ESD", -152, -156, 1.0F, "enlarged_simple_domain_node", "", Readout.NONE, Stat.NONE, "", 22),
-        QUICK_DRAW("QD", -152, 52, 1.0F, "quick_draw_node", "", Readout.NONE, Stat.NONE, "", 22),
-        HOLLOW_WICKER_BASKET("HWB", -152, 0, 1.0F, "hollow_wicker_basket_node", "", Readout.NONE, Stat.NONE, "", 22),
-        FALLING_BLOSSOM("FBE", -152, 104, 1.0F, "falling_blossom_node", "", Readout.NONE, Stat.NONE, "", 22),
-        MAXIMUM_METEOR("MM", -152, -52, 1.0F, "maximum_meteor_node", "", Readout.NONE, Stat.NONE, "", 1),
+        FUGA("F", -152, -52, 1.0F, "fuga_node", "", Readout.NONE, Stat.NONE, "", "ability/fire_arrow", 1),
+        SIMPLE_DOMAIN("SD", -76, 0, 1.0F, "simple_domain_node", "simple_domain_node", Readout.BAR, Stat.SIMPLE_DOMAIN, "", "ability/simple_domain", 0),
+        ENLARGED_SIMPLE_DOMAIN("ESD", -152, -52, 1.0F, "enlarged_simple_domain_node", "", Readout.NONE, Stat.NONE, "", "ability/simple_domain_enlargement", 22),
+        QUICK_DRAW("QD", -152, 52, 1.0F, "quick_draw_node", "", Readout.NONE, Stat.NONE, "", "ability/quick_draw", 22),
+        HOLLOW_WICKER_BASKET("HWB", -152, 0, 1.0F, "hollow_wicker_basket_node", "", Readout.NONE, Stat.NONE, "", "ability/hollow_wicker_basket", 22),
+        FALLING_BLOSSOM("FBE", -152, 104, 1.0F, "falling_blossom_node", "", Readout.NONE, Stat.NONE, "", "ability/falling_blossom_emotion", 22),
+        MAXIMUM_METEOR("MM", -152, -52, 1.0F, "maximum_meteor_node", "", Readout.NONE, Stat.NONE, "", "ability/maximum_meteor", 1),
         MINI_UZUMAKI("MiniU", -152, -52, 1.0F, "mini_uzumaki_node", "", Readout.NONE, Stat.NONE, "", 1),
-        MAXIMUM_UZUMAKI("MU", -228, -52, 1.0F, "maximum_uzumaki_node", "", Readout.NONE, Stat.NONE, "", 28),
-        DOMAIN_AMPLIFICATION("DA", 0, -228, 1.0F, "domain_amplification_node", "domain_amplification_node", Readout.NONE, Stat.NONE, "", 6),
-        CURSED_ENERGY_BOMB("CEB", -304, -52, 1.0F, "cursed_energy_bomb_node", "", Readout.NONE, Stat.NONE, "", 1),
-        CURSED_ENERGY_BLAST("CB", -304, -104, 1.0F, "cursed_energy_blast_node", "", Readout.NONE, Stat.NONE, "", 1),
+        MAXIMUM_UZUMAKI("MU", -228, -52, 1.0F, "maximum_uzumaki_node", "", Readout.NONE, Stat.NONE, "", "ability/maximum_uzumaki", 28),
+        DOMAIN_AMPLIFICATION("DA", 0, -228, 1.0F, "domain_amplification_node", "domain_amplification_node", Readout.NONE, Stat.NONE, "", "ability/domain_amplification", 6),
+        CURSED_ENERGY_BOMB("CEB", -304, -52, 1.0F, "cursed_energy_bomb_node", "", Readout.NONE, Stat.NONE, "", "ability/cursed_energy_bomb", 1),
+        CURSED_ENERGY_BLAST("CB", -304, -104, 1.0F, "cursed_energy_blast_node", "", Readout.NONE, Stat.NONE, "", "ability/cursed_energy_blast", 1),
         INCOMPLETE_DOMAIN("ID", -20, -130, 1.0F, "incomplete_domain_node", "incomplete_domain_node", Readout.NONE, Stat.NONE, "", 6),
         METAL_FORMING("MF", -152, -52, 1.0F, "metal_forming_node", "metal_forming_node", Readout.BAR, Stat.METAL_FORMING, "", 1),
         LIQUID_METAL("LM", -228, -52, 1.0F, "liquid_metal_node", "liquid_metal_node", Readout.NONE, Stat.NONE, "", 34),
@@ -276,7 +277,7 @@ public class AbilityTab extends JJKTab {
         private ResourceLocation texture() {
             return this.icon.isEmpty()
                     ? null
-                    : new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/gui/container/%s.png", this.icon));
+                    : new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/%s.png", this.icon));
         }
 
         private Component title() {

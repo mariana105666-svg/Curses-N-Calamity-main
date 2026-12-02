@@ -157,6 +157,12 @@ public class JujutsuScreen extends Screen {
         if (tabPage > 0) this.drawArrow(graphics, offsetX, offsetY, BACK_SLOT, "<");
     }
 
+    private void resize(@Nullable JJKTab tab) {
+        abilitySize = Mth.clamp(abilitySize, 1, this.maxSize());
+        active = tab instanceof AbilityTab ? abilitySize : 1;
+        extra = tab == null ? 0 : tab.extraHeight();
+    }
+
     private void setSelectedTab(@NotNull JJKTab tab) {
         if (this.selectedTab != null) {
             for (GuiEventListener widget : this.selectedTab.getRenderables()) {
@@ -165,7 +171,7 @@ public class JujutsuScreen extends Screen {
             this.selectedTab.removeWidgets();
         }
         this.selectedTab = tab;
-        extra = tab.extraHeight();
+        this.resize(tab);
         this.selectedTab.addWidgets();
     }
 
@@ -217,9 +223,13 @@ public class JujutsuScreen extends Screen {
         this.tabs.add(new CursedEnergyColorTab(this.minecraft, this, JJKTabType.ABOVE, 6, 0));
         this.tabs.add(new OutputTab(this.minecraft, this, JJKTabType.ABOVE, 1, 1));
 
-        if (hasQuickVeil()) {
+        boolean quickVeil = hasQuickVeil();
+
+        if (quickVeil) {
             this.tabs.add(new QuickVeilTab(this.minecraft, this, JJKTabType.ABOVE, 2, 1));
         }
+
+        this.tabs.add(new MovesTab(this.minecraft, this, JJKTabType.ABOVE, quickVeil ? 3 : 2, 1));
 
         maxPages = 1;
 
@@ -269,6 +279,10 @@ public class JujutsuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+        if (this.selectedTab instanceof MovesTab moves && moves.isListening()) {
+            moves.keyPressed(pKeyCode, pScanCode, pModifiers);
+            return true;
+        }
         if (this.selectedTab != null) {
             this.selectedTab.keyPressed(pKeyCode, pScanCode, pModifiers);
         }
@@ -277,9 +291,7 @@ public class JujutsuScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        abilitySize = Mth.clamp(abilitySize, 1, this.maxSize());
-        active = this.selectedTab instanceof AbilityTab ? abilitySize : 1;
-        extra = this.selectedTab == null ? 0 : this.selectedTab.extraHeight();
+        this.resize(this.selectedTab);
 
         int i = this.windowLeft();
         int j = this.windowTop();

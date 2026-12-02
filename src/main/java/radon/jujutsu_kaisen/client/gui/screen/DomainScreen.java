@@ -23,6 +23,10 @@ public class DomainScreen extends RadialScreen {
         List<Ability> abilities = JJKAbilities.getAbilities(this.minecraft.player);
         abilities.removeIf(ability -> ability.getMenuType() != MenuType.DOMAIN);
 
+        if (radon.jujutsu_kaisen.entity.UltimatePuppetEntity.isControlling(this.minecraft.player)) {
+            abilities.removeIf(ability -> ability != JJKAbilities.SIMPLE_DOMAIN_COCKPIT.get());
+        }
+
         return new ArrayList<>(abilities.stream().map(DisplayItem::new).toList());
     }
 

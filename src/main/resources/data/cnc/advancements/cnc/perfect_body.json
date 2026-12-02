@@ -1,0 +1,23 @@
+{
+  "parent": "cnc:cnc/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:diamond"
+    },
+    "title": {
+      "translate": "advancements.cnc.perfect_body.title"
+    },
+    "description": {
+      "translate": "advancements.cnc.perfect_body.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

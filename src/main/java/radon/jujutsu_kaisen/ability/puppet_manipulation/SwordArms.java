@@ -8,6 +8,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.ability.AbilityHandler;
+import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.base.Ability;
 import radon.jujutsu_kaisen.ability.base.ITransformation;
@@ -85,6 +87,11 @@ public class SwordArms extends Ability implements Ability.IToggled, ITransformat
     }
 
     @Override
+    public boolean suppressed(java.util.Set<Ability> toggled) {
+        return toggled.contains(JJKAbilities.ULTRA_SPIN.get());
+    }
+
+    @Override
     public void applyModifiers(LivingEntity owner) {
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
 
@@ -108,6 +115,8 @@ public class SwordArms extends Ability implements Ability.IToggled, ITransformat
 
     @Override
     public void onEnabled(LivingEntity owner) {
+        AbilityHandler.untrigger(owner, JJKAbilities.SHIELD_ARMS.get());
+
         sync(owner, true);
     }
 

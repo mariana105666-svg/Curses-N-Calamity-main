@@ -34,7 +34,7 @@ public class FlowingRedScaleStack extends Ability implements Ability.IToggled {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        return false;
+        return target != null && !target.isDeadOrDying();
     }
 
     @Override

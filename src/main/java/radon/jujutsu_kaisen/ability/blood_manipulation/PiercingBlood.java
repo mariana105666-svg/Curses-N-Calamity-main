@@ -31,6 +31,8 @@ import java.util.UUID;
 public class PiercingBlood extends Ability implements Ability.IChannelened {
     public static final int CHARGE_TIME = 3 * 20;
 
+    private static final int BEAM_TIME = 2 * 20;
+
     private static final double MERGE = 1.1D;
     private static final int ROOTED = 7;
 
@@ -48,8 +50,11 @@ public class PiercingBlood extends Ability implements Ability.IChannelened {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        return target != null && !target.isDeadOrDying() && owner.hasLineOfSight(target)
-                && !ConvergenceHandler.following(owner).isEmpty();
+        if (target == null || target.isDeadOrDying()) return false;
+
+        if (JJKAbilities.isChanneling(owner, this)) return this.getCharge(owner) < CHARGE_TIME + BEAM_TIME;
+
+        return owner.hasLineOfSight(target) && !ConvergenceHandler.following(owner).isEmpty();
     }
 
     @Override

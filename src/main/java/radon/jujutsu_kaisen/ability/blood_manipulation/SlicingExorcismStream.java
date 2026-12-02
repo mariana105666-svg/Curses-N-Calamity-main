@@ -30,6 +30,7 @@ public class SlicingExorcismStream extends Ability {
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
         return target != null && !target.isDeadOrDying() && owner.hasLineOfSight(target)
+                && owner.distanceTo(target) <= SlicingExorcismStreamEntity.RANGE
                 && ConvergenceHandler.count(owner) > 0;
     }
 

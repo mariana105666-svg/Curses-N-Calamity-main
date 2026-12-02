@@ -1,0 +1,33 @@
+{
+  "parent": "cnc:cnc/disastrous",
+  "display": {
+    "icon": {
+      "item": "minecraft:elytra"
+    },
+    "title": {
+      "translate": "advancements.cnc.the_strongest_of_modern_times.title"
+    },
+    "description": {
+      "translate": "advancements.cnc.the_strongest_of_modern_times.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "satoru": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cnc:satoru_gojo"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "satoru"
+    ]
+  ]
+}

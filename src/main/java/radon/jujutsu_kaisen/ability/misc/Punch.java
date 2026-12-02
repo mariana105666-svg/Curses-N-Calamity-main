@@ -118,6 +118,13 @@ public class Punch extends Ability implements Ability.ICharged{
             return false;
         }
 
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            if (!owner.level().isClientSide) {
+                puppet.strike(owner, (float) Math.min(20, this.getCharge(owner)) / 20);
+            }
+            return true;
+        }
+
         owner.swing(InteractionHand.MAIN_HAND);
         if (!(owner.level() instanceof ServerLevel level)) return false;
         float power = (float) Math.min(20, this.getCharge(owner)) / 20;

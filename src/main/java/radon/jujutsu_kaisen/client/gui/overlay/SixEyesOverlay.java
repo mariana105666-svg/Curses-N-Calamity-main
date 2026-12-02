@@ -47,6 +47,10 @@ public class SixEyesOverlay {
                 SorcererUtil.getGrade(data.experience).getName());
         lines.add(gradeText);
 
+        Component energyText = Component.translatable(String.format("gui.%s.six_eyes_overlay.cursed_energy", JujutsuKaisen.MOD_ID),
+                Math.round(data.energy));
+        lines.add(energyText);
+
         int offset = 0;
 
         for (Component line : lines) {

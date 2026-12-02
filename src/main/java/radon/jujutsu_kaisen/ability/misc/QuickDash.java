@@ -55,6 +55,10 @@ public class QuickDash extends Dash {
 
     @Override
     public Status isTriggerable(LivingEntity owner) {
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            return puppet.canLeap() ? Status.SUCCESS : Status.FAILURE;
+        }
+
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
         return cap.isCooldownDone(JJKAbilities.DASH.get()) ? super.isTriggerable(owner) : Status.FAILURE;
     }
@@ -118,6 +122,11 @@ public class QuickDash extends Dash {
     @Override
     public void run(LivingEntity owner) {
         if (!(owner.level() instanceof ServerLevel level)) return;
+
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            puppet.leap(owner);
+            return;
+        }
 
         if (!canDash(owner)) return;
 

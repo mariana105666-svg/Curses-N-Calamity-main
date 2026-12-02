@@ -51,6 +51,8 @@ public class LiquidCrush extends Ability {
     public Status getStatus(LivingEntity owner) {
         if (!owner.getCapability(SorcererDataHandler.INSTANCE).isPresent()) return Status.FAILURE;
 
+        if (ThreefoldSureHit.inDomain(owner)) return super.getStatus(owner);
+
         boolean ready = owner.level().isClientSide
                 ? ClientWrapper.isLiquidMetalReady(owner)
                 : LiquidMetalHandler.isAvailable(owner);
@@ -62,6 +64,8 @@ public class LiquidCrush extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
+        if (ThreefoldSureHit.deploy(owner, JJKAbilities.THREEFOLD_METAL_CAGE.get())) return;
+
         if (owner.level().isClientSide) return;
 
         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
@@ -79,12 +83,19 @@ public class LiquidCrush extends Ability {
 
     @Override
     public float getCost(LivingEntity owner) {
+        if (ThreefoldSureHit.inDomain(owner)) return 0.0F;
+
         return 260.0F + LiquidMetalHandler.surcharge(owner);
     }
 
     @Override
     public int getCooldown() {
         return 240;
+    }
+
+    @Override
+    public int getRealCooldown(LivingEntity owner) {
+        return ThreefoldSureHit.inDomain(owner) ? 0 : super.getRealCooldown(owner);
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "cnc:block/altar",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "cnc:block/altar",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "cnc:block/altar"
+    },
+    "facing=west": {
+      "model": "cnc:block/altar",
+      "y": 90
+    }
+  }
+}

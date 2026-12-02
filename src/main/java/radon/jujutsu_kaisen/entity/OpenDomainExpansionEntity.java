@@ -130,14 +130,11 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity im
     @Override
     public boolean isAffected(BlockPos pos) {
         //if (this.level().getBlockEntity(pos) instanceof VeilBlockEntity veilBe && this.checkVeil(pos, this.getOwner())) return false;
-        if ( VeilHandler.isProtected(this.level(), pos)) return false;
+        if (!super.isAffected(pos)) return false;
 
-        Set<IDomainBarrier> domains = VeilHandler.getDomainBarriers((ServerLevel) this.level(), pos);
-        for (IDomainBarrier domain : domains) {
-            if (domain == this) continue;
-            return false;
-        }
-        return super.isAffected(pos);
+        if (VeilHandler.isProtected(this.level(), pos)) return false;
+
+        return !VeilHandler.hasForeignDomainBarrier((ServerLevel) this.level(), pos, this);
     }
 
     @Override

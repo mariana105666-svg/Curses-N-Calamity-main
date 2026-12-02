@@ -41,5 +41,7 @@ public class JJKCommands {
         AdminVeilCommand.register(event.getDispatcher());
         GuaranteedBlackFlashCommand.register(event.getDispatcher());
         ConstructionCommand.register(event.getDispatcher());
+        DebugStressTestCommand.register(event.getDispatcher());
+        ProfilerCommand.register(event.getDispatcher());
     }
 }

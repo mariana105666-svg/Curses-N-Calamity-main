@@ -72,6 +72,10 @@ public class Dash extends Ability {
 
     @Override
     public Status isTriggerable(LivingEntity owner) {
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            return puppet.canCharge() ? Status.SUCCESS : Status.FAILURE;
+        }
+
         if (!canDash(owner)) {
             return Status.FAILURE;
         }
@@ -146,6 +150,11 @@ public class Dash extends Ability {
     @Override
     public void run(LivingEntity owner) {
         if (!(owner.level() instanceof ServerLevel level)) return;
+
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            puppet.startCharge(owner);
+            return;
+        }
 
         if (!canDash(owner)) return;
 

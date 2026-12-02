@@ -48,7 +48,7 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 @Mod(JujutsuKaisen.MOD_ID)
 public class JujutsuKaisen {
-    public static final String MOD_ID = "jujutsu_kaisen";
+    public static final String MOD_ID = "cnc";
     public static final String CURIOS_MOD_ID = "curios";
     public static final String PLAYER_REVIVE = "playerrevive";
    public static final String CUFFED = "cuffed";

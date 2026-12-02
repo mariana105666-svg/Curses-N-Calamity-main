@@ -18,7 +18,7 @@ public class ConstructionDataLoader extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
 
     public ConstructionDataLoader() {
-        super(GSON, "jujutsu_kaisen/construction");
+        super(GSON, "cnc/construction");
     }
 
     @Override

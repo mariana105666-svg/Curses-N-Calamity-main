@@ -56,6 +56,10 @@ public class JJKItems {
             () -> new ArmBladeItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> SWORD_ARMS = ITEMS.register("sword_arms",
             () -> new radon.jujutsu_kaisen.item.armor.SwordArmsItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static RegistryObject<ArmorItem> SHIELD_ARMS = ITEMS.register("shield_arms",
+            () -> new radon.jujutsu_kaisen.item.armor.ShieldArmsItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static RegistryObject<ArmorItem> ULTRA_SPIN = ITEMS.register("ultra_spin",
+            () -> new radon.jujutsu_kaisen.item.armor.UltraSpinItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> INSECT_ARMOR = ITEMS.register("insect_armor",
             () -> new radon.jujutsu_kaisen.item.armor.InsectArmorItem(JJKArmorMaterials.CUSTOM_MODEL, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static RegistryObject<ArmorItem> GUN = ITEMS.register("gun",
@@ -134,6 +138,12 @@ public class JJKItems {
             () -> new ForgeSpawnEggItem(JJKEntities.MAKI_ZENIN, 0x233c3f, 0x8f856d, new Item.Properties()));
     public static RegistryObject<ForgeSpawnEggItem> AOI_TODO_SPAWN_EGG = ITEMS.register("aoi_todo_spawn_egg",
             () -> new ForgeSpawnEggItem(JJKEntities.AOI_TODO, 0xe1a066, 0x8c6e40, new Item.Properties()));
+    public static RegistryObject<ForgeSpawnEggItem> JUJUTSU_SORCERER_SPAWN_EGG = ITEMS.register("jujutsu_sorcerer_spawn_egg",
+            () -> new ForgeSpawnEggItem(JJKEntities.JUJUTSU_SORCERER, 0x1c1c24, 0x3a4a8c, new Item.Properties()));
+    public static RegistryObject<Item> JUJUTSU_REBIRTH = ITEMS.register("jujutsu_rebirth",
+            () -> new JujutsuRebirthItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static RegistryObject<ForgeSpawnEggItem> ULTIMATE_PUPPET_SPAWN_EGG =ITEMS.register("ultimate_puppet_spawn_egg",
+            () -> new ForgeSpawnEggItem(JJKEntities.ULTIMATE_PUPPET, 0xc8d0d8, 0x3b3570, new Item.Properties()));
 
     public static RegistryObject<ForgeSpawnEggItem> JOGO_SPAWN_EGG = ITEMS.register("jogo_spawn_egg",
             () -> new ForgeSpawnEggItem(JJKEntities.JOGO, 0xb4b544, 0x0e0e10, new Item.Properties()));

@@ -1,0 +1,19 @@
+{
+  "type": "cnc:mob_spawn",
+  "biomes": {
+    "excluding": [
+      "#forge:no_mob_spawns"
+    ],
+    "if_any": [
+      "#minecraft:is_forest"
+    ]
+  },
+  "spawners": [
+    {
+      "type": "cnc:hanami",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

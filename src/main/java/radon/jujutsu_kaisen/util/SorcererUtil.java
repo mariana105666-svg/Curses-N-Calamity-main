@@ -5,9 +5,16 @@ import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
+import radon.jujutsu_kaisen.capability.data.sorcerer.Trait;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 
 public class SorcererUtil {
+    public static float sixEyes(ISorcererData cap) {
+        return cap.hasTrait(Trait.SIX_EYES)
+                ? ConfigHolder.SERVER.sixEyesMult.get().floatValue()
+                : 1.0F;
+    }
+
     public static final float DEATH_REVERSE_CHANCE = 0.25F;
     public static final float LIMB_REVERSE_CHANCE = 0.05F;
 

@@ -14,6 +14,7 @@ import org.joml.Matrix4f;
 import radon.jujutsu_kaisen.block.entity.DomainSkyBlockEntity;
 import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.client.render.domain.DomainRenderDispatcher;
+import radon.jujutsu_kaisen.client.render.domain.ThreefoldReflectionRenderer;
 
 public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBlockEntity> {
 
@@ -28,6 +29,8 @@ public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBloc
     ) {
         ResourceLocation domain = be.getDomain();
         if (domain == null) return;
+
+        if (ThreefoldReflectionRenderer.covers(be.getBlockPos())) return;
 
         poseStack.pushPose();
 

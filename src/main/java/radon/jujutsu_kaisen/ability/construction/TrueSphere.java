@@ -5,6 +5,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.base.Ability;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
@@ -63,16 +64,18 @@ public class TrueSphere extends Ability {
 
     @Override
     public float getCost(LivingEntity owner) {
-        return active(owner) ? 0.0F : 900.0F;
+        return active(owner) || ThreefoldSureHit.inDomain(owner) ? 0.0F : 900.0F;
     }
 
     @Override
     public int getRealCooldown(LivingEntity owner) {
-        return active(owner) ? 0 : super.getRealCooldown(owner);
+        return active(owner) || ThreefoldSureHit.inDomain(owner) ? 0 : super.getRealCooldown(owner);
     }
 
     @Override
     public void run(LivingEntity owner) {
+        if (ThreefoldSureHit.deploy(owner, JJKAbilities.THREEFOLD_TRUE_SPHERE.get())) return;
+
         if (owner.level().isClientSide) return;
 
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();

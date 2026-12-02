@@ -25,7 +25,7 @@ public class LiquidMetal extends Ability implements Ability.IToggled {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        return false;
+        return target != null && target.isAlive();
     }
 
     @Override

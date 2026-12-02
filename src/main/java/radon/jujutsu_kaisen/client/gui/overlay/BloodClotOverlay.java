@@ -47,7 +47,7 @@ public class BloodClotOverlay {
 
         if (filled > 0) graphics.fill(x, y, x + filled, y + HEIGHT, colour);
 
-        Component label = Component.translatable("gui.jujutsu_kaisen.blood_clot_risk",
+        Component label = Component.translatable("gui.cnc.blood_clot_risk",
                 Mth.floor(ratio * 100.0F));
 
         graphics.drawCenteredString(mc.font, label, screenWidth / 2,

@@ -39,6 +39,16 @@ public class LiquidMetalChargeHandler {
     private static final Map<UUID, Integer> SHIELD = new HashMap<>();
     private static final Map<UUID, Integer> SHIELD_PREVIOUS = new HashMap<>();
     private static final Set<UUID> RAISING = new HashSet<>();
+    private static final Map<UUID, Float> SURGE = new HashMap<>();
+    private static final Map<UUID, Float> SURGE_PREVIOUS = new HashMap<>();
+    private static final Map<UUID, Float> FLOW = new HashMap<>();
+    private static final Map<UUID, Float> FLOW_PREVIOUS = new HashMap<>();
+
+    private static final float SURF_SPEED = 0.72F;
+    private static final float SURF_RISE = 0.20F;
+    private static final float SURF_FALL = 0.09F;
+    private static final float FLOW_IDLE = 0.025F;
+    private static final float FLOW_RUSH = 0.075F;
 
     public static void receive(UUID identifier, boolean away, List<Vec3> sources) {
         if (away) {
@@ -74,6 +84,24 @@ public class LiquidMetalChargeHandler {
         Integer previous = SHIELD_PREVIOUS.getOrDefault(identifier, current);
 
         return Mth.clamp(Mth.lerp(partialTick, previous, current) / LiquidShield.FORM_TIME, 0.0F, 1.0F);
+    }
+
+    public static float surge(UUID identifier, float partialTick) {
+        Float current = SURGE.get(identifier);
+
+        if (current == null) return 0.0F;
+
+        return Mth.clamp(Mth.lerp(partialTick, SURGE_PREVIOUS.getOrDefault(identifier, current), current), -1.0F, 1.0F);
+    }
+
+    public static float flow(UUID identifier, float partialTick) {
+        Float current = FLOW.get(identifier);
+
+        if (current == null) return 0.0F;
+
+        float previous = FLOW_PREVIOUS.getOrDefault(identifier, current);
+
+        return Mth.lerp(partialTick, previous, current < previous ? current + 1.0F : current);
     }
 
     public static boolean isRaising(UUID identifier) {
@@ -115,6 +143,10 @@ public class LiquidMetalChargeHandler {
             SHIELD.clear();
             SHIELD_PREVIOUS.clear();
             RAISING.clear();
+            SURGE.clear();
+            SURGE_PREVIOUS.clear();
+            FLOW.clear();
+            FLOW_PREVIOUS.clear();
             return;
         }
 
@@ -131,6 +163,29 @@ public class LiquidMetalChargeHandler {
 
         for (Player player : mc.level.players()) {
             UUID identifier = player.getUUID();
+
+            double dx = player.getX() - player.xo;
+            double dz = player.getZ() - player.zo;
+
+            float yaw = player.yBodyRot * ((float) Math.PI / 180.0F);
+
+            double forward = dx * -Mth.sin(yaw) + dz * Mth.cos(yaw);
+
+            float target = Mth.clamp((float) forward / SURF_SPEED, -1.0F, 1.0F);
+
+            float eased = SURGE.getOrDefault(identifier, 0.0F);
+
+            SURGE_PREVIOUS.put(identifier, eased);
+
+            eased += (target - eased) * (Math.abs(target) > Math.abs(eased) ? SURF_RISE : SURF_FALL);
+
+            SURGE.put(identifier, eased);
+
+            float flowed = FLOW.getOrDefault(identifier, 0.0F);
+
+            FLOW_PREVIOUS.put(identifier, flowed);
+
+            FLOW.put(identifier, (flowed + Mth.lerp(Math.abs(eased), FLOW_IDLE, FLOW_RUSH)) % 1.0F);
 
             ClientVisualHandler.ClientData shielding = ClientVisualHandler.get(player);
 

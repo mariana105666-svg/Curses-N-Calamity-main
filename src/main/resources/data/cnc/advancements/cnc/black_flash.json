@@ -1,0 +1,23 @@
+{
+  "parent": "cnc:cnc/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:black_glazed_terracotta"
+    },
+    "title": {
+      "translate": "advancements.cnc.black_flash.title"
+    },
+    "description": {
+      "translate": "advancements.cnc.black_flash.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

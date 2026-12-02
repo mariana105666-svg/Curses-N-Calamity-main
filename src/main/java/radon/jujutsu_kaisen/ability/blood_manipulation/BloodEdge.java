@@ -3,10 +3,10 @@ package radon.jujutsu_kaisen.ability.blood_manipulation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
-import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.base.Ability;
 import radon.jujutsu_kaisen.blood.BloodEdgeHandler;
@@ -14,7 +14,6 @@ import radon.jujutsu_kaisen.blood.BloodManipulationHandler;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.config.ConfigHolder;
-import radon.jujutsu_kaisen.util.HelperMethods;
 
 public class BloodEdge extends Ability implements Ability.IToggled {
     @Override
@@ -29,9 +28,7 @@ public class BloodEdge extends Ability implements Ability.IToggled {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        if (JJKAbilities.hasToggled(owner, this)) return false;
-
-        return target != null && !target.isDeadOrDying() && HelperMethods.RANDOM.nextInt(5) == 0;
+        return target != null && !target.isDeadOrDying();
     }
 
     @Override
@@ -41,7 +38,6 @@ public class BloodEdge extends Ability implements Ability.IToggled {
 
     @Override
     public Status getStatus(LivingEntity owner) {
-        if (!(owner instanceof Player)) return Status.FAILURE;
         if (!owner.getCapability(SorcererDataHandler.INSTANCE).isPresent()) return Status.FAILURE;
 
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
@@ -66,11 +62,14 @@ public class BloodEdge extends Ability implements Ability.IToggled {
     @Override
     public void onEnabled(LivingEntity owner) {
         if (owner.level().isClientSide) return;
-        if (!(owner instanceof Player player)) return;
 
         BloodManipulationHandler.pay(owner, health());
 
-        BloodEdgeHandler.give(player);
+        if (owner instanceof Player player) {
+            BloodEdgeHandler.give(player);
+        } else if (owner instanceof Mob mob) {
+            BloodEdgeHandler.give(mob);
+        }
 
         owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
                 SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.7F, 1.4F);
@@ -79,9 +78,12 @@ public class BloodEdge extends Ability implements Ability.IToggled {
     @Override
     public void onDisabled(LivingEntity owner) {
         if (owner.level().isClientSide) return;
-        if (!(owner instanceof Player player)) return;
 
-        BloodEdgeHandler.remove(player);
+        if (owner instanceof Player player) {
+            BloodEdgeHandler.remove(player);
+        } else {
+            BloodEdgeHandler.remove(owner);
+        }
 
         owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
                 SoundEvents.HONEY_BLOCK_BREAK, SoundSource.PLAYERS, 0.6F, 1.2F);

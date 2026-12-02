@@ -82,7 +82,8 @@ public class TriggerAbilityC2SPacket {
              case DISARMED ->
                 {}//PacketHandler.sendToClient(Component.translatable(String.format("ability.%s.fail.disarmed", JujutsuKaisen.MOD_ID)), sender);
              case UNUSABLE ->
-                {}//PacketHandler.sendToClient(Component.translatable(String.format("ability.%s.fail.unusable", JujutsuKaisen.MOD_ID)), sender);
+                    PacketHandler.sendToClient(new SetOverlayMessageS2CPacket(Component.translatable(String.format("ability.%s.fail.unusable", JujutsuKaisen.MOD_ID)),
+                    false), sender);
             case SUCCESS ->
                 {}
             }

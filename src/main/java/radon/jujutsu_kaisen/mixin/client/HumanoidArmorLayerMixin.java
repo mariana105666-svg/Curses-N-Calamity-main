@@ -93,6 +93,8 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, M extends 
 
             if (transformation.requiresPuppet() && !puppet) continue;
 
+            if (transformation.suppressed(data.toggled)) continue;
+
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (transformation.getBodyPart().getSlot() != slot && hidden.contains(slot)) continue;
 

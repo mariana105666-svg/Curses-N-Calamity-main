@@ -56,7 +56,7 @@ public class CursedEnergyVisual implements IVisual {
         float scale = data.channeled == JJKAbilities.CURSED_ENERGY_SHIELD.get() ? 1.5F : 1.0F;
 
         float raw = Math.max(1.0F, REFERENCE_DENSITY * data.energy / REFERENCE_ENERGY);
-        float density = entity instanceof RikaEntity ? Math.min(raw, REFERENCE_DENSITY) : raw;
+        float density = entity instanceof RikaEntity || entity instanceof radon.jujutsu_kaisen.entity.ten_shadows.MahoragaEntity ? Math.min(raw, REFERENCE_DENSITY) : raw;
 
         float reach = Math.max(1.0F, (float) Math.pow(density, 1.0D / 3.0D) * REACH_BIAS);
 

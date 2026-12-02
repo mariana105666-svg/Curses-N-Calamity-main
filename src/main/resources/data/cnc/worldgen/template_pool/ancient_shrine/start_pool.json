@@ -1,0 +1,15 @@
+{
+  "name": "cnc:ancient_shrine/start_pool",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "cnc:ancient_shrine",
+        "processors": "cnc:ancient_shrine_processors",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

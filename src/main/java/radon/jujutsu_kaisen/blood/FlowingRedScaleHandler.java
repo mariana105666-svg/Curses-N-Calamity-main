@@ -7,7 +7,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -37,12 +39,12 @@ public class FlowingRedScaleHandler {
         return cap.hasToggled(JJKAbilities.FLOWING_RED_SCALE.get());
     }
 
-    public static boolean isStacked(LivingEntity owner) {
+    public static boolean isHardened(LivingEntity owner) {
         if (!owner.getCapability(SorcererDataHandler.INSTANCE).isPresent()) return false;
 
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
-        return cap.hasToggled(JJKAbilities.FLOWING_RED_SCALE_STACK.get());
+        return cap.hasToggled(JJKAbilities.BLOOD_HARDENING.get());
     }
 
     @SubscribeEvent
@@ -50,14 +52,10 @@ public class FlowingRedScaleHandler {
         LivingEntity victim = event.getEntity();
 
         if (victim.level().isClientSide) return;
-        if (!isActive(victim)) return;
+        if (!isHardened(victim)) return;
         if (JJKDamageSources.isBlood(event.getSource())) return;
 
-        float reduction = Mth.clamp(ConfigHolder.SERVER.bloodFlowingRedScaleDefence.get().floatValue(), 0.0F, 0.95F);
-
-        if (isStacked(victim)) {
-            reduction = Mth.clamp(ConfigHolder.SERVER.bloodStackDefence.get().floatValue(), 0.0F, 0.95F);
-        }
+        float reduction = Mth.clamp(ConfigHolder.SERVER.bloodHardeningDefence.get().floatValue(), 0.0F, 0.95F);
 
         if (reduction <= 0.0F) return;
 
@@ -69,21 +67,38 @@ public class FlowingRedScaleHandler {
         if (event.phase != TickEvent.Phase.END) return;
         if (event.player.level().isClientSide) return;
         if (!(event.player instanceof ServerPlayer player)) return;
+
+        tick(player);
+    }
+
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity owner = event.getEntity();
+
+        if (owner instanceof Player) return;
+        if (owner.level().isClientSide) return;
+
+        tick(owner);
+    }
+
+    private static void tick(LivingEntity player) {
         if (!player.getCapability(SorcererDataHandler.INSTANCE).isPresent()) return;
 
         ISorcererData cap = player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
         boolean active = isActive(player);
-        boolean stacked = isStacked(player);
+        boolean hardened = isHardened(player);
+
+        if (!(player instanceof ServerPlayer) && !hardened && !active && cap.getBloodClot() <= 0.0F) return;
 
         if (active && player.getTicksFrozen() > 0) player.setTicksFrozen(0);
 
         float max = ConfigHolder.SERVER.bloodClotMax.get().floatValue();
         float clot = cap.getBloodClot();
 
-        if (stacked) {
+        if (hardened) {
             clot += ConfigHolder.SERVER.bloodClotRise.get().floatValue();
-        } else if (!active) {
+        } else {
             clot -= ConfigHolder.SERVER.bloodClotDecay.get().floatValue();
         }
 
@@ -98,14 +113,20 @@ public class FlowingRedScaleHandler {
             return;
         }
 
-        if (stacked) thrombosis(player, ratio);
+        if (hardened) thrombosis(player, ratio);
 
-        if (player.tickCount % SYNC_INTERVAL == 0) {
-            PacketHandler.sendToClient(new SyncBloodClotS2CPacket(clot, max), player);
+        if (player instanceof ServerPlayer serverPlayer && player.tickCount % SYNC_INTERVAL == 0) {
+            PacketHandler.sendToClient(new SyncBloodClotS2CPacket(clot, max), serverPlayer);
         }
     }
 
-    private static void thrombosis(ServerPlayer player, float ratio) {
+    public static float clotRatio(ISorcererData cap) {
+        float max = ConfigHolder.SERVER.bloodClotMax.get().floatValue();
+
+        return max <= 0.0F ? 0.0F : cap.getBloodClot() / max;
+    }
+
+    private static void thrombosis(LivingEntity player, float ratio) {
         if (ratio >= CRITICAL) {
             JJKEffectUtil.addEffect(player, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1, false, false, false));
             JJKEffectUtil.addEffect(player, new MobEffectInstance(MobEffects.WEAKNESS, 20, 1, false, false, false));
@@ -130,9 +151,10 @@ public class FlowingRedScaleHandler {
         }
     }
 
-    private static void burst(ServerPlayer player, ISorcererData cap) {
+    private static void burst(LivingEntity player, ISorcererData cap) {
         cap.setBloodClot(0.0F);
 
+        if (cap.hasToggled(JJKAbilities.BLOOD_HARDENING.get())) cap.toggle(JJKAbilities.BLOOD_HARDENING.get());
         if (cap.hasToggled(JJKAbilities.FLOWING_RED_SCALE_STACK.get())) cap.toggle(JJKAbilities.FLOWING_RED_SCALE_STACK.get());
         if (cap.hasToggled(JJKAbilities.FLOWING_RED_SCALE.get())) cap.toggle(JJKAbilities.FLOWING_RED_SCALE.get());
 
@@ -142,6 +164,8 @@ public class FlowingRedScaleHandler {
         player.invulnerableTime = 0;
         player.hurt(JJKDamageSources.thrombosis(player), Float.MAX_VALUE);
 
-        PacketHandler.sendToClient(new SyncBloodClotS2CPacket(0.0F, ConfigHolder.SERVER.bloodClotMax.get().floatValue()), player);
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketHandler.sendToClient(new SyncBloodClotS2CPacket(0.0F, ConfigHolder.SERVER.bloodClotMax.get().floatValue()), serverPlayer);
+        }
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.JJKAbilities;
@@ -42,6 +43,11 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
 
     private static final float STRENGTH = 100.0F;
     private static final double X_STEP = 0.025D;
+
+    private static final int COCKPIT_PARTICLES = 3;
+    private static final float COCKPIT_PARTICLE_SIZE = 1.2F;
+    private static final int COCKPIT_PARTICLE_LIFETIME = 12;
+    private static final double COCKPIT_SPREAD = 2.5D;
     public static final float RADIUS = 1.5F;
     public static final float MAX_RADIUS = 3.5F;
     private static final float DAMAGE = 4.0F;
@@ -214,8 +220,27 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
                 }
             }
 
+            LivingEntity pilot = this.getOwner();
+
+            if (pilot != null && pilot.getVehicle() instanceof UltimatePuppetEntity puppet) {
+                Vec3 head = puppet.getHeadPosition();
+
+                ParticleOptions vapor = new VaporParticle.VaporParticleOptions(ParticleColors.SIMPLE_DOMAIN, COCKPIT_PARTICLE_SIZE, 1.0F, true, COCKPIT_PARTICLE_LIFETIME);
+
+                for (int i = 0; i < COCKPIT_PARTICLES; i++) {
+                    this.level().addParticle(vapor,
+                            head.x + (HelperMethods.RANDOM.nextDouble() - 0.5D) * COCKPIT_SPREAD,
+                            head.y + (HelperMethods.RANDOM.nextDouble() - 0.3D) * COCKPIT_SPREAD,
+                            head.z + (HelperMethods.RANDOM.nextDouble() - 0.5D) * COCKPIT_SPREAD,
+                            (HelperMethods.RANDOM.nextDouble() - 0.5D) * 0.1D,
+                            0.1D + HelperMethods.RANDOM.nextDouble() * 0.15D,
+                            (HelperMethods.RANDOM.nextDouble() - 0.5D) * 0.1D);
+                }
+                return;
+            }
+
             float factor = (this.getHealth() / this.getMaxHealth()) * 2.0F;
-       
+
 
             double circumference = Math.PI * 2 * factor;
 

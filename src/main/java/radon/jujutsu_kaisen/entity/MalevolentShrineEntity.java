@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.base.DomainExpansion;
 import radon.jujutsu_kaisen.ability.shrine.MalevolentShrine;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
@@ -35,6 +36,8 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements GeoEntity {
+    private static final int SWEEP = 4;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public MalevolentShrineEntity(EntityType<?> pType, Level pLevel) {
@@ -78,53 +81,14 @@ public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements
         int height = this.getHeight();
 
         if (this.first) {
+            ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
+
             for (int i = 0; i < width; i++) {
                 for (int j = 0; j < height; j++) {
-                    int delay = i * 4;
-
                     int horizontal = i;
                     int vertical = j;
 
-                    ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
-
-                    cap.delayTickEvent(() -> {
-                        if (this.isRemoved()) return;
-
-                        for (int x = -horizontal; x <= horizontal; x++) {
-                            for (int z = -horizontal; z <= horizontal; z++) {
-                                double distance = Math.sqrt(x * x + vertical * vertical + z * z);
-
-                                if (distance < horizontal && distance >= horizontal - 1) {
-                                    BlockPos pos = center.offset(x, vertical, z);
-
-                                    if (!this.isAffected(pos)) continue;
-
-                                    owner.level().playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.MASTER,
-                                            1.0F, (1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F) * 0.5F);
-
-                                    
-                                    if (HelperMethods.isDestroyable(this.level(), owner, pos)) {
-                                        BlockState state = owner.level().getBlockState(pos);
-                                        //owner.level().setBlock(pos, Blocks.AIR.defaultBlockState(),
-                                         //     Block.UPDATE_CLIENTS |  Block.UPDATE_KNOWN_SHAPE);
-                                          
-                                         if (state.getFluidState().isEmpty()) {
-                                    //this.level().destroyBlock(pos, false);
-                                            owner.level().setBlock(pos, Blocks.AIR.defaultBlockState(),
-                                                Block.UPDATE_CLIENTS |  Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
-                                            
-                                        } else {
-                                            this.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                                        }
-                                        if (this.random.nextInt(10) == 0) {
-                                            ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, pos.getX(), pos.getY(), pos.getZ(), 0,
-                                                    0.0D, 0.0D, 0.0D, 0.0D);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }, delay);
+                    cap.delayTickEvent(() -> this.carve(owner, center, horizontal, vertical), i * SWEEP + (j % SWEEP));
                 }
             }
             this.first = false;
@@ -143,6 +107,78 @@ public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements
     }
 
     
+    private void carve(LivingEntity owner, BlockPos center, int horizontal, int vertical) {
+        if (this.isRemoved()) return;
+
+        int outer = horizontal * horizontal - vertical * vertical;
+
+        if (outer <= 0) return;
+
+        int inner = (horizontal - 1) * (horizontal - 1) - vertical * vertical;
+
+        int reach = (int) Math.sqrt(outer) + 1;
+
+        BlockPos sounded = null;
+
+        for (int x = -reach; x <= reach; x++) {
+            int high = outer - x * x - 1;
+
+            if (high < 0) continue;
+
+            int low = inner - x * x;
+
+            int top = (int) Math.sqrt(high);
+
+            while ((top + 1) * (top + 1) <= high) top++;
+            while (top > 0 && top * top > high) top--;
+
+            int bottom = low <= 0 ? 0 : (int) Math.sqrt(low);
+
+            while (bottom * bottom < low) bottom++;
+            while (bottom > 0 && (bottom - 1) * (bottom - 1) >= low) bottom--;
+
+            for (int z = bottom; z <= top; z++) {
+                BlockPos hit = this.cut(owner, center.offset(x, vertical, z));
+
+                if (hit != null) sounded = hit;
+
+                if (z == 0) continue;
+
+                hit = this.cut(owner, center.offset(x, vertical, -z));
+
+                if (hit != null) sounded = hit;
+            }
+        }
+
+        if (sounded == null || this.random.nextInt(SWEEP) != 0) return;
+
+        owner.level().playSound(null, sounded.getX(), sounded.getY(), sounded.getZ(), SoundEvents.GENERIC_EXPLODE,
+                SoundSource.MASTER, 1.0F, (1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F) * 0.5F);
+    }
+
+    @Nullable
+    private BlockPos cut(LivingEntity owner, BlockPos pos) {
+        BlockState state = owner.level().getBlockState(pos);
+
+        if (state.isAir()) return null;
+
+        if (!this.isAffected(pos)) return null;
+        if (!HelperMethods.isDestroyable(this.level(), owner, pos)) return null;
+
+        if (state.getFluidState().isEmpty()) {
+            owner.level().setBlock(pos, Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        } else {
+            this.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+
+        if (this.random.nextInt(10) == 0) {
+            ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, pos.getX(), pos.getY(), pos.getZ(), 0,
+                    0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        return pos;
+    }
+
     @Override
     public void tick() {
         super.tick();

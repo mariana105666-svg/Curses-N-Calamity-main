@@ -236,11 +236,22 @@ public class JJKAbilities {
     public static RegistryObject<Ability> LIQUID_SHIELD = ABILITIES.register("liquid_shield", LiquidShield::new);
     public static RegistryObject<Ability> METAL_SPIKES = ABILITIES.register("metal_spikes", MetalSpikes::new);
     public static RegistryObject<Ability> TRUE_SPHERE = ABILITIES.register("true_sphere", TrueSphere::new);
+    public static RegistryObject<Ability> THREEFOLD_AFFLICTION = ABILITIES.register("threefold_affliction", radon.jujutsu_kaisen.ability.construction.ThreefoldAffliction::new);
+    public static RegistryObject<Ability> THREEFOLD_TRUE_SPHERE = ABILITIES.register("threefold_true_sphere", radon.jujutsu_kaisen.ability.construction.ThreefoldTrueSphere::new);
+    public static RegistryObject<Ability> THREEFOLD_METAL_SPIKES = ABILITIES.register("threefold_metal_spikes", radon.jujutsu_kaisen.ability.construction.ThreefoldMetalSpikes::new);
+    public static RegistryObject<Ability> THREEFOLD_METAL_CAGE = ABILITIES.register("threefold_metal_cage", radon.jujutsu_kaisen.ability.construction.ThreefoldMetalCage::new);
+    public static RegistryObject<Ability> ULTRA_CANNON = ABILITIES.register("ultra_cannon", radon.jujutsu_kaisen.ability.misc.UltraCannon::new);
+    public static RegistryObject<Ability> MIRACLE_CANNON = ABILITIES.register("miracle_cannon", radon.jujutsu_kaisen.ability.misc.MiracleCannon::new);
+    public static RegistryObject<Ability> PIGEON_VIOLA = ABILITIES.register("pigeon_viola", radon.jujutsu_kaisen.ability.misc.PigeonViola::new);
+    public static RegistryObject<Ability> PUPPET_CONSTRUCT = ABILITIES.register("puppet_construct", radon.jujutsu_kaisen.ability.misc.PuppetConstruct::new);
+    public static RegistryObject<Ability> TUBE_PIERCER =ABILITIES.register("tube_piercer", radon.jujutsu_kaisen.ability.misc.TubePiercer::new);
+    public static RegistryObject<Ability> SIMPLE_DOMAIN_COCKPIT =ABILITIES.register("simple_domain_cockpit", radon.jujutsu_kaisen.ability.misc.SimpleDomainCockpit::new);
     public static RegistryObject<Ability> CREATE_BLOOD_BAG = ABILITIES.register("create_blood_bag", radon.jujutsu_kaisen.ability.blood_manipulation.CreateBloodBag::new);
     public static RegistryObject<Ability> CONVERGENCE = ABILITIES.register("convergence", radon.jujutsu_kaisen.ability.blood_manipulation.Convergence::new);
     public static RegistryObject<Ability> HOMING_PROJECTILES = ABILITIES.register("homing_projectiles", radon.jujutsu_kaisen.ability.blood_manipulation.HomingProjectiles::new);
     public static RegistryObject<Ability> FLOWING_RED_SCALE = ABILITIES.register("flowing_red_scale", radon.jujutsu_kaisen.ability.blood_manipulation.FlowingRedScale::new);
     public static RegistryObject<Ability> FLOWING_RED_SCALE_STACK = ABILITIES.register("flowing_red_scale_stack", radon.jujutsu_kaisen.ability.blood_manipulation.FlowingRedScaleStack::new);
+    public static RegistryObject<Ability> BLOOD_HARDENING = ABILITIES.register("blood_hardening", radon.jujutsu_kaisen.ability.blood_manipulation.BloodHardening::new);
     public static RegistryObject<Ability> BLOOD_EDGE = ABILITIES.register("blood_edge", radon.jujutsu_kaisen.ability.blood_manipulation.BloodEdge::new);
     public static RegistryObject<Ability> SLICING_EXORCISM_STREAM = ABILITIES.register("slicing_exorcism_stream", radon.jujutsu_kaisen.ability.blood_manipulation.SlicingExorcismStream::new);
     public static RegistryObject<Ability> CRIMSON_BINDING = ABILITIES.register("crimson_binding", radon.jujutsu_kaisen.ability.blood_manipulation.CrimsonBinding::new);
@@ -257,6 +268,8 @@ public class JJKAbilities {
     public static RegistryObject<Ability> CHARGE_BLAST = ABILITIES.register("charge_blast", radon.jujutsu_kaisen.ability.puppet_manipulation.ChargeBlast::new);
     public static RegistryObject<Ability> INSECT_ARMOR = ABILITIES.register("insect_armor", radon.jujutsu_kaisen.ability.construction.InsectArmor::new);
     public static RegistryObject<Ability> SWORD_ARMS = ABILITIES.register("sword_arms", radon.jujutsu_kaisen.ability.puppet_manipulation.SwordArms::new);
+    public static RegistryObject<Ability> SHIELD_ARMS = ABILITIES.register("shield_arms", radon.jujutsu_kaisen.ability.puppet_manipulation.ShieldArms::new);
+    public static RegistryObject<Ability> ULTRA_SPIN = ABILITIES.register("ultra_spin", radon.jujutsu_kaisen.ability.puppet_manipulation.UltraSpin::new);
     public static RegistryObject<Ability> PUPPET_1 = ABILITIES.register("puppet_1", () -> new PuppetAbility(0));
     public static RegistryObject<Ability> PUPPET_2 = ABILITIES.register("puppet_2", () -> new PuppetAbility(1));
     public static RegistryObject<Ability> PUPPET_3 = ABILITIES.register("puppet_3", () -> new PuppetAbility(2));
@@ -559,6 +572,9 @@ public class JJKAbilities {
 
         if (owner instanceof ISorcerer sorcerer && !sorcerer.canUseReverse()) {
             abilities.removeIf(Ability::isReverseCursedTechnique);
+        }
+        if (owner instanceof ISorcerer sorcerer) {
+            abilities.removeIf(ability -> !sorcerer.canUseAbility(ability));
         }
 
         abilities.removeIf(ability -> !ability.isValid(owner) && !(owner instanceof ISorcerer sorcerer && sorcerer.getCustom().contains(ability)));

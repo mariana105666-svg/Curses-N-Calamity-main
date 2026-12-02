@@ -4,6 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.capability.data.sorcerer.CursedTechnique;
 import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
@@ -11,6 +14,7 @@ import radon.jujutsu_kaisen.capability.data.sorcerer.Trait;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.effect.JJKEffects;
 import radon.jujutsu_kaisen.effect.base.JJKEffectUtil;
+import radon.jujutsu_kaisen.item.JJKItems;
 
 public class BloodManipulationHandler {
     public enum Tier {
@@ -44,14 +48,42 @@ public class BloodManipulationHandler {
     public static Tier tier(LivingEntity owner) {
         if (!owner.getCapability(SorcererDataHandler.INSTANCE).isPresent()) return Tier.HEALTH;
 
-        return tier(owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow());
+        ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
+
+        Tier tier = tier(cap);
+
+        if (tier == Tier.HEALTH && !(owner instanceof Player) && cap.isUnlocked(JJKAbilities.RCT1.get())) return Tier.REVERSE;
+
+        return tier;
+    }
+
+    public static boolean hasBloodBag(LivingEntity owner) {
+        if (!(owner instanceof Player player)) return hasAmmo(owner);
+
+        if (player.getMainHandItem().is(JJKItems.BLOOD_BAG.get())) return true;
+        if (player.getOffhandItem().is(JJKItems.BLOOD_BAG.get())) return true;
+
+        Inventory inventory = player.getInventory();
+
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (inventory.getItem(slot).is(JJKItems.BLOOD_BAG.get())) return true;
+        }
+        return false;
+    }
+
+    private static float deathPaintingFraction(LivingEntity owner) {
+        float tier = ConfigHolder.SERVER.bloodDeathPaintingTierCost.get().floatValue();
+
+        if (!hasBloodBag(owner)) return tier;
+
+        return Math.min(tier, ConfigHolder.SERVER.bloodHealthTierCost.get().floatValue());
     }
 
     public static float energyCost(LivingEntity owner, float base) {
         return switch (tier(owner)) {
             case HEALTH -> base * ConfigHolder.SERVER.bloodHealthTierCost.get().floatValue();
             case REVERSE -> base;
-            case DEATH_PAINTING -> base * ConfigHolder.SERVER.bloodDeathPaintingTierCost.get().floatValue();
+            case DEATH_PAINTING -> base * deathPaintingFraction(owner);
         };
     }
 
@@ -59,8 +91,14 @@ public class BloodManipulationHandler {
         return tier(owner) == Tier.HEALTH ? health : 0.0F;
     }
 
+    private static boolean hasAmmo(LivingEntity owner) {
+        return !(owner instanceof Player) && owner.getOffhandItem().is(JJKItems.BLOOD_BAG.get());
+    }
+
     public static boolean canPay(LivingEntity owner, float health) {
-        return owner.getHealth() > healthCost(owner, health);
+        float cost = healthCost(owner, health);
+
+        return cost <= 0.0F || hasAmmo(owner) || owner.getHealth() > cost;
     }
 
     public static void pay(LivingEntity owner, float health) {
@@ -69,6 +107,11 @@ public class BloodManipulationHandler {
         float cost = healthCost(owner, health);
 
         if (cost <= 0.0F) return;
+
+        if (hasAmmo(owner)) {
+            owner.getOffhandItem().shrink(1);
+            return;
+        }
 
         float remaining = owner.getHealth() - cost;
 

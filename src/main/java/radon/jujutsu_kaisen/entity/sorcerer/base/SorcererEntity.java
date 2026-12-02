@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,6 +52,10 @@ import java.util.Arrays;
 
 public abstract class SorcererEntity extends PathfinderMob implements GeoEntity, ISorcerer {
     //private static final int RARITY = 6;
+
+    private static final float NAMED_SPAWN_RARITY = 10.0F;
+    private static final double NAMED_SPAWN_RANGE = 256.0D;
+    private static final int ROOTED_AMPLIFIER = 7;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -162,19 +168,27 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
 
     
 
+    protected float getSpawnRarity() {
+        return NAMED_SPAWN_RARITY * (SorcererGrade.GRADE_3.getRequiredExperience() + this.getExperience()) / SorcererGrade.SPECIAL_GRADE.getRequiredExperience();
+    }
+
+    protected boolean isUniqueSpawn() {
+        return true;
+    }
+
     @Override
     public boolean checkSpawnRules(@NotNull LevelAccessor pLevel, @NotNull MobSpawnType pSpawnReason) {
         if (pSpawnReason == MobSpawnType.NATURAL || pSpawnReason == MobSpawnType.CHUNK_GENERATION) {
              if (ConfigHolder.SERVER.sorcererVillageSpawnRate.get() == 0) {
                     return false;
             }    
-              if (this.random.nextInt(Math.max(1, Mth.floor((ConfigHolder.SERVER.sorcererVillageSpawnRate.get()  * ((SorcererGrade.GRADE_3.getRequiredExperience() + this.getExperience()) / SorcererGrade.SPECIAL_GRADE.getRequiredExperience() ) ) ))) != 0) return false;
+              if (this.random.nextInt(Math.max(1, Mth.floor(ConfigHolder.SERVER.sorcererVillageSpawnRate.get() * this.getSpawnRarity()))) != 0) return false;
 
             if (!this.isInVillage()) return false;
         }
 
         //if (this.getGrade().ordinal() >= SorcererGrade.GRADE_1.ordinal()) {
-            if (!pLevel.getEntitiesOfClass(this.getClass(), AABB.ofSize(this.position(), 256.0D, 64.0D, 256.0D)).isEmpty())
+            if (this.isUniqueSpawn() && !pLevel.getEntitiesOfClass(SorcererEntity.class, AABB.ofSize(this.position(), NAMED_SPAWN_RANGE, 64.0D, NAMED_SPAWN_RANGE), SorcererEntity::isUniqueSpawn).isEmpty())
                 return false;
         //}
 
@@ -224,6 +238,21 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
         } else {
             this.setSprinting(this.getDeltaMovement().lengthSqr() > 0.01D && this.moveControl.getSpeedModifier() > 1.0D);
         }
+
+        if (this.isRooted()) {
+            this.getNavigation().stop();
+            this.moveControl.setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0D);
+            this.setXxa(0.0F);
+            this.setZza(0.0F);
+            this.setSprinting(false);
+            this.setDeltaMovement(this.getDeltaMovement().multiply(0.0D, 1.0D, 0.0D));
+        }
+    }
+
+    private boolean isRooted() {
+        MobEffectInstance slowness = this.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+
+        return slowness != null && slowness.getAmplifier() >= ROOTED_AMPLIFIER;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

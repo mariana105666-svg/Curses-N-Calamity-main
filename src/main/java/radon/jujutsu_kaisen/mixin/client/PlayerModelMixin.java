@@ -28,7 +28,7 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
             method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",
             at = @At("TAIL")
     )
-    private void jujutsu_kaisen$hideSeveredArms(T entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+    private void cnc$hideSeveredArms(T entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                                                  float netHeadYaw, float headPitch, CallbackInfo ci) {
         ClientVisualHandler.ClientData data = ClientVisualHandler.get(entity);
 

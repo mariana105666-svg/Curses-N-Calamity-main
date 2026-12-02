@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
@@ -16,7 +17,14 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.config.ConfigHolder;
+import radon.jujutsu_kaisen.item.CursedEnergyFleshItem;
+import radon.jujutsu_kaisen.item.CursedSpiritOrbItem;
+import radon.jujutsu_kaisen.item.JJKTiers;
+import radon.jujutsu_kaisen.item.armor.InventoryCurseItem;
+import radon.jujutsu_kaisen.item.base.CursedObjectItem;
+import radon.jujutsu_kaisen.item.base.CursedToolItem;
 import radon.jujutsu_kaisen.tags.JJKItemTags;
 
 import java.util.ArrayList;
@@ -99,14 +107,41 @@ public class ConstructionValues {
         brewed = false;
     }
 
+    public static SorcererGrade maxToolGrade() {
+        return SorcererGrade.GRADE_2;
+    }
+
+    public static float gradeMultiplier(Item item) {
+        if (!(item instanceof CursedToolItem tool)) return 1.0F;
+
+        float step = ConfigHolder.SERVER.constructionCursedToolGradeCost.get().floatValue();
+
+        return (float) Math.pow(step, tool.getGrade().ordinal());
+    }
+
     public static boolean isDenied(Item item) {
         if (item instanceof SpawnEggItem) return true;
+
+        if (isCursed(item)) return true;
 
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(item);
 
         if (key != null && DENIED.contains(key)) return true;
 
         return new ItemStack(item).is(JJKItemTags.CONSTRUCTION_DENIED);
+    }
+
+    public static boolean isCursed(Item item) {
+        if (item instanceof CursedToolItem) return true;
+        if (item instanceof CursedObjectItem) return true;
+        if (item instanceof CursedEnergyFleshItem) return true;
+        if (item instanceof CursedSpiritOrbItem) return true;
+        if (item instanceof InventoryCurseItem) return true;
+        if (item instanceof TieredItem tiered && tiered.getTier() == JJKTiers.CURSED_TOOL) return true;
+
+        ItemStack stack = new ItemStack(item);
+
+        return stack.is(JJKItemTags.CURSED_TOOL) || stack.is(JJKItemTags.CURSED_OBJECT);
     }
 
     private static void index(RecipeManager manager, RegistryAccess access) {
@@ -290,7 +325,11 @@ public class ConstructionValues {
 
         index(manager, access);
 
-        return resolve(item, access, new HashSet<>());
+        float value = resolve(item, access, new HashSet<>());
+
+        if (value == UNRESOLVED) return UNRESOLVED;
+
+        return value * gradeMultiplier(item);
     }
 
     private static float base(Item item) {
@@ -300,6 +339,10 @@ public class ConstructionValues {
             Float override = OVERRIDES.get(key);
 
             if (override != null) return override;
+        }
+
+        if (item instanceof CursedToolItem) {
+            return ConfigHolder.SERVER.constructionCursedToolBaseValue.get().floatValue();
         }
         return ConfigHolder.SERVER.constructionBaseValue.get().floatValue();
     }

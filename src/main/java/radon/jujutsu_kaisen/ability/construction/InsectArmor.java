@@ -103,7 +103,7 @@ public class InsectArmor extends Transformation {
 
     @Override
     public float getCost(LivingEntity owner) {
-        return 6.5F;
+        return 3.5F;
     }
 
     @Override

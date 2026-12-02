@@ -186,7 +186,13 @@ public class Slam extends Ability implements Ability.ICharged {
         if (owner.hasEffect(JJKEffects.STAGGER.get())) {
             return false;
         }
-       
+
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            if (!owner.level().isClientSide) {
+                puppet.smash(owner, (float) Math.min(20, this.getCharge(owner)) / 20);
+            }
+            return true;
+        }
 
         double launchPower = 2.0D + (2.0D * (Math.min(20, this.getCharge(owner)) / 20));
         float checkcharge = (float) Math.min(20, this.getCharge(owner)) / 20;

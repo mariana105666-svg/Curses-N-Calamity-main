@@ -25,6 +25,7 @@ import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.VeilHandler;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.VeilBlock;
 import radon.jujutsu_kaisen.block.base.ITemporaryBlockEntity;
@@ -271,9 +272,9 @@ public class VeilEntity extends Entity implements IVeil {
         if (!(owner instanceof Player player) || !player.getAbilities().instabuild) {
             ISorcererData ownerCap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
 
-            float cost = COST * (ownerCap.hasTrait(Trait.SIX_EYES) ? 0.5F : 1.0F);
+            float cost = COST;
 
-            if (ownerCap.getEnergy() < cost) return false;
+            if (ownerCap.getEnergy() < cost * SorcererUtil.sixEyes(ownerCap)) return false;
 
             ownerCap.useEnergy(cost);
 

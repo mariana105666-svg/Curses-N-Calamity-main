@@ -24,7 +24,7 @@ public class Convergence extends Ability {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        return target != null && !target.isDeadOrDying() && ConvergenceHandler.hasRoom(owner);
+        return target != null && !target.isDeadOrDying() && ConvergenceHandler.count(owner) == 0;
     }
 
     @Override

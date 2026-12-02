@@ -34,6 +34,7 @@ public class DomainRenderDispatcher {
         renderers.put(JJKAbilities.SELF_EMBODIMENT_OF_PERFECTION.getId(), new SelfEmbodimentOfPerfectionDomainRenderer());
         renderers.put(JJKAbilities.MALEVOLENT_SHRINE.getId(), new MalevolentShrineRenderer());
         renderers.put(JJKAbilities.SWEET_BURNING_MATSURI.getId(), new SweetBurningMatsuriRenderer());
+        renderers.put(JJKAbilities.THREEFOLD_AFFLICTION.getId(), new ThreefoldAfflictionRenderer());
 //        renderers.put(JJKAbilities.COFFIN_OF_THE_IRON_MOUNTAIN.getId(), new CoffinOfTheIronMountainRenderer());
 //        renderers.put(JJKAbilities.AUTHENTIC_MUTUAL_LOVE.getId(), new AuthenticMutualLoveRenderer());
     }

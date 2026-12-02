@@ -25,6 +25,14 @@ public interface ITransformation {
         return false;
     }
 
+    default boolean hidesArms() {
+        return false;
+    }
+
+    default boolean suppressed(java.util.Set<Ability> toggled) {
+        return false;
+    }
+
     boolean isReplacement();
 
     Item getItem();

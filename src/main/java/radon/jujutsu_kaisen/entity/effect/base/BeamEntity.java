@@ -111,6 +111,11 @@ public abstract class BeamEntity extends JujutsuProjectile {
             this.accumulatedTicks.remove(entry.getKey());
 
             if (entity == null) continue;
+
+            if (this.bypassesInvulnerability()) {
+                entity.invulnerableTime = 0;
+            }
+
             if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, this.getSource()), entry.getValue())) continue;
 
             if (this.causesFire()) {
@@ -120,6 +125,10 @@ public abstract class BeamEntity extends JujutsuProjectile {
     }
 
     protected boolean causesFire() {
+        return false;
+    }
+
+    protected boolean bypassesInvulnerability() {
         return false;
     }
 

@@ -1,0 +1,23 @@
+{
+  "parent": "cnc:cnc/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:iron_bars"
+    },
+    "title": {
+      "translate": "advancements.cnc.vessel.title"
+    },
+    "description": {
+      "translate": "advancements.cnc.vessel.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

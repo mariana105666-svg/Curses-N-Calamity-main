@@ -574,7 +574,7 @@ if (JJKAbilities.hasTrait(attacker, Trait.PERFECT_BODY)) {
             if (food == null || food.getNutrition() <= 0) return;
 
             player.getCapability(SorcererDataHandler.INSTANCE)
-                    .ifPresent(cap -> cap.setFoodBoost(food.getNutrition()));
+                    .ifPresent(cap -> cap.setFoodBoost(food.getNutrition() * ISorcererData.FOOD_BOOST_PER_NUTRITION));
         }
 
         @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)

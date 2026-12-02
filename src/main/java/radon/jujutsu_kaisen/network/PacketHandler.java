@@ -399,6 +399,11 @@ public class PacketHandler {
                 .encoder(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket::encode)
                 .consumerMainThread(radon.jujutsu_kaisen.network.packet.c2s.SetConstructionFavoritesC2SPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(PuppetPunchC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(PuppetPunchC2SPacket::new)
+                .encoder(PuppetPunchC2SPacket::encode)
+                .consumerMainThread(PuppetPunchC2SPacket::handle)
+                .add();
     }
 
     public static <MSG> void broadcast(MSG message) {

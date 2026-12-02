@@ -2,6 +2,7 @@ package radon.jujutsu_kaisen.entity.base;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -76,6 +77,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
 
     private float clashHealth = -1.0F;
     private boolean clashing;
+    private boolean endless;
 
     protected DomainExpansionEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
@@ -392,6 +394,14 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
         return cap == null ? 0.0F : cap.getRealPower();
     }
 
+    public boolean isEndless() {
+        return this.endless;
+    }
+
+    public void setEndless(boolean endless) {
+        this.endless = endless;
+    }
+
     public boolean isClashing() {
         return this.clashing;
     }
@@ -486,9 +496,9 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
         LivingEntity owner = this.getOwner();
         if (!this.level().isClientSide && owner != null && ( !(owner instanceof Player player) || !player.getAbilities().instabuild) && this.getTime() == 1 &&  !this.instant ) {
             ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
-            float cost = this.ability == null ? INITIAL_COST : this.getAbility().getRealCost(owner, INITIAL_COST);
+            float cost = this.ability == null ? INITIAL_COST : this.getAbility().getBaseCost(owner, INITIAL_COST);
             //if (this.instant) cost /= 4;
-            if (cap == null || cap.getEnergy() - cost < 0 ) {
+            if (cap == null || cap.getEnergy() - cost * SorcererUtil.sixEyes(cap) < 0 ) {
                 this.discard();
                 return;
             }
@@ -534,6 +544,8 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     }
 
     public boolean isAffected(LivingEntity victim, boolean hurtSimple) {
+        if (victim instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity) return false;
+
         LivingEntity owner = this.getOwner();
 
         if (owner == null || victim == owner) {

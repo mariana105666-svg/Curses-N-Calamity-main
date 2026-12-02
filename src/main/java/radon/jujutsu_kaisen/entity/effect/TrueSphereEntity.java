@@ -27,6 +27,7 @@ import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.construction.ILiquidMetal;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.JJKEntities;
+import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.entity.base.ICommandable;
 
 public class TrueSphereEntity extends Entity implements ILiquidMetal, ICommandable {
@@ -193,10 +194,7 @@ public class TrueSphereEntity extends Entity implements ILiquidMetal, ICommandab
 
                     if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
 
-                    BlockState state = this.level().getBlockState(pos);
-
-                    if (state.isAir()) continue;
-                    if (state.getDestroySpeed(this.level(), pos) < 0.0F) continue;
+                    if (!HelperMethods.isDestroyable(this.level(), this.getMetalOwner() instanceof LivingEntity holder ? holder : null, pos)) continue;
 
                     this.level().destroyBlock(pos, false);
                 }

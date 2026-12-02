@@ -69,7 +69,7 @@ public class SummonAll extends Ability {
     }
 
     @Override
-    public float getRealCost(LivingEntity owner) {
+    public float getBaseCost(LivingEntity owner) {
         return this.getCost(owner);
     }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "cnc:outpost/start_pool",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "cnc:outpost",
+        "processors": "cnc:outpost_processors",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 {
   "values": [
-    "jujutsu_kaisen:soul",
-    "jujutsu_kaisen:self",
-    "jujutsu_kaisen:split_soul_katana",
-    "jujutsu_kaisen:world_slash",
-    "jujutsu_kaisen:blood_loss",
-    "jujutsu_kaisen:thrombosis"
+    "cnc:soul",
+    "cnc:self",
+    "cnc:split_soul_katana",
+    "cnc:world_slash",
+    "cnc:blood_loss",
+    "cnc:thrombosis",
+    "cnc:ultra_spin",
+    "cnc:brain_cancer"
   ]
 }

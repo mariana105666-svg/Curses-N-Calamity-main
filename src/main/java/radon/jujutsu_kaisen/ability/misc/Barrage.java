@@ -64,6 +64,12 @@ public class Barrage extends Ability {
     @Override
     public void run(LivingEntity owner) {
         if (!(owner.level() instanceof ServerLevel level)) return;
+
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet) {
+            puppet.barrage(owner);
+            return;
+        }
+
         int gap = 2;
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
         int duration2 = DURATION;

@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import radon.jujutsu_kaisen.JujutsuKaisen;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.JJKAbilities;
 import radon.jujutsu_kaisen.ability.base.Transformation;
@@ -234,8 +235,8 @@ public void run(LivingEntity owner) {
                 }
             }
 
-            float cost = event.getAmount() * 10.0F * (victimCap.hasTrait(Trait.SIX_EYES) ? ConfigHolder.SERVER.sixEyesMult.get().floatValue() : 1.0F);
-            if (victimCap.getEnergy() < cost) return;
+            float cost = event.getAmount() * 10.0F;
+            if (victimCap.getEnergy() < cost * SorcererUtil.sixEyes(victimCap)) return;
             victimCap.useEnergy(cost);
 
             int count = 8 + (int) (victim.getBbWidth() * victim.getBbHeight()) * 16;

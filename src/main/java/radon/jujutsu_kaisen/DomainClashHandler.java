@@ -3,6 +3,7 @@ package radon.jujutsu_kaisen;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -229,6 +230,11 @@ public class DomainClashHandler {
             fighting = true;
             drained.add(domain);
 
+            if (domain.isEndless()) {
+                domain.setClashHealth(domain.getMaxClashHealth());
+                continue;
+            }
+
             domain.setClashHealth(domain.getClashHealth() - drain);
 
             if (domain.getClashHealth() <= 0.0F) {
@@ -340,9 +346,9 @@ public class DomainClashHandler {
 
         float cost = (domain.getAbility() == null
                 ? DomainExpansionEntity.INITIAL_COST
-                : domain.getAbility().getRealCost(owner, DomainExpansionEntity.INITIAL_COST)) * TAKEOVER_SHARE;
+                : domain.getAbility().getBaseCost(owner, DomainExpansionEntity.INITIAL_COST)) * TAKEOVER_SHARE;
 
-        if (cap.getEnergy() < cost) return false;
+        if (cap.getEnergy() < cost * SorcererUtil.sixEyes(cap)) return false;
 
         cap.useEnergy(cost);
 

@@ -38,8 +38,30 @@ public class PuppetInfusionHandler {
     public static void setInfusing(ServerPlayer player, boolean infusing) {
         if (infusing) {
             INFUSING.add(player.getUUID());
+
+            release(player);
         } else {
             INFUSING.remove(player.getUUID());
+        }
+    }
+
+    private static void release(ServerPlayer player) {
+        PuppetEntity candidate = candidate(player);
+
+        if (candidate == null) return;
+
+        ISorcererData cap = player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
+
+        if (cap == null) return;
+
+        for (PuppetRecord record : cap.getPuppets()) {
+            UUID id = record.getEntity();
+
+            if (id == null) continue;
+            if (!(player.serverLevel().getEntity(id) instanceof PuppetEntity puppet)) continue;
+            if (puppet.getTarget() != candidate) continue;
+
+            puppet.setTarget(null);
         }
     }
 
@@ -126,7 +148,7 @@ public class PuppetInfusionHandler {
 
         cap.syncFull();
 
-        player.sendSystemMessage(Component.translatable("chat.jujutsu_kaisen.puppet_infused", name)
+        player.sendSystemMessage(Component.translatable("chat.cnc.puppet_infused", name)
                 .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -17,21 +17,21 @@ import radon.jujutsu_kaisen.VeilHandler;
 @Mixin(FireBlock.class)
 public class FireBlockMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void jujutsu_kaisen$veil(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom, CallbackInfo ci) {
-        if (jujutsu_kaisen$protected(pLevel, pPos)) {
+    private void cnc$veil(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom, CallbackInfo ci) {
+        if (cnc$protected(pLevel, pPos)) {
             ci.cancel();
             return;
         }
 
         for (Direction direction : Direction.values()) {
-            if (!jujutsu_kaisen$protected(pLevel, pPos.relative(direction))) continue;
+            if (!cnc$protected(pLevel, pPos.relative(direction))) continue;
 
             ci.cancel();
             return;
         }
     }
 
-    private static boolean jujutsu_kaisen$protected(Level level, BlockPos pos) {
+    private static boolean cnc$protected(Level level, BlockPos pos) {
         Vec3 center = pos.getCenter();
 
         return !VeilHandler.canDestroy(null, level, center.x, center.y, center.z);

@@ -251,10 +251,10 @@ public interface ISorcererData {
 
     void setDisarmed(int duration);
 
-    float REGEN_SCALE_STEP = 10000.0F;
-    float REGEN_SCALE_FACTOR = 0.5F;
 
     int FOOD_BOOST_DURATION = 60 * 20;
+
+    float FOOD_BOOST_PER_NUTRITION = 10.0F;
     int COMBAT_DURATION = 45 * 20;
 
     void setFoodBoost(float perSecond);
@@ -266,6 +266,8 @@ public interface ISorcererData {
     void setInCombat();
 
     boolean isInCombat();
+
+    int getCombatTime();
 
     Set<ResourceLocation> getLearnedItems();
 

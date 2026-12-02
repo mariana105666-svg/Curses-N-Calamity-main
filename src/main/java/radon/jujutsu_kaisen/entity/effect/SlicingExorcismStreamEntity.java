@@ -28,6 +28,7 @@ import radon.jujutsu_kaisen.blood.BloodType;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.JJKEntities;
+import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,9 +39,9 @@ public class SlicingExorcismStreamEntity extends Entity {
     public static final float CORE = 1.25F;
     public static final float SPLASH = 3.0F;
 
-    public static final float RANGE = 15.0F;
+    public static final float RANGE = 30.0F;
 
-    private static final float SPEED = 0.45F;
+    private static final float SPEED = 0.675F;
     private static final int STEPS = 3;
 
     private static final int SUSTAIN = 60;
@@ -242,10 +243,7 @@ public class SlicingExorcismStreamEntity extends Entity {
 
                     if (middle.distanceTo(this.position()) > RADIUS + 0.45D) continue;
 
-                    BlockState state = this.level().getBlockState(pos);
-
-                    if (state.isAir()) continue;
-                    if (state.getDestroySpeed(this.level(), pos) < 0.0F) continue;
+                    if (!HelperMethods.isDestroyable(this.level(), this.getStreamOwner(), pos)) continue;
 
                     this.level().destroyBlock(pos, false);
                 }

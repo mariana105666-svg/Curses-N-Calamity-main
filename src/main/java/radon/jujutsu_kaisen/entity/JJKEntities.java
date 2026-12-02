@@ -221,6 +221,10 @@ public class JJKEntities {
             EntityType.Builder.<AoiTodoEntity>of(AoiTodoEntity::new, MobCategory.AMBIENT)
                     .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "aoi_todo")
                             .toString()));
+    public static RegistryObject<EntityType<JujutsuSorcererEntity>> JUJUTSU_SORCERER = ENTITIES.register("jujutsu_sorcerer", () ->
+            EntityType.Builder.<JujutsuSorcererEntity>of(JujutsuSorcererEntity::new, MobCategory.AMBIENT)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "jujutsu_sorcerer")
+                            .toString()));
 
     public static RegistryObject<EntityType<RikaEntity>> RIKA = ENTITIES.register("rika", () ->
             EntityType.Builder.<RikaEntity>of(RikaEntity::new, MobCategory.MISC)
@@ -545,6 +549,13 @@ public class JJKEntities {
                     .sized(6.2F, 6.2F)
                     .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "crimson_binding")
                             .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.BloodBagThrowEntity>> BLOOD_BAG_THROW = ENTITIES.register("blood_bag_throw", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.BloodBagThrowEntity>of(radon.jujutsu_kaisen.entity.effect.BloodBagThrowEntity::new, MobCategory.MISC)
+                    .sized(0.35F, 0.35F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "blood_bag_throw")
+                            .toString()));
     public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity>> WING_KING_BEAM = ENTITIES.register("wing_king_beam", () ->
             EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity>of(radon.jujutsu_kaisen.entity.effect.WingKingBeamEntity::new, MobCategory.MISC)
                     .sized(1.2F, 1.2F)
@@ -604,6 +615,74 @@ public class JJKEntities {
             EntityType.Builder.<TimeCellMoonPalaceEntity>of(TimeCellMoonPalaceEntity::new, MobCategory.MISC)
                     .sized(1.9F, 2.4F)
                     .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "time_cell_moon_palace")
+                            .toString()));
+    public static RegistryObject<EntityType<ThreefoldAfflictionEntity>> THREEFOLD_AFFLICTION = ENTITIES.register("threefold_affliction", () ->
+            EntityType.Builder.<ThreefoldAfflictionEntity>of(ThreefoldAfflictionEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "threefold_affliction")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.MetalCageEntity>> METAL_CAGE = ENTITIES.register("metal_cage", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.MetalCageEntity>of(radon.jujutsu_kaisen.entity.effect.MetalCageEntity::new, MobCategory.MISC)
+                    .sized(1.4F, 2.4F)
+                    .clientTrackingRange(10)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "metal_cage")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.SpikePatchEntity>> SPIKE_PATCH = ENTITIES.register("spike_patch", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.SpikePatchEntity>of(radon.jujutsu_kaisen.entity.effect.SpikePatchEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(10)
+                    .updateInterval(100)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "spike_patch")
+                            .toString()));
+    public static RegistryObject<EntityType<BugGangliaEntity>> BUG_GANGLIA = ENTITIES.register("bug_ganglia", () ->
+            EntityType.Builder.<BugGangliaEntity>of(BugGangliaEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(10)
+                    .updateInterval(100)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "bug_ganglia")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.UltraCannonEntity>> ULTRA_CANNON = ENTITIES.register("ultra_cannon", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.UltraCannonEntity>of(radon.jujutsu_kaisen.entity.effect.UltraCannonEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(16)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "ultra_cannon")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.MiracleCannonEntity>> MIRACLE_CANNON = ENTITIES.register("miracle_cannon", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.MiracleCannonEntity>of(radon.jujutsu_kaisen.entity.effect.MiracleCannonEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(16)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "miracle_cannon")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.MiracleBlastEntity>> MIRACLE_BLAST = ENTITIES.register("miracle_blast", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.MiracleBlastEntity>of(radon.jujutsu_kaisen.entity.effect.MiracleBlastEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(16)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "miracle_blast")
+                            .toString()));
+    public static RegistryObject<EntityType<radon.jujutsu_kaisen.entity.effect.PigeonViolaShotEntity>> PIGEON_VIOLA = ENTITIES.register("pigeon_viola", () ->
+            EntityType.Builder.<radon.jujutsu_kaisen.entity.effect.PigeonViolaShotEntity>of(radon.jujutsu_kaisen.entity.effect.PigeonViolaShotEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .noSave()
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "pigeon_viola")
+                            .toString()));
+    public static RegistryObject<EntityType<PuppetFrameEntity>> PUPPET_FRAME = ENTITIES.register("puppet_frame", () ->
+            EntityType.Builder.<PuppetFrameEntity>of(PuppetFrameEntity::new, MobCategory.MISC)
+                    .sized(UltimatePuppetEntity.WIDTH, UltimatePuppetEntity.HEIGHT)
+                    .clientTrackingRange(16)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "puppet_frame")
+                            .toString()));
+    public static RegistryObject<EntityType<UltimatePuppetEntity>> ULTIMATE_PUPPET = ENTITIES.register("ultimate_puppet", () ->
+            EntityType.Builder.<UltimatePuppetEntity>of(UltimatePuppetEntity::new, MobCategory.MISC)
+                    .sized(UltimatePuppetEntity.WIDTH, UltimatePuppetEntity.HEIGHT)
+                    .clientTrackingRange(16)
+                    .build(new ResourceLocation(JujutsuKaisen.MOD_ID, "ultimate_puppet")
                             .toString()));
     public static RegistryObject<EntityType<SelfEmbodimentOfPerfectionEntity>> SELF_EMBODIMENT_OF_PERFECTION = ENTITIES.register("self_embodiment_of_perfection", () ->
             EntityType.Builder.<SelfEmbodimentOfPerfectionEntity>of(SelfEmbodimentOfPerfectionEntity::new, MobCategory.MISC)
@@ -739,6 +818,9 @@ public class JJKEntities {
         event.put(RYU_ISHIGORI.get(), RyuIshigoriEntity.createAttributes().build());
         event.put(MAKI_ZENIN.get(), MakiZeninEntity.createAttributes().build());
         event.put(AOI_TODO.get(), AoiTodoEntity.createAttributes().build());
+        event.put(JUJUTSU_SORCERER.get(), JujutsuSorcererEntity.createAttributes().build());
+        event.put(METAL_CAGE.get(), radon.jujutsu_kaisen.entity.effect.MetalCageEntity.createAttributes().build());
+        event.put(ULTIMATE_PUPPET.get(), UltimatePuppetEntity.createAttributes().build());
 
         event.put(RIKA.get(), RikaEntity.createAttributes().build());
 

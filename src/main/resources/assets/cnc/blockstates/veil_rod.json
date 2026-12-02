@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "cnc:block/veil_rod",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "cnc:block/veil_rod",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "cnc:block/veil_rod",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "cnc:block/veil_rod",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "cnc:block/veil_rod"
+    },
+    "facing=west": {
+      "model": "cnc:block/veil_rod",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

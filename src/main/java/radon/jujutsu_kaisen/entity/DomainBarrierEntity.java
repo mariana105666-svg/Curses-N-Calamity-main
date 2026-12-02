@@ -755,6 +755,13 @@ private Map<DomainExpansionEntity, Double> getClasherAngles(BlockPos center) {
     return result;
 }
 
+public @Nullable DomainExpansionEntity getSectorOwner(BlockPos pos) {
+    int radius = this.getRadius();
+    BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
+
+    return this.getWinnerForBlock(pos, center, this.getClasherAngles(center));
+}
+
 private static double circularDistanceDeg(double a, double b) {
     double diff = Math.abs(a - b) % 360.0;
     return Math.min(diff, 360.0 - diff);

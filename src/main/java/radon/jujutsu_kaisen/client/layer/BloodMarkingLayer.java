@@ -24,6 +24,8 @@ import java.util.Map;
 public class BloodMarkingLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
 
+    private static final String HARDENING = "marking_hardening";
+
     public BloodMarkingLayer(RenderLayerParent<T, M> pRenderer) {
         super(pRenderer);
     }
@@ -48,9 +50,16 @@ public class BloodMarkingLayer<T extends LivingEntity, M extends EntityModel<T>>
 
         String name = BloodMarkings.name(pLivingEntity, scaled, stacked);
 
-        VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityTranslucent(texture(name)));
+        this.overlay(pMatrixStack, pBuffer, name, scaled ? LightTexture.FULL_BRIGHT : pPackedLight);
 
-        this.getParentModel().renderToBuffer(pMatrixStack, consumer, scaled ? LightTexture.FULL_BRIGHT : pPackedLight,
-                OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (data.toggled.contains(JJKAbilities.BLOOD_HARDENING.get())) {
+            this.overlay(pMatrixStack, pBuffer, HARDENING, LightTexture.FULL_BRIGHT);
+        }
+    }
+
+    private void overlay(PoseStack poseStack, MultiBufferSource buffer, String name, int light) {
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(texture(name)));
+
+        this.getParentModel().renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

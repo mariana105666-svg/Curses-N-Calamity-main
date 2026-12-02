@@ -34,6 +34,10 @@ public interface ISorcerer {
         return true;
     }
 
+    default boolean canUseAbility(Ability ability) {
+        return true;
+    }
+
     default float getMaxEnergy() {
         return 0.0F;
     }

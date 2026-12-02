@@ -1,0 +1,6 @@
+{
+  "parent": "cnc:block/template_altar",
+  "textures": {
+    "top": "minecraft:block/stone"
+  }
+}

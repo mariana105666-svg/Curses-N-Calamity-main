@@ -12,7 +12,7 @@ public class JJKCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, JujutsuKaisen.MOD_ID);
     public static final RegistryObject<CreativeModeTab> MAIN_TAB = CREATIVE_MODE_TABS.register("main", () ->
             CreativeModeTab.builder().icon(() -> new ItemStack(JJKItems.INVERTED_SPEAR_OF_HEAVEN.get()))
-                    .title(Component.translatable("creative_mode_tab.jujutsu_kaisen.main"))
+                    .title(Component.translatable("creative_mode_tab.cnc.main"))
                     .displayItems(((pParameters, pOutput) -> {
                         pOutput.accept(JJKItems.INVERTED_SPEAR_OF_HEAVEN.get());
                         pOutput.accept(JJKItems.PLAYFUL_CLOUD.get());
@@ -45,6 +45,9 @@ public class JJKCreativeTabs {
                         pOutput.accept(JJKItems.HAJIME_KASHIMO_SPAWN_EGG.get());
                         pOutput.accept(JJKItems.MAKI_ZENIN_SPAWN_EGG.get());
                         pOutput.accept(JJKItems.AOI_TODO_SPAWN_EGG.get());
+                        pOutput.accept(JJKItems.JUJUTSU_SORCERER_SPAWN_EGG.get());
+                        pOutput.accept(JJKItems.ULTIMATE_PUPPET_SPAWN_EGG.get());
+                        pOutput.accept(JJKItems.JUJUTSU_REBIRTH.get());
 
                         pOutput.accept(JJKItems.JOGO_SPAWN_EGG.get());
                         pOutput.accept(JJKItems.JOGOAT_SPAWN_EGG.get());

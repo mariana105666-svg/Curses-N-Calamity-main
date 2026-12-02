@@ -58,6 +58,7 @@ public class ServerConfig {
     public final ForgeConfigSpec.DoubleValue blackFlashDmgCap;
     public final ForgeConfigSpec.BooleanValue newShadowStyleForAll;
     public final ForgeConfigSpec.BooleanValue incarnatedSimpleDomain;
+    public final ForgeConfigSpec.BooleanValue rebirth;
     public final ForgeConfigSpec.BooleanValue hwbForAll;
     public final ForgeConfigSpec.BooleanValue realisticShikigami;
     public final ForgeConfigSpec.BooleanValue realisticCurses;
@@ -149,12 +150,20 @@ public class ServerConfig {
     public final ForgeConfigSpec.DoubleValue constructionLearnExperience;
     public final ForgeConfigSpec.DoubleValue constructionMakeExperience;
     public final ForgeConfigSpec.DoubleValue constructionEnchantmentCost;
+    public final ForgeConfigSpec.DoubleValue constructionCursedToolGradeCost;
+    public final ForgeConfigSpec.DoubleValue constructionCursedToolBaseValue;
     public final ForgeConfigSpec.DoubleValue constructionPotionMultiplier;
     public final ForgeConfigSpec.DoubleValue constructionPotionBase;
     public final ForgeConfigSpec.IntValue constructionLearnRange;
+
+    public final ForgeConfigSpec.DoubleValue cancerChance;
+    public final ForgeConfigSpec.DoubleValue cancerOnsetMinutes;
+    public final ForgeConfigSpec.DoubleValue cancerStageMinutes;
+    public final ForgeConfigSpec.DoubleValue cancerMinIntervalSeconds;
+    public final ForgeConfigSpec.DoubleValue cancerMaxIntervalSeconds;
     public final ForgeConfigSpec.IntValue liquidMetalRequirement;
     public final ForgeConfigSpec.DoubleValue liquidShieldReduction;
-    public final ForgeConfigSpec.DoubleValue liquidShieldDrain;
+    public final ForgeConfigSpec.DoubleValue liquidShieldCost;
     public final ForgeConfigSpec.DoubleValue liquidShieldCostPerDamage;
     public final ForgeConfigSpec.DoubleValue liquidMetalCost;
     public final ForgeConfigSpec.DoubleValue insectArmorDamage;
@@ -180,11 +189,10 @@ public class ServerConfig {
     public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleHealth;
     public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleSpeed;
     public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleDamage;
-    public final ForgeConfigSpec.DoubleValue bloodFlowingRedScaleDefence;
     public final ForgeConfigSpec.DoubleValue bloodStackDrain;
     public final ForgeConfigSpec.DoubleValue bloodStackSpeed;
     public final ForgeConfigSpec.DoubleValue bloodStackDamage;
-    public final ForgeConfigSpec.DoubleValue bloodStackDefence;
+    public final ForgeConfigSpec.DoubleValue bloodHardeningDefence;
     public final ForgeConfigSpec.DoubleValue bloodClotMax;
     public final ForgeConfigSpec.DoubleValue bloodClotRise;
     public final ForgeConfigSpec.DoubleValue bloodClotDecay;
@@ -240,389 +248,392 @@ public class ServerConfig {
     public ServerConfig(ForgeConfigSpec.Builder builder) {
         builder.comment("Progression").push("progression");
         this.cursedEnergyAmount = builder.comment("Cursed energy amount (scales with experience)")
-                .translation("config.jujutsu_kaisen.cursed_energy_amount")
+                .translation("config.cnc.cursed_energy_amount")
                 .defineInRange("cursedEnergyAmount", 500.0F, 0.0F, 1000000.0F);
         this.cursedEnergyRegenerationAmount = builder.comment("Cursed energy regeneration amount (depends on food level)")
-                .translation("config.jujutsu_kaisen.cursed_energy_regeneration_amount")
+                .translation("config.cnc.cursed_energy_regeneration_amount")
                 .defineInRange("cursedEnergyRegenerationAmount", 0.6F, 0.0F, 100000.0F);
         this.cursedEnergyCostAmount = builder.comment("Drain Multiplier of Cursed Energy (recommended to maintain the ratio with regen)")
-                .translation("config.jujutsu_kaisen.cursed_energy_cost_amount")
+                .translation("config.cnc.cursed_energy_cost_amount")
                 .defineInRange("cursedEnergyCostAmount", 1.0F, 0.0F, 100000.0F);
         this.maximumExperienceAmount = builder.comment("The maximum amount of experience one can obtain")
-                .translation("config.jujutsu_kaisen.maximum_experience_amount")
+                .translation("config.cnc.maximum_experience_amount")
                 .defineInRange("maximumExperienceAmount", 20000.0F, 1.0F, 1000000.0F);
         this.Grade4Exp = builder.comment("The experience required for Grade 4 (affects npcs)")
-                .translation("config.jujutsu_kaisen.grade_4_exp")
+                .translation("config.cnc.grade_4_exp")
                 .defineInRange("Grade4Exp", 0.0F, 0.0F, 1000000.0F);
         this.Grade3Exp = builder.comment("The experience required for Grade 3 (affects npcs)")
-                .translation("config.jujutsu_kaisen.grade_3_exp")
+                .translation("config.cnc.grade_3_exp")
                 .defineInRange("Grade3Exp", 500.0F, 0.0F, 1000000.0F);
         this.SemiGrade2Exp = builder.comment("The experience required for Semi Grade 2 (affects npcs)")
-                .translation("config.jujutsu_kaisen.semi_grade_2_exp")
+                .translation("config.cnc.semi_grade_2_exp")
                 .defineInRange("SemiGrade2Exp", 1000.0F, 0.0F, 1000000.0F);
         this.Grade2Exp = builder.comment("The experience required for Grade 2 (affects npcs)")
-                .translation("config.jujutsu_kaisen.grade_2_exp")
+                .translation("config.cnc.grade_2_exp")
                 .defineInRange("Grade2Exp", 1500.0F, 0.0F, 1000000.0F);
         this.SemiGrade1Exp = builder.comment("The experience required for Semi Grade 1 (affects npcs)")
-                .translation("config.jujutsu_kaisen.semi_grade_1_exp")
+                .translation("config.cnc.semi_grade_1_exp")
                 .defineInRange("SemiGrade1Exp", 2000.0F, 0.0F, 1000000.0F);
         this.Grade1Exp = builder.comment("The experience required for Grade 1 (affects npcs)")
-                .translation("config.jujutsu_kaisen.grade_1_exp")
+                .translation("config.cnc.grade_1_exp")
                 .defineInRange("Grade1Exp", 2500.0F, 0.0F, 1000000.0F);
         this.SpecialGrade1Exp = builder.comment("The experience required for Special Grade 1 (affects npcs)")
-                .translation("config.jujutsu_kaisen.special_grade_1_exp")
+                .translation("config.cnc.special_grade_1_exp")
                 .defineInRange("SpecialGrade1Exp", 3000.0F, 0.0F, 1000000.0F);
         this.SpecialGradeExp = builder.comment("The experience required for Special Grade (affects npcs)")
-                .translation("config.jujutsu_kaisen.special_grade_exp")
+                .translation("config.cnc.special_grade_exp")
                 .defineInRange("SpecialGradeExp", 4000.0F, 0.0F, 1000000.0F);
         this.cursedObjectEnergyForGrade = builder.comment("The amount of energy consuming cursed objects gives to curses (multiplied by the grade of the object)")
-                .translation("config.jujutsu_kaisen.cursed_object_energy_for_grade")
+                .translation("config.cnc.cursed_object_energy_for_grade")
                 .defineInRange("cursedObjectEnergyForGrade", 100.0F, 1.0F, 1000.0F);
         this.bindingVowCooldown = builder.comment("Cooldown after removing a Binding Vow in seconds (default is 30 Minutes")
-                .translation("config.jujutsu_kaisen.binding_vow_cooldown")
+                .translation("config.cnc.binding_vow_cooldown")
                 .defineInRange("bindingVowCooldown", 0, 0, 1800);
         this.livesconfig = builder.comment("Max deaths before a player is rerolled (default 0 = disabled)")
-                .translation("config.jujutsu_kaisen.lives_config")
+                .translation("config.cnc.lives_config")
                 .defineInRange("livesconfig", 0, 0, 1000);
         this.reverseCursedTechniqueChance = builder.comment("The chance of unlocking reverse cursed technique when dying (smaller number equals bigger chance)")
-                .translation("config.jujutsu_kaisen.reverse_cursed_technique_chance")
+                .translation("config.cnc.reverse_cursed_technique_chance")
                 .defineInRange("reverseCursedTechniqueChance", 20, 1, 1000);
         this.totemRCTChanceMult = builder.comment("The amount the chance is divided by when holding a totem (raises chances of obtaining rct the higher it is) ")
-                .translation("config.jujutsu_kaisen.totem_rct_chance_mult")
+                .translation("config.cnc.totem_rct_chance_mult")
                 .defineInRange("totemRCTChanceMult", 4, 1, 1000);
         this.requiredExperienceForExperienced = builder.comment("The amount of experience required for a player to be classified as experienced (for now means they can use domain amplification during a domain expansion/wheel w domain amp)")
-                .translation("config.jujutsu_kaisen.required_experience_for_experienced")
+                .translation("config.cnc.required_experience_for_experienced")
                 .defineInRange("requiredExperienceForExperienced", 5000.0F, 1.0F, 1000000.0F);
         // this.domainExpReq = builder.comment("Experience required to learn a Domain Expansion")
         //         .defineInRange("domainExpReq", 3000.0F, 0.0F, 1000000.0F);
         this.wcsExpMahoReq = builder.comment("Experience required to learn WCS from Mahoraga")
-                .translation("config.jujutsu_kaisen.wcs_exp_maho_req")
+                .translation("config.cnc.wcs_exp_maho_req")
                 .defineInRange("wcsExpMahoReq", 10000.0F, 0.0F, 1000000.0F);
         this.wcsExpOtherReq = builder.comment("Experience required to learn WCS from other sources")
-                .translation("config.jujutsu_kaisen.wcs_exp_other_req")
+                .translation("config.cnc.wcs_exp_other_req")
                 .defineInRange("wcsExpOtherReq", 10000.0F, 0.0F, 1000000.0F);
         this.sorcererFleshRarity = builder.comment("Rarity of sorcerers dropping flesh (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.sorcerer_flesh_rarity")
+                .translation("config.cnc.sorcerer_flesh_rarity")
                 .defineInRange("sorcererFleshRarity", 20, 0, 100000);
         this.curseFleshRarity = builder.comment("Rarity of curses dropping flesh (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.curse_flesh_rarity")
+                .translation("config.cnc.curse_flesh_rarity")
                 .defineInRange("curseFleshRarity", 20, 0, 100000);
         this.curseVillageSpawnRate = builder.comment("Rarity of curses spawning in villages (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.curse_village_spawn_rate")
+                .translation("config.cnc.curse_village_spawn_rate")
                 .defineInRange("curseVillageSpawnRate", 8, 0, 100000);
         this.sorcererVillageSpawnRate = builder.comment("Rarity of sorcerers spawning in villages (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.sorcerer_village_spawn_rate")
+                .translation("config.cnc.sorcerer_village_spawn_rate")
                 .defineInRange("sorcererVillageSpawnRate", 7, 0, 100000);
         this.displayCaseSpawnRate = builder.comment("Rarity of curses spawning from display cases (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.display_case_spawn_rate")
+                .translation("config.cnc.display_case_spawn_rate")
                 .defineInRange("displayCaseRarity", 11, 0, 100000);
         this.displayCaseSpawnRange = builder.comment("Range in blocks curses can spawn from display cases")
-                .translation("config.jujutsu_kaisen.display_case_spawn_range")
+                .translation("config.cnc.display_case_spawn_range")
                 .defineInRange("displayCaseSpawnRange", 64, 0, 100000);
         this.disasterCurseSpawnRate = builder.comment("Rarity of disaster curses (bigger value means more rare, 0 to disable)")
-                .translation("config.jujutsu_kaisen.disaster_curse_spawn_rate")
+                .translation("config.cnc.disaster_curse_spawn_rate")
                 .defineInRange("disasterCurseSpawnRate", 12, 0, 100000);
         this.minimumSpawnDangerDistance = builder.comment("The minimum distance from spawn of dangerous things such as disaster curses")
-                .translation("config.jujutsu_kaisen.minimum_spawn_danger_distance")
+                .translation("config.cnc.minimum_spawn_danger_distance")
                 .defineInRange("minimumSpawnDangerDistance", 1000, 0, 100000);
         this.experienceMultiplier = builder.comment("Scale of experience you gain")
-                .translation("config.jujutsu_kaisen.experience_multiplier")
+                .translation("config.cnc.experience_multiplier")
                 .defineInRange("experienceMultiplier", 1.0F, 0.0F, 100.0F);
         this.minimumBodyStealEXP = builder.comment("Minimum EXP before a body can be stolen")
-                .translation("config.jujutsu_kaisen.minimum_body_steal_exp")
+                .translation("config.cnc.minimum_body_steal_exp")
                 .defineInRange("minimumBodyStealEXP", 0.0F, 0.0F, 100000.0F);
         this.pointMultiplier = builder.comment("Scale of ability points you gain")
-                .translation("config.jujutsu_kaisen.point_multiplier")
+                .translation("config.cnc.point_multiplier")
                 .defineInRange("pointMultiplier", 0.13F, 0.0F, 100.0F);
         this.pointPenalty = builder.comment("Scale of points lost on death")
-                .translation("config.jujutsu_kaisen.point_penalty")
+                .translation("config.cnc.point_penalty")
                 .defineInRange("pointPenalty", 0.0F, 0.0F, 100.0F);
         this.deathPenalty = builder.comment("Percentage of experience lost on death")
-                .translation("config.jujutsu_kaisen.death_penalty")
+                .translation("config.cnc.death_penalty")
                 .defineInRange("deathPenalty", 0.0F, 0.0F, 1.0F);
         this.minPoints = builder.comment("Minimum points gained from battles")
-                .translation("config.jujutsu_kaisen.min_points")
+                .translation("config.cnc.min_points")
                 .defineInRange("minPoints", 0, 0, 9999999);
         this.maxPoints = builder.comment("Maximum points gained from battles")
-                .translation("config.jujutsu_kaisen.max_points")
+                .translation("config.cnc.max_points")
                 .defineInRange("maxPoints", 0, 0, 9999999);
         this.minEXP = builder.comment("Minimum experience gained from battles")
-                .translation("config.jujutsu_kaisen.min_exp")
+                .translation("config.cnc.min_exp")
                 .defineInRange("minExp", 1.0F, 0.0F, 9999999.0F);
         this.maxEXP = builder.comment("Maximum experience gained from battles (0 to disable)")
-                .translation("config.jujutsu_kaisen.max_exp")
+                .translation("config.cnc.max_exp")
                 .defineInRange("maxExp", 0.0F, 0.0F, 9999999.0F);
         this.pvpGain = builder.comment("Percentage of experience gained from player kills")
-                .translation("config.jujutsu_kaisen.pvp_gain")
+                .translation("config.cnc.pvp_gain")
                 .defineInRange("pvpGain", 1.0F, 0.0F, 999.0F);
         this.blackFlashChanceRNG = builder.comment("The chance of black flash (smaller number equals bigger chance)")
-                .translation("config.jujutsu_kaisen.black_flash_chance_rng")
+                .translation("config.cnc.black_flash_chance_rng")
                 .defineInRange("blackFlashChanceRNG", 200, 0, 1000);
         this.blackFlashPower = builder.comment("The multiplier a black flash ('power of' multiplier to bfs, canon by default)")
-                .translation("config.jujutsu_kaisen.black_flash_power")
+                .translation("config.cnc.black_flash_power")
                 .defineInRange("blackFlashPower", 2.5F, 1.0F, 1000.0F);
         this.blackFlashDmgCap = builder.comment("The maximum damage of a black flash attack (entire dmg not just the added dmg)")
-                .translation("config.jujutsu_kaisen.black_flash_dmg_cap")
+                .translation("config.cnc.black_flash_dmg_cap")
                 .defineInRange("blackFlashDmgCap", 40.0F, 0.0F, 999999.0F);
         this.newShadowStyleForAll = builder.comment("When enabled anyone may learn advanced Simple Domain Techs (techniqueless is useless with this)")
-                .translation("config.jujutsu_kaisen.new_shadow_style_for_all")
+                .translation("config.cnc.new_shadow_style_for_all")
                 .define("newShadowStyleForAll", false);
+        this.rebirth = builder.comment("When enabled the Jujutsu Rebirth item can be crafted and used")
+                .translation("config.cnc.rebirth")
+                .define("rebirth", false);
         this.incarnatedSimpleDomain = builder.comment("When enabled Incarnated Sorcerers may use Simple Domain")
-                .translation("config.jujutsu_kaisen.incarnated_simple_domain")
+                .translation("config.cnc.incarnated_simple_domain")
                 .define("incarnatedSimpleDomain", true);
         this.hwbForAll = builder.comment("When enabled all Sorcerers may learn Hollow Wicker Basket (for earlier age playthroughs)")
-                .translation("config.jujutsu_kaisen.incarnated_simple_domain")
+                .translation("config.cnc.incarnated_simple_domain")
                 .define("hwbForAll", false);
         this.realisticShikigami = builder.comment("When enabled Ten Shadows shikigami will die permanently")
-                .translation("config.jujutsu_kaisen.realistic_shikigami")
+                .translation("config.cnc.realistic_shikigami")
                 .define("realisticShikigami", false);
         this.realisticCurses = builder.comment("When enabled curses only take damage from jujutsu attacks")
-                .translation("config.jujutsu_kaisen.realistic_curses")
+                .translation("config.cnc.realistic_curses")
                 .define("realisticCurses", true);
         this.sorcererSaturation = builder.comment("When enabled Sorcerers will always have their hunger filled.")
-                .translation("config.jujutsu_kaisen.sorcerer_saturation")
+                .translation("config.cnc.sorcerer_saturation")
                 .define("sorcererSaturation", true);
         this.curseSaturation = builder.comment("When enabled Curses will always have their hunger filled.")
-                .translation("config.jujutsu_kaisen.curse_saturation")
+                .translation("config.cnc.curse_saturation")
                 .define("curseSaturation", true);
         this.foodCERegen = builder.comment("When enabled Cursed Energy regeneration speed will scale off hunger.")
-                .translation("config.jujutsu_kaisen.food_ce_regen")
+                .translation("config.cnc.food_ce_regen")
                 .define("foodCERegen", true);
         this.playerBodySteal = builder.comment("When enabled Body Steal only works on players")
-                .translation("config.jujutsu_kaisen.player_body_steal")
+                .translation("config.cnc.player_body_steal")
                 .define("playerBodySteal", false);
         this.playerMimicry = builder.comment("When enabled Mimicry only works on players")
-                .translation("config.jujutsu_kaisen.player_mimicry")
+                .translation("config.cnc.player_mimicry")
                 .define("playerMimicry", false);
         this.mimicryBodyStealCompat = builder.comment("When enabled Mimicry and Body Steal may steal from each other.")
-                .translation("config.jujutsu_kaisen.mimicry_body_steal_compat")
+                .translation("config.cnc.mimicry_body_steal_compat")
                 .define("mimicryBodyStealCompat", true);
         this.bodyStealTraits = builder.comment("Whether Body Steal should steal traits, besides RCT Output and Heavenly Restriction.")
-                .translation("config.jujutsu_kaisen.body_steal_traits")
+                .translation("config.cnc.body_steal_traits")
                 .define("bodyStealTraits", true);
         this.bodyStealEXPReset = builder.comment("Whether Body Steal should reset the EXP of the stolen player")
-                .translation("config.jujutsu_kaisen.body_steal_exp_reset")
+                .translation("config.cnc.body_steal_exp_reset")
                 .define("bodyStealEXPReset", true);
         this.bodyStealReroll = builder.comment("Whether Body Steal should reroll the player.")
-                .translation("config.jujutsu_kaisen.body_steal_reroll")
+                .translation("config.cnc.body_steal_reroll")
                 .define("bodyStealReroll", false);
         this.MBADeath = builder.comment("Whether Mythical Beast Amber should kill the user after use")
-                .translation("config.jujutsu_kaisen.mba_death")
+                .translation("config.cnc.mba_death")
                 .define("MBADeath", true);
         this.MBAEXPReset = builder.comment("Whether Mythical Beast Amber should reset the EXP of the user after use")
-                .translation("config.jujutsu_kaisen.mba_exp_reset")
+                .translation("config.cnc.mba_exp_reset")
                 .define("MBAEXPReset", true);
         this.MBAReroll = builder.comment("Whether Mythical Beast Amber should reroll the player.")
-                .translation("config.jujutsu_kaisen.mba_reroll")
+                .translation("config.cnc.mba_reroll")
                 .define("MBAReroll", false);
         this.wcsCutAnything = builder.comment("Whether World Cutting Slash truly cuts the world (destroys indestructible blocks).")
-                .translation("config.jujutsu_kaisen.wcs_cut_anything")
+                .translation("config.cnc.wcs_cut_anything")
                 .define("wcsCutAnything", true);
         this.hrRequiredForISOH = builder.comment("Whether Heavenly Restriction is required to use the Inverted Spear of Heaven")
-                .translation("config.jujutsu_kaisen.hr_required_for_isoh")
+                .translation("config.cnc.hr_required_for_isoh")
                 .define("hrRequiredForISOH", false);
         this.playerRequiredForRCT = builder.comment("Whether Players must kill you in order for you to unlock RCT")
-                .translation("config.jujutsu_kaisen.player_required_for_rct")
+                .translation("config.cnc.player_required_for_rct")
                 .define("playerRequiredForRCT", false);
         this.playerRequiredForGradeUp = builder.comment("Whether Players must kill other players in order to Rank Up ")
-                .translation("config.jujutsu_kaisen.player_required_for_grade_up")
+                .translation("config.cnc.player_required_for_grade_up")
                 .define("playerRequiredForGradeUp", false);
         builder.pop();
     
 
         builder.comment("Miscellaneous").push("misc");
         this.sorcererHealingAmount = builder.comment("The maximum amount of health sorcerers can heal per tick (scales with experience)")
-                .translation("config.jujutsu_kaisen.sorcerer_healing_amount")
+                .translation("config.cnc.sorcerer_healing_amount")
                 .defineInRange("sorcererHealingAmount", 0.1F, 0.0F, 2.5F);
         this.curseHealingAmount = builder.comment("The maximum amount of health curses can heal per tick (scales with experience)")
-                .translation("config.jujutsu_kaisen.curse_healing_amount")
+                .translation("config.cnc.curse_healing_amount")
                 .defineInRange("curseHealingAmount", 0.15F, 0.0F, 2.5F);
         this.curseDamageMult = builder.comment("The multiplier on the damage NPC curses deal to you")
-                .translation("config.jujutsu_kaisen.curse_damage_mult")
+                .translation("config.cnc.curse_damage_mult")
                 .defineInRange("curseDamageMult", 0.7F, 0.0F, 9999.0F);
         this.curseDefenseMult = builder.comment("The multiplier on damage NPC curses take from you")
-                .translation("config.jujutsu_kaisen.curse_defense_mult")
+                .translation("config.cnc.curse_defense_mult")
                 .defineInRange("curseDefenseMult", 1.0F, 0.0F, 9999.0F);
         this.sorcererDamageMult = builder.comment("The multiplier on the damage NPC sorcerers deal to you")
-                .translation("config.jujutsu_kaisen.sorcerer_damage_mult")
+                .translation("config.cnc.sorcerer_damage_mult")
                 .defineInRange("sorcererDamageMult", 0.7F, 0.0F, 9999.0F);
         this.sorcererDefenseMult = builder.comment("The multiplier on damage NPC sorcerers take from you")
-                .translation("config.jujutsu_kaisen.sorcerer_defense_mult")
+                .translation("config.cnc.sorcerer_defense_mult")
                 .defineInRange("sorcererDefenseMult", 1.0F, 0.0F, 9999.0F);
         this.jujutsuDefenseMult = builder.comment("The multiplier to standard players' defense")
-                .translation("config.jujutsu_kaisen.jujutsu_defense_mult")
+                .translation("config.cnc.jujutsu_defense_mult")
                 .defineInRange("jujutsuDefenseMult", 1.0F, 0.0F, 9999.0F);
         this.hrDefenseMult = builder.comment("The multiplier to Heavenly Restriction players's defense (already higher outside of config)")
-                .translation("config.jujutsu_kaisen.hr_defense_mult")
+                .translation("config.cnc.hr_defense_mult")
                 .defineInRange("hrDefenseMult", 1.0F, 0.0F, 9999.0F);
         this.playerDamageMult = builder.comment("The multiplier to all player attacks (includes summons of all kinds)")
-                .translation("config.jujutsu_kaisen.player_damage_mult")
+                .translation("config.cnc.player_damage_mult")
                 .defineInRange("playerDamageMult", 1.0F, 0.0F, 9999.0F);
         this.npcvsnpcDamageMult = builder.comment("The multiplier to npc vs npc damage")
-                .translation("config.jujutsu_kaisen.npc_vs_npc_damage_mult")
+                .translation("config.cnc.npc_vs_npc_damage_mult")
                 .defineInRange("npcvsnpcDamageMult", 0.85F, 0.0F, 9999.0F);
         this.playerHPMult = builder.comment("The multiplier to player HP (scales by bars, so will move by 20 hp increments)")
-                .translation("config.jujutsu_kaisen.player_hp_mult")
+                .translation("config.cnc.player_hp_mult")
                 .defineInRange("playerHPMult", 15.0F, 0.0F, 9999.0F);
         this.npcHPMult = builder.comment("The multiplier to npc HP (scales by bars, so will move by 20 hp increments)")
-                .translation("config.jujutsu_kaisen.npc_hp_mult")
+                .translation("config.cnc.npc_hp_mult")
                 .defineInRange("npcHPMult", 15.0F, 0.0F, 9999.0F);
         this.playerCEArmor = builder.comment("The multiplier to player armor with ce flow/hr (does not pass cap)")
-                .translation("config.jujutsu_kaisen.player_ce_armor")
+                .translation("config.cnc.player_ce_armor")
                 .defineInRange("playerCEArmorMult", 8.0F, 0.0F, 9999.0F);
         this.playerCEArmorMin = builder.comment("The minimum boost to player armor with ce flow/hr (does not pass cap)")
-                .translation("config.jujutsu_kaisen.player_ce_armor_min")
+                .translation("config.cnc.player_ce_armor_min")
                 .defineInRange("playerCEArmorMin", 12.0F, 0.0F, 9999.0F);
         this.playerCEArmorMax = builder.comment("The maximum boost to player armor with ce flow/hr (This is the cap, does not stack w reg armor)")
-                .translation("config.jujutsu_kaisen.player_ce_armor_max")
+                .translation("config.cnc.player_ce_armor_max")
                 .defineInRange("playerCEArmorMax", 20.0F, 0.0F, 9999.0F);
         this.playerMaxSpeed = builder.comment("The maximum boost to player movement speed, scales to 0.32 at 20k exp by default (DOES NOT CAP PROJECTION OR SCALE SPEED HIGHER).")
-                .translation("config.jujutsu_kaisen.player_max_speed")
+                .translation("config.cnc.player_max_speed")
                 .defineInRange("playerMaxSpeed", 0.32F, 0.0F, 9999.0F);
         this.HRMaxSpeed = builder.comment("The maximum boost to Heavenly Restriction movement speed, scales to 0.8 at 20k by default (DOES NOT SCALE SPEED HIGHER)")
-                .translation("config.jujutsu_kaisen.hr_max_speed")
+                .translation("config.cnc.hr_max_speed")
                 .defineInRange("HRMaxSpeed", 0.8F, 0.0F, 9999.0F);
         this.playerHPMin = builder.comment("The minimum health of a player.")
-                .translation("config.jujutsu_kaisen.player_hp_min")
+                .translation("config.cnc.player_hp_min")
                 .defineInRange("playerHPMin", 40, 1, 9999);
         this.hrHPMult = builder.comment("The multiplier to a heavenly restriction player's HP (scales by bars, so will move by 20 hp increments)")
-                .translation("config.jujutsu_kaisen.hr_hp_mult")
+                .translation("config.cnc.hr_hp_mult")
                 .defineInRange("hrHPMult", 15.0F, 0.0F, 9999.0F);
         this.hrHPMin = builder.comment("The minimum health of a Heavenly Restriction player.")
-                .translation("config.jujutsu_kaisen.hr_hp_min")
+                .translation("config.cnc.hr_hp_min")
                 .defineInRange("hrHPMin", 40, 1, 9999);
         this.npcHPMin = builder.comment("The minimum health of the mod's NPCs.")
-                .translation("config.jujutsu_kaisen.npc_hp_min")
+                .translation("config.cnc.npc_hp_min")
                 .defineInRange("npcHPMin", 40, 1, 9999);
         this.playerM1Mult = builder.comment("The multiplier to player M1 Hit Damage")
-                .translation("config.jujutsu_kaisen.player_m1_mult")
+                .translation("config.cnc.player_m1_mult")
                 .defineInRange("playerM1Mult", 2.0F, 0.0F, 9999.0F);
         this.limitlessNoSixEyesMult = builder.comment("The multiplier to Limitless's costs without Six Eyes")
-                .translation("config.jujutsu_kaisen.limitless_no_six_eyes_mult")
+                .translation("config.cnc.limitless_no_six_eyes_mult")
                 .defineInRange("limitlessNoSixEyesMult", 1.0F, 0.0F, 9999.0F);
         this.sixEyesMult = builder.comment("The multiplier of drain decreases given to Six Eyes.")
-                .translation("config.jujutsu_kaisen.six_eyes_mult")
+                .translation("config.cnc.six_eyes_mult")
                 .defineInRange("sixEyesMult", 0.5F, 0.0F, 9999.0F);
         this.perfectBodyMult = builder.comment("The multiplier of Perfect Body's damage.")
-                .translation("config.jujutsu_kaisen.perfect_body_mult")
+                .translation("config.cnc.perfect_body_mult")
                 .defineInRange("perfectBodyMult", 1.5F, 0.0F, 9999.0F);
 
         this.uniqueTechniques = builder.comment("When enabled on servers every player will have a unique technique if any are available")
-                .translation("config.jujutsu_kaisen.unique_techniques")
+                .translation("config.cnc.unique_techniques")
                 .define("uniqueTechniques", true);
         this.uniqueTraits = builder.comment("When enabled on servers there can be only one Six Eyes and Perfect Body")
-                .translation("config.jujutsu_kaisen.unique_traits")
+                .translation("config.cnc.unique_traits")
                 .define("uniqueTraits", true);
         this.uniqueTraitList = builder.comment("Traits that will be Unique under the config")
-                .translation("config.jujutsu_kaisen.unique_trait_list")
+                .translation("config.cnc.unique_trait_list")
                 .defineList("uniqueTraitList", () -> List.of(
                                 Trait.SIX_EYES.name(),
                                 Trait.PERFECT_BODY.name()
                         ), ignored -> true);
         this.destruction = builder.comment("When enabled abilities break blocks")
-                .translation("config.jujutsu_kaisen.destruction")
+                .translation("config.cnc.destruction")
                 .define("destruction", true);
         this.turboMode = builder.comment("When enabled abilities have no cooldowns for players")
-                .translation("config.jujutsu_kaisen.turbo_mode")
+                .translation("config.cnc.turbo_mode")
                 .define("turboMode", false);
         this.entitySlicing = builder.comment("When enabled entities are sliced by Dismantle (may cause shader/mod incompat)")
-                .translation("config.jujutsu_kaisen.entity_slicing")
+                .translation("config.cnc.entity_slicing")
                 .define("entitySlicing", false);
         this.chantRequiredForWCS = builder.comment("When enabled WCS must be chanted to 150%")
-                .translation("config.jujutsu_kaisen.chant_required_for_wcs")
+                .translation("config.cnc.chant_required_for_wcs")
                 .define("chantRequiredForWCS", true);
         builder.pop();
 
         builder.comment("Veils").push("veils");
         this.minimumVeilSize = builder.comment("Minimum size for a veil")
-                .translation("config.jujutsu_kaisen.minimum_veil_size")
+                .translation("config.cnc.minimum_veil_size")
                 .defineInRange("minimumVeilSize", 4, 4, 64);
         this.maximumVeilSize = builder.comment("Maximum size for a veil")
-                .translation("config.jujutsu_kaisen.maximum_veil_size")
+                .translation("config.cnc.maximum_veil_size")
                 .defineInRange("maximumVeilSize", 64, 32, 256);
         builder.pop();
 
         builder.comment("Domains").push("domains");
         this.minimumDomainSize = builder.comment("Minimum size for a domain")
-                .translation("config.jujutsu_kaisen.minimum_domain_size")
+                .translation("config.cnc.minimum_domain_size")
                 .defineInRange("minimumDomainSize", 0.5F, 0.2F, 1.0F);
         this.maximumDomainSize = builder.comment("Maximum size for a domain")
-                .translation("config.jujutsu_kaisen.maximum_domain_size")
+                .translation("config.cnc.maximum_domain_size")
                 .defineInRange("maximumDomainSize", 1.5F, 1.0F, 10.0F);
         builder.pop();
 
         builder.comment("Chants").push("chants");
         this.maximumChantCount = builder.comment("Maximum count for chants")
-                .translation("config.jujutsu_kaisen.maximum_chant_count")
+                .translation("config.cnc.maximum_chant_count")
                 .defineInRange("maximumChantCount", 5, 1, 16);
         this.minimumChantLength = builder.comment("Maximum length for a chant")
-                .translation("config.jujutsu_kaisen.minimum_chant_length")
+                .translation("config.cnc.minimum_chant_length")
                 .defineInRange("minimumChantLength", 2, 1, 256);
         this.maximumChantLength = builder.comment("Maximum length for a chant")
-                .translation("config.jujutsu_kaisen.maximum_chant_length")
+                .translation("config.cnc.maximum_chant_length")
                 .defineInRange("maximumChantLength", 24, 1, 256);
         this.chantSimilarityThreshold = builder.comment("Minimum difference between chants for them to be valid")
-                .translation("config.jujutsu_kaisen.chant_similarity_threshold")
+                .translation("config.cnc.chant_similarity_threshold")
                 .defineInRange("chantSimilarityThreshold", 0.25F, 0.0F, 1.0F);
         builder.pop();
 
         builder.comment("Abilities").push("abilities");
         this.simpleDomainCost = builder.comment("The amount of points simple domain costs to unlock")
-                .translation("config.jujutsu_kaisen.simple_domain_cost")
+                .translation("config.cnc.simple_domain_cost")
                 .defineInRange("simpleDomainCost", 25, 1, 10000);
         this.simpleDomainEnlargementCost = builder.comment("The amount of points simple domain enlargement costs to unlock")
-                .translation("config.jujutsu_kaisen.simple_domain_enlargement_cost")
+                .translation("config.cnc.simple_domain_enlargement_cost")
                 .defineInRange("simpleDomainEnlargementCost", 50, 1, 10000);
         this.quickDrawCost = builder.comment("The amount of points quick draw costs to unlock")
-                .translation("config.jujutsu_kaisen.quick_draw_cost")
+                .translation("config.cnc.quick_draw_cost")
                 .defineInRange("simpleDomainCost", 25, 1, 10000);
         this.fallingBlossomEmotionCost = builder.comment("The amount of points falling blossom emotion costs to unlock")
-                .translation("config.jujutsu_kaisen.falling_blossom_emotion_cost")
+                .translation("config.cnc.falling_blossom_emotion_cost")
                 .defineInRange("fallingBlossomEmotionCost", 25, 1, 10000);
         this.hollowWickerBasketCost = builder.comment("The amount of points hollow wicker basket costs to unlock")
-                .translation("config.jujutsu_kaisen.hollow_wicker_basket_cost")
+                .translation("config.cnc.hollow_wicker_basket_cost")
                 .defineInRange("hollowWickerBasketCost", 25, 1, 10000);
         this.domainExpansionCost = builder.comment("The amount of points domain expansion costs to unlock")
-                .translation("config.jujutsu_kaisen.domain_expansion_cost")
+                .translation("config.cnc.domain_expansion_cost")
                 .defineInRange("domainExpansionCost", 200, 1, 10000);
         this.domainAmplificationCost = builder.comment("The amount of points domain amplification costs to unlock")
-                .translation("config.jujutsu_kaisen.domain_amplification_cost")
+                .translation("config.cnc.domain_amplification_cost")
                 .defineInRange("domainAmplificationCost", 50, 1, 10000);
         this.zeroPointTwoSecondDomainExpansionCost = builder.comment("The amount of points 0.2s domain expasnion costs to unlock")
-                .translation("config.jujutsu_kaisen.zero_point_two_second_domain_expansion_cost")
+                .translation("config.cnc.zero_point_two_second_domain_expansion_cost")
                 .defineInRange("zeroPointTwoSecondDomainExpansionCost", 75, 1, 10000);
         this.miniUzumakiCost = builder.comment("The amount of points Mini Uzumaki costs to unlock")
-                .translation("config.jujutsu_kaisen.mini_uzumaki_cost")
+                .translation("config.cnc.mini_uzumaki_cost")
                 .defineInRange("miniUzumakiCost", 50, 1, 10000);
         this.maximumUzumakiCost = builder.comment("The amount of points Maximum: Uzumaki costs to unlock")
-                .translation("config.jujutsu_kaisen.maximum_uzumaki_cost")
+                .translation("config.cnc.maximum_uzumaki_cost")
                 .defineInRange("maximumUzumakiCost", 75, 1, 10000);
         this.maximumMeteorCost = builder.comment("The amount of points Maximum: Meteor costs to unlock")
-                .translation("config.jujutsu_kaisen.maximum_meteor_cost")
+                .translation("config.cnc.maximum_meteor_cost")
                 .defineInRange("maximumMeteorCost", 100, 1, 10000);
         this.ceBombCost = builder.comment("The amount of points Cursed Energy Bomb costs to unlock")
-                .translation("config.jujutsu_kaisen.ce_bomb_cost")
+                .translation("config.cnc.ce_bomb_cost")
                 .defineInRange("ceBombCost", 25, 1, 10000);
         this.ceBlastCost = builder.comment("The amount of points Cursed Energy Blast costs to unlock")
-                .translation("config.jujutsu_kaisen.ce_blast_cost")
+                .translation("config.cnc.ce_blast_cost")
                 .defineInRange("ceBlastCost", 25, 1, 10000);
         this.rct2Cost = builder.comment("The amount of points tier 2 RCT costs to unlock")
-                .translation("config.jujutsu_kaisen.rct2_cost")
+                .translation("config.cnc.rct2_cost")
                 .defineInRange("rct2Cost", 50, 1, 10000);
         this.rct3Cost = builder.comment("The amount of points tier 3 RCT costs to unlock")
-                .translation("config.jujutsu_kaisen.rct3_cost")
+                .translation("config.cnc.rct3_cost")
                 .defineInRange("rct3Cost", 100, 1, 10000);
         this.outputRCTCost = builder.comment("The amount of points output RCT costs to unlock")
-                .translation("config.jujutsu_kaisen.output_rct_cost")
+                .translation("config.cnc.output_rct_cost")
                 .defineInRange("outputRCTCost", 75, 1, 10000);
         this.maximumCopiedTechniques = builder.comment("The amount of techniques mimicry can copy")
-                .translation("config.jujutsu_kaisen.maximum_copied_techniques")
+                .translation("config.cnc.maximum_copied_techniques")
                 .defineInRange("maximumCopiedTechniques", 3, 1, 10000);
         this.maximumStolenTechniques = builder.comment("The amount of techniques that can be stolen")
-                .translation("config.jujutsu_kaisen.maximum_stolen_techniques")
+                .translation("config.cnc.maximum_stolen_techniques")
                 .defineInRange("maximumStolenTechniques", 2, 1, 10000);
         this.unlockableSorcererTechniques = builder.comment("Techniques that are unlockable for sorcerers by default")
-                .translation("config.jujutsu_kaisen.unlockable_sorcerer_techniques")
+                .translation("config.cnc.unlockable_sorcerer_techniques")
                 .defineList("unlockableSorcererTechniques", () -> List.of(
                                 CursedTechnique.CURSE_MANIPULATION.name(),
                                 CursedTechnique.LIMITLESS.name(),
@@ -648,7 +659,7 @@ public class ServerConfig {
                 );
 
         this.unlockableCursedSpiritTechniques = builder.comment("Techniques that are unlockable by Curses by default")
-                .translation("config.jujutsu_kaisen.unlockable_cursed_spirit_techniques")
+                .translation("config.cnc.unlockable_cursed_spirit_techniques")
                 .defineList("unlockableCursedSpiritTechniques", () -> List.of(
                                 CursedTechnique.CURSE_MANIPULATION.name(),
                                 CursedTechnique.LIMITLESS.name(),
@@ -674,7 +685,7 @@ public class ServerConfig {
                 );
 
            this.sorcererTraitList = builder.comment("Traits that can be rolled by Sorcerers (HR and Simurian may not be added here or else it might crash)")
-                .translation("config.jujutsu_kaisen.sorcerer_trait_list")
+                .translation("config.cnc.sorcerer_trait_list")
                 .defineList("sorcererTraitList", () -> List.of(
                                 Trait.PRODIGY.name(),
                                 Trait.PERFECT_BODY.name(),
@@ -684,7 +695,7 @@ public class ServerConfig {
                                 Trait.SIX_EYES.name()
                         ), ignored -> true);
            this.curseTraitList = builder.comment("Traits that can be rolled by Curses (HR and Simurian may not be added here or else it might crash)")
-                .translation("config.jujutsu_kaisen.curse_trait_list")
+                .translation("config.cnc.curse_trait_list")
                 .defineList("curseTraitList", () -> List.of(
                                 Trait.PRODIGY.name(),
                                 Trait.PERFECT_BODY.name(),
@@ -692,275 +703,296 @@ public class ServerConfig {
                                 Trait.DEATH_PAINTING.name()
                         ), ignored -> true);
            this.incompatibleTraits = builder.comment("Incompatible traits, formatted as TRAIT1,TRAIT2. To add more, just add more comma separated traits to the list")
-                .translation("config.jujutsu_kaisen.incompatible_traits")
+                .translation("config.cnc.incompatible_traits")
                 .define("incompatibleTraits", List.of("PERFECT_BODY,SIX_EYES", "CURSED_WOMB,DEATH_PAINTING"), ignored -> true);
         builder.pop();
 
         builder.comment("Rarity").push("rarity");
         this.traitRolls = builder.comment("How many rolls are done to give players traits? (each minimum guaranteed trait takes a trait roll)")
-                .translation("config.jujutsu_kaisen.trait_rolls")
+                .translation("config.cnc.trait_rolls")
                 .defineInRange("traitRolls", 3, 0, 1000000);
         this.minTraits = builder.comment("The minimum amount of traits a player will start with")
-                .translation("config.jujutsu_kaisen.min_traits")
+                .translation("config.cnc.min_traits")
                 .defineInRange("minTraits", 0 ,0, 1000000);
         this.maxTraits = builder.comment("The maximum amount of traits a player can start with")
-                .translation("config.jujutsu_kaisen.max_traits")
+                .translation("config.cnc.max_traits")
                 .defineInRange("maxTraits", 6 ,0, 1000000);
         this.natureTraitCost = builder.comment("Cursed Energy Nature trait count cost (affected by the minimum/max amount of traits)")
-                .translation("config.jujutsu_kaisen.nature_trait_cost")
+                .translation("config.cnc.nature_trait_cost")
                 .defineInRange("natureTraitCost", 1 ,0, 1000000);
         this.natureTraitModifier = builder.comment("The division to the chance of rolling a trait with a nature")
-                .translation("config.jujutsu_kaisen.nature_trait_modifier")
+                .translation("config.cnc.nature_trait_modifier")
                 .defineInRange("natureTraitModifier", 2 ,0, 1000000);
         this.traitScalingModifier = builder.comment("The division to the chance of rolling an additional trait per trait rolled")
-                .translation("config.jujutsu_kaisen.trait_scaling_modifier")
+                .translation("config.cnc.trait_scaling_modifier")
                 .defineInRange("traitScalingModifier", 2 ,0, 1000000);
         this.noTraitWeight = builder.comment("Weight of receiving no trait")
-                .translation("config.jujutsu_kaisen.no_trait_weight")
+                .translation("config.cnc.no_trait_weight")
                 .defineInRange("noTraitWeight", 800, 0, 1000000);
         this.cursedEnergyNatureRarity = builder.comment("Weight of a cursed energy nature other than basic (1/value chance, bigger value = rarer)")
-                .translation("config.jujutsu_kaisen.cursed_energy_nature_rarity")
+                .translation("config.cnc.cursed_energy_nature_rarity")
                 .defineInRange("cursedEnergyNatureRarity", 15, 0, 1000000);
         this.curseRarity = builder.comment("Rarity of being a curse (1/value chance, bigger value = rarer")
-                .translation("config.jujutsu_kaisen.curse_rarity")
+                .translation("config.cnc.curse_rarity")
                 .defineInRange("curseRarity", 4, 0, 1000000);
         this.sixEyesWeight = builder.comment("Weight of having six eyes (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.six_eyes_weight")
+                .translation("config.cnc.six_eyes_weight")
                 .defineInRange("sixEyesWeight", 4, 0, 1000000);
         this.heavenlyRestrictionRarity = builder.comment("Rarity of heavenly restriction (1/value chance, bigger value = rarer")
-                .translation("config.jujutsu_kaisen.heavenly_restriction_rarity")
+                .translation("config.cnc.heavenly_restriction_rarity")
                 .defineInRange("heavenlyRestrictionRarity", 30, 0, 1000000);
         this.vesselWeight = builder.comment("Weight of being a vessel (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.vessel_weight")
+                .translation("config.cnc.vessel_weight")
                 .defineInRange("vesselWeight", 12, 0, 1000000);
         this.perfectBodyWeight = builder.comment("Weight of having a perfect body (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.perfect_body_weight")
+                .translation("config.cnc.perfect_body_weight")
                 .defineInRange("perfectBodyWeight", 4, 0, 1000000);
         this.incarnatedWeight = builder.comment("Weight of being incarnated (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.incarnated_weight")
+                .translation("config.cnc.incarnated_weight")
                 .defineInRange("incarnatedWeight", 36, 0, 1000000);
         this.rctOutputWeight = builder.comment("Weight of being able to output your RCT (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.rct_output_weight")
+                .translation("config.cnc.rct_output_weight")
                 .defineInRange("rctOutputWeight", 30, 0, 1000000);
         this.prodigyWeight = builder.comment("Weight of having immense development potential (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.prodigy_weight")
+                .translation("config.cnc.prodigy_weight")
                 .defineInRange("prodigyWeight", 8, 0, 1000000);
         this.cursedWombWeight = builder.comment("Weight of forming as a Cursed Womb (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.cursed_womb_weight")
+                .translation("config.cnc.cursed_womb_weight")
                 .defineInRange("cursedWombWeight", 24, 0, 1000000);
         this.deathPaintingWeight = builder.comment("Weight of having been born as a Death Painting (lower value = rarer)")
-                .translation("config.jujutsu_kaisen.death_painting_weight")
+                .translation("config.cnc.death_painting_weight")
                 .defineInRange("deathPaintingWeight", 16, 0, 1000000);
         builder.pop();
 
         builder.comment("Construction").push("construction");
         this.constructionMarkup = builder.comment("The percentage added to the cursed energy price of an item for every process involved in making it")
-                .translation("config.jujutsu_kaisen.construction_markup")
+                .translation("config.cnc.construction_markup")
                 .defineInRange("constructionMarkup", 5.0D, 0.0D, 1000.0D);
         this.constructionBaseValue = builder.comment("The cursed energy price of an item that has no recipe and no price assigned by a datapack")
-                .translation("config.jujutsu_kaisen.construction_base_value")
+                .translation("config.cnc.construction_base_value")
                 .defineInRange("constructionBaseValue", 48.0D, 0.0D, 1000000.0D);
         this.constructionRequireRecipeBook = builder.comment("When enabled only items unlocked in the recipe book may be constructed, everything else has to be seen or held first (disable this if you turn off recipe book syncing)")
-                .translation("config.jujutsu_kaisen.construction_require_recipe_book")
+                .translation("config.cnc.construction_require_recipe_book")
                 .define("constructionRequireRecipeBook", true);
         this.constructionLearnExperience = builder.comment("The experience needed to learn an item, as a multiple of that item's cursed energy price (0 disables the requirement)")
-                .translation("config.jujutsu_kaisen.construction_learn_experience")
+                .translation("config.cnc.construction_learn_experience")
                 .defineInRange("constructionLearnExperience", 0.0D, 0.0D, 1000000.0D);
         this.constructionMakeExperience = builder.comment("The experience needed to construct an item, as a multiple of that item's cursed energy price (0 disables the requirement)")
-                .translation("config.jujutsu_kaisen.construction_make_experience")
+                .translation("config.cnc.construction_make_experience")
                 .defineInRange("constructionMakeExperience", 0.0D, 0.0D, 1000000.0D);
         this.constructionEnchantmentCost = builder.comment("The cursed energy added for a level one common enchantment, scaled up for rarer enchantments and by the square of the level")
-                .translation("config.jujutsu_kaisen.construction_enchantment_cost")
+                .translation("config.cnc.construction_enchantment_cost")
                 .defineInRange("constructionEnchantmentCost", 64.0D, 0.0D, 1000000.0D);
+        this.constructionCursedToolGradeCost = builder.comment("How much a cursed tool's price is multiplied for each grade above grade 4; construction cannot make anything above grade 2")
+                .translation("config.cnc.construction_cursed_tool_grade_cost")
+                .defineInRange("constructionCursedToolGradeCost", 1.6D, 1.0D, 1000.0D);
+        this.constructionCursedToolBaseValue = builder.comment("The cursed energy price of a grade 4 cursed tool that has no recipe and no price assigned by a datapack, multiplied up by constructionCursedToolGradeCost for higher grades")
+                .translation("config.cnc.construction_cursed_tool_base_value")
+                .defineInRange("constructionCursedToolBaseValue", 3000.0D, 0.0D, 10000000.0D);
         this.constructionPotionMultiplier = builder.comment("The cursed energy price of every brewed potion, splash potion, lingering potion and tipped arrow is multiplied by this")
-                .translation("config.jujutsu_kaisen.construction_potion_multiplier")
+                .translation("config.cnc.construction_potion_multiplier")
                 .defineInRange("constructionPotionMultiplier", 8.0D, 0.0D, 1000000.0D);
         this.constructionPotionBase = builder.comment("The cursed energy added to every brewed potion after the multiplier, so that even cheaply brewed effects are costly (tipped arrows carry an eighth of it each)")
-                .translation("config.jujutsu_kaisen.construction_potion_base")
+                .translation("config.cnc.construction_potion_base")
                 .defineInRange("constructionPotionBase", 96.0D, 0.0D, 1000000.0D);
         this.liquidMetalRequirement = builder.comment("How many metal items have to be made with Item Construction before Liquid Metal is unlocked (0 makes it available immediately)")
-                .translation("config.jujutsu_kaisen.liquid_metal_requirement")
+                .translation("config.cnc.liquid_metal_requirement")
                 .defineInRange("liquidMetalRequirement", 0, 0, 1000000);
         this.liquidShieldReduction = builder.comment("The fraction of all incoming damage blocked while Liquid Shield is held, from 0 to 0.95")
-                .translation("config.jujutsu_kaisen.liquid_shield_reduction")
+                .translation("config.cnc.liquid_shield_reduction")
                 .defineInRange("liquidShieldReduction", 0.64D, 0.0D, 0.95D);
-        this.liquidShieldDrain = builder.comment("The cursed energy Liquid Shield drains every second while it is held")
-                .translation("config.jujutsu_kaisen.liquid_shield_drain")
-                .defineInRange("liquidShieldDrain", 25.0D, 0.0D, 100000.0D);
+        this.liquidShieldCost = builder.comment("The cursed energy Liquid Shield costs to raise, holding it costs nothing more until it blocks a hit")
+                .translation("config.cnc.liquid_shield_cost")
+                .defineInRange("liquidShieldCost", 95.0D, 0.0D, 100000.0D);
         this.liquidShieldCostPerDamage = builder.comment("The cursed energy Liquid Shield spends for every point of damage it absorbs, so heavy attacks cost more to block")
-                .translation("config.jujutsu_kaisen.liquid_shield_cost_per_damage")
+                .translation("config.cnc.liquid_shield_cost_per_damage")
                 .defineInRange("liquidShieldCostPerDamage", 8.0D, 0.0D, 100000.0D);
         this.liquidMetalCost = builder.comment("The cursed energy needed to create Liquid Metal, charged on top of an ability's own cost when the ring is not already out")
-                .translation("config.jujutsu_kaisen.liquid_metal_cost")
+                .translation("config.cnc.liquid_metal_cost")
                 .defineInRange("liquidMetalCost", 350.0D, 0.0D, 1000000.0D);
         this.insectArmorDamage = builder.comment("The fraction Insect Armor adds to the wearer's attack damage while it is worn")
-                .translation("config.jujutsu_kaisen.insect_armor_damage")
+                .translation("config.cnc.insect_armor_damage")
                 .defineInRange("insectArmorDamage", 0.35D, 0.0D, 100.0D);
         this.insectArmorDefence = builder.comment("The fraction of all incoming damage Insect Armor blocks while it is worn, from 0 to 0.95")
-                .translation("config.jujutsu_kaisen.insect_armor_defence")
+                .translation("config.cnc.insect_armor_defence")
                 .defineInRange("insectArmorDefence", 0.28D, 0.0D, 0.95D);
         this.insectArmorSpeed = builder.comment("The fraction Insect Armor adds to the wearer's movement speed while it is worn")
-                .translation("config.jujutsu_kaisen.insect_armor_speed")
+                .translation("config.cnc.insect_armor_speed")
                 .defineInRange("insectArmorSpeed", 0.40D, 0.0D, 100.0D);
         this.bloodEdgeDrain = builder.comment("The base cursed energy Blood Edge drains every tick while held, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_edge_drain")
+                .translation("config.cnc.blood_edge_drain")
                 .defineInRange("bloodEdgeDrain", 0.3D, 0.0D, 100000.0D);
         this.bloodEdgeHealth = builder.comment("The health Blood Edge costs on activation for users without Reverse Cursed Technique")
-                .translation("config.jujutsu_kaisen.blood_edge_health")
+                .translation("config.cnc.blood_edge_health")
                 .defineInRange("bloodEdgeHealth", 10.0D, 0.0D, 100000.0D);
         this.bloodEdgeDamage = builder.comment("The attack damage the Blood Edge blade deals, against a netherite sword's 8")
-                .translation("config.jujutsu_kaisen.blood_edge_damage")
+                .translation("config.cnc.blood_edge_damage")
                 .defineInRange("bloodEdgeDamage", 13.0D, 0.0D, 100000.0D);
         this.bloodEdgeSpeed = builder.comment("The attack speed modifier of the Blood Edge blade, where a sword is -2.4 and a dagger is nearer to -1.6")
-                .translation("config.jujutsu_kaisen.blood_edge_speed")
+                .translation("config.cnc.blood_edge_speed")
                 .defineInRange("bloodEdgeSpeed", -1.9D, -100.0D, 100.0D);
         this.bloodStreamCost = builder.comment("The cursed energy Slicing Exorcism Stream costs, unchanged by blood tier because it spends an existing Convergence orb")
-                .translation("config.jujutsu_kaisen.blood_stream_cost")
+                .translation("config.cnc.blood_stream_cost")
                 .defineInRange("bloodStreamCost", 160.0D, 0.0D, 1000000.0D);
         this.bloodStreamDamage = builder.comment("The damage Slicing Exorcism Stream deals to everything near it, several times over its travel")
-                .translation("config.jujutsu_kaisen.blood_stream_damage")
+                .translation("config.cnc.blood_stream_damage")
                 .defineInRange("bloodStreamDamage", 7.5D, 0.0D, 100000.0D);
         this.bloodBindingCost = builder.comment("The base cursed energy Crimson Binding costs when no blood bag is thrown, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_binding_cost")
+                .translation("config.cnc.blood_binding_cost")
                 .defineInRange("bloodBindingCost", 140.0D, 0.0D, 1000000.0D);
         this.bloodBindingHealth = builder.comment("The health Crimson Binding costs users without Reverse Cursed Technique when no blood bag is thrown")
-                .translation("config.jujutsu_kaisen.blood_binding_health")
+                .translation("config.cnc.blood_binding_health")
                 .defineInRange("bloodBindingHealth", 18.0D, 0.0D, 100000.0D);
         this.bloodBindingDuration = builder.comment("How many seconds Crimson Binding restrains the targets it closes on")
-                .translation("config.jujutsu_kaisen.blood_binding_duration")
+                .translation("config.cnc.blood_binding_duration")
                 .defineInRange("bloodBindingDuration", 4, 1, 1000);
         this.bloodWavesDrain = builder.comment("The base cursed energy Blood Waves drains every tick, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_waves_drain")
+                .translation("config.cnc.blood_waves_drain")
                 .defineInRange("bloodWavesDrain", 1.1D, 0.0D, 100000.0D);
         this.bloodWavesDamage = builder.comment("The damage Blood Waves deals to everything nearby twice a second")
-                .translation("config.jujutsu_kaisen.blood_waves_damage")
+                .translation("config.cnc.blood_waves_damage")
                 .defineInRange("bloodWavesDamage", 3.0D, 0.0D, 100000.0D);
         this.bloodWavesSelfDamage = builder.comment("The damage Blood Waves deals to the user twice a second when they have neither Reverse Cursed Technique nor the Death Painting trait")
-                .translation("config.jujutsu_kaisen.blood_waves_self_damage")
+                .translation("config.cnc.blood_waves_self_damage")
                 .defineInRange("bloodWavesSelfDamage", 6.0D, 0.0D, 100000.0D);
         this.bloodWingKingCost = builder.comment("The base cursed energy Wing King costs, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_wing_king_cost")
+                .translation("config.cnc.blood_wing_king_cost")
                 .defineInRange("bloodWingKingCost", 230.0D, 0.0D, 1000000.0D);
         this.bloodWingKingHealth = builder.comment("The health Wing King costs users without Reverse Cursed Technique")
-                .translation("config.jujutsu_kaisen.blood_wing_king_health")
+                .translation("config.cnc.blood_wing_king_health")
                 .defineInRange("bloodWingKingHealth", 24.0D, 0.0D, 100000.0D);
         this.bloodWingKingDamage = builder.comment("The damage one Wing King beam deals on contact")
-                .translation("config.jujutsu_kaisen.blood_wing_king_damage")
+                .translation("config.cnc.blood_wing_king_damage")
                 .defineInRange("bloodWingKingDamage", 15.0D, 0.0D, 100000.0D);
         this.bloodFlowingRedScaleDrain = builder.comment("The base cursed energy Flowing Red Scale drains every tick, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_drain")
+                .translation("config.cnc.blood_flowing_red_scale_drain")
                 .defineInRange("bloodFlowingRedScaleDrain", 4.0D, 0.0D, 100000.0D);
         this.bloodFlowingRedScaleHealth = builder.comment("The health Flowing Red Scale costs on activation for users without Reverse Cursed Technique")
-                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_health")
+                .translation("config.cnc.blood_flowing_red_scale_health")
                 .defineInRange("bloodFlowingRedScaleHealth", 0.0D, 0.0D, 100000.0D);
         this.bloodFlowingRedScaleSpeed = builder.comment("The fraction Flowing Red Scale adds to movement speed")
-                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_speed")
+                .translation("config.cnc.blood_flowing_red_scale_speed")
                 .defineInRange("bloodFlowingRedScaleSpeed", 0.25D, 0.0D, 100.0D);
         this.bloodFlowingRedScaleDamage = builder.comment("The fraction Flowing Red Scale adds to attack damage")
-                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_damage")
+                .translation("config.cnc.blood_flowing_red_scale_damage")
                 .defineInRange("bloodFlowingRedScaleDamage", 0.3D, 0.0D, 100.0D);
-        this.bloodFlowingRedScaleDefence = builder.comment("The fraction of all incoming damage Flowing Red Scale blocks, from 0 to 0.95")
-                .translation("config.jujutsu_kaisen.blood_flowing_red_scale_defence")
-                .defineInRange("bloodFlowingRedScaleDefence", 0.12D, 0.0D, 0.95D);
         this.bloodStackDrain = builder.comment("The base cursed energy Flowing Red Scale Stack drains every tick on top of Flowing Red Scale, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_stack_drain")
+                .translation("config.cnc.blood_stack_drain")
                 .defineInRange("bloodStackDrain", 6.0D, 0.0D, 100000.0D);
         this.bloodStackSpeed = builder.comment("The fraction Flowing Red Scale Stack adds to movement speed on top of Flowing Red Scale")
-                .translation("config.jujutsu_kaisen.blood_stack_speed")
+                .translation("config.cnc.blood_stack_speed")
                 .defineInRange("bloodStackSpeed", 0.5D, 0.0D, 100.0D);
         this.bloodStackDamage = builder.comment("The fraction Flowing Red Scale Stack adds to attack damage on top of Flowing Red Scale")
-                .translation("config.jujutsu_kaisen.blood_stack_damage")
+                .translation("config.cnc.blood_stack_damage")
                 .defineInRange("bloodStackDamage", 0.75D, 0.0D, 100.0D);
-        this.bloodStackDefence = builder.comment("The fraction of all incoming damage blocked while Flowing Red Scale Stack is on, replacing the Flowing Red Scale figure, from 0 to 0.95")
-                .translation("config.jujutsu_kaisen.blood_stack_defence")
-                .defineInRange("bloodStackDefence", 0.3D, 0.0D, 0.95D);
+        this.bloodHardeningDefence = builder.comment("The fraction of all incoming non-blood damage Blood Hardening blocks, from 0 to 0.95")
+                .translation("config.cnc.blood_hardening_defence")
+                .defineInRange("bloodHardeningDefence", 0.35D, 0.0D, 0.95D);
         this.bloodClotMax = builder.comment("The Blood Clot Risk meter maximum, which kills the user when reached")
-                .translation("config.jujutsu_kaisen.blood_clot_max")
+                .translation("config.cnc.blood_clot_max")
                 .defineInRange("bloodClotMax", 100.0D, 1.0D, 100000.0D);
-        this.bloodClotRise = builder.comment("How much the Blood Clot Risk meter rises every tick while Flowing Red Scale Stack is on")
-                .translation("config.jujutsu_kaisen.blood_clot_rise")
+        this.bloodClotRise = builder.comment("How much the Blood Clot Risk meter rises every tick while Blood Hardening is on")
+                .translation("config.cnc.blood_clot_rise")
                 .defineInRange("bloodClotRise", 0.08D, 0.0D, 100000.0D);
-        this.bloodClotDecay = builder.comment("How much the Blood Clot Risk meter falls every tick while both Flowing Red Scale and Stack are off")
-                .translation("config.jujutsu_kaisen.blood_clot_decay")
+        this.bloodClotDecay = builder.comment("How much the Blood Clot Risk meter falls every tick while Blood Hardening is off")
+                .translation("config.cnc.blood_clot_decay")
                 .defineInRange("bloodClotDecay", 0.05D, 0.0D, 100000.0D);
         this.bloodClotDamage = builder.comment("The thrombosis damage dealt as the Blood Clot Risk meter climbs, doubled at critical risk")
-                .translation("config.jujutsu_kaisen.blood_clot_damage")
+                .translation("config.cnc.blood_clot_damage")
                 .defineInRange("bloodClotDamage", 3.0D, 0.0D, 100000.0D);
         this.bloodConvergenceCost = builder.comment("The base cursed energy one Convergence orb costs, before the user's blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_convergence_cost")
+                .translation("config.cnc.blood_convergence_cost")
                 .defineInRange("bloodConvergenceCost", 120.0D, 0.0D, 1000000.0D);
         this.bloodConvergenceHealth = builder.comment("The health one Convergence orb costs users without Reverse Cursed Technique")
-                .translation("config.jujutsu_kaisen.blood_convergence_health")
+                .translation("config.cnc.blood_convergence_health")
                 .defineInRange("bloodConvergenceHealth", 12.0D, 0.0D, 100000.0D);
         this.bloodConvergenceMax = builder.comment("How many Convergence orbs can follow the user at once")
-                .translation("config.jujutsu_kaisen.blood_convergence_max")
+                .translation("config.cnc.blood_convergence_max")
                 .defineInRange("bloodConvergenceMax", 4, 1, 64);
         this.bloodHomingCost = builder.comment("The base cursed energy Homing Projectiles charges for every projectile it enhances, before the user's blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_homing_cost")
+                .translation("config.cnc.blood_homing_cost")
                 .defineInRange("bloodHomingCost", 50.0D, 0.0D, 1000000.0D);
         this.bloodHomingHealth = builder.comment("The health Homing Projectiles costs users without Reverse Cursed Technique for every projectile it enhances")
-                .translation("config.jujutsu_kaisen.blood_homing_health")
+                .translation("config.cnc.blood_homing_health")
                 .defineInRange("bloodHomingHealth", 1.0D, 0.0D, 100000.0D);
         this.bloodHomingDamage = builder.comment("What an enhanced projectile's damage is multiplied by when it lands")
-                .translation("config.jujutsu_kaisen.blood_homing_damage")
+                .translation("config.cnc.blood_homing_damage")
                 .defineInRange("bloodHomingDamage", 6.0D, 1.0D, 100000.0D);
         this.bloodHomingRange = builder.comment("How many blocks ahead an enhanced projectile looks for a target to turn towards")
-                .translation("config.jujutsu_kaisen.blood_homing_range")
+                .translation("config.cnc.blood_homing_range")
                 .defineInRange("bloodHomingRange", 12.0D, 0.0D, 256.0D);
         this.bloodHomingStrength = builder.comment("How sharply an enhanced projectile turns each tick, from 0 to 1, where low values miss more often")
-                .translation("config.jujutsu_kaisen.blood_homing_strength")
+                .translation("config.cnc.blood_homing_strength")
                 .defineInRange("bloodHomingStrength", 0.15D, 0.0D, 1.0D);
         this.bloodHealthTierCost = builder.comment("The fraction of a Blood Manipulation ability's base cursed energy cost paid by users without Reverse Cursed Technique, who pay the rest in health")
-                .translation("config.jujutsu_kaisen.blood_health_tier_cost")
+                .translation("config.cnc.blood_health_tier_cost")
                 .defineInRange("bloodHealthTierCost", 0.35D, 0.0D, 100.0D);
-        this.bloodDeathPaintingTierCost = builder.comment("The fraction of a Blood Manipulation ability's base cursed energy cost paid by Death Paintings, who create blood directly with cursed energy")
-                .translation("config.jujutsu_kaisen.blood_death_painting_tier_cost")
+        this.bloodDeathPaintingTierCost = builder.comment("The fraction of a Blood Manipulation ability's base cursed energy cost paid by Death Paintings, who create blood directly with cursed energy; while a Death Painting carries a blood bag this drops to bloodHealthTierCost")
+                .translation("config.cnc.blood_death_painting_tier_cost")
                 .defineInRange("bloodDeathPaintingTierCost", 0.5D, 0.0D, 100.0D);
         this.bloodBagHealthCost = builder.comment("The health spent to fill one blood bag")
-                .translation("config.jujutsu_kaisen.blood_bag_health_cost")
+                .translation("config.cnc.blood_bag_health_cost")
                 .defineInRange("bloodBagHealthCost", 100.0D, 1.0D, 100000.0D);
         this.bloodPiercingCost = builder.comment("The cursed energy Piercing Blood drains every tick it is held, unchanged by blood tier because it spends an existing Convergence orb")
-                .translation("config.jujutsu_kaisen.blood_piercing_cost")
+                .translation("config.cnc.blood_piercing_cost")
                 .defineInRange("bloodPiercingCost", 18.0D, 0.0D, 1000000.0D);
         this.bloodPiercingDamage = builder.comment("The damage one Piercing Blood hit deals")
-                .translation("config.jujutsu_kaisen.blood_piercing_damage")
+                .translation("config.cnc.blood_piercing_damage")
                 .defineInRange("bloodPiercingDamage", 15.625D, 0.0D, 100000.0D);
         this.bloodChakramCost = builder.comment("The base cursed energy a Slicing Exorcism chakram costs, before the blood tier discount")
-                .translation("config.jujutsu_kaisen.blood_chakram_cost")
+                .translation("config.cnc.blood_chakram_cost")
                 .defineInRange("bloodChakramCost", 70.0D, 0.0D, 1000000.0D);
         this.bloodChakramDamage = builder.comment("The damage a Slicing Exorcism chakram deals")
-                .translation("config.jujutsu_kaisen.blood_chakram_damage")
+                .translation("config.cnc.blood_chakram_damage")
                 .defineInRange("bloodChakramDamage", 20.0D, 0.0D, 100000.0D);
         this.bloodLaunchCost = builder.comment("The cursed energy Convergence Launch costs, unchanged by blood tier because it only moves an existing orb")
-                .translation("config.jujutsu_kaisen.blood_launch_cost")
+                .translation("config.cnc.blood_launch_cost")
                 .defineInRange("bloodLaunchCost", 55.0D, 0.0D, 1000000.0D);
         this.bloodSupernovaCost = builder.comment("The cursed energy Supernova costs, unchanged by blood tier because it spends an existing Convergence orb")
-                .translation("config.jujutsu_kaisen.blood_supernova_cost")
+                .translation("config.cnc.blood_supernova_cost")
                 .defineInRange("bloodSupernovaCost", 140.0D, 0.0D, 1000000.0D);
         this.bloodSupernovaDamage = builder.comment("The damage a Supernova deals at the centre of the blast")
-                .translation("config.jujutsu_kaisen.blood_supernova_damage")
+                .translation("config.cnc.blood_supernova_damage")
                 .defineInRange("bloodSupernovaDamage", 28.75D, 0.0D, 100000.0D);
         this.bloodCaltropCost = builder.comment("The cursed energy Caltrops costs, unchanged by blood tier because it spends an existing Convergence orb")
-                .translation("config.jujutsu_kaisen.blood_caltrop_cost")
+                .translation("config.cnc.blood_caltrop_cost")
                 .defineInRange("bloodCaltropCost", 75.0D, 0.0D, 1000000.0D);
         this.bloodCaltropDamage = builder.comment("The damage a caltrop deals to whatever touches it")
-                .translation("config.jujutsu_kaisen.blood_caltrop_damage")
+                .translation("config.cnc.blood_caltrop_damage")
                 .defineInRange("bloodCaltropDamage", 23.75D, 0.0D, 100000.0D);
         this.bloodPoisonDamage = builder.comment("The damage blood poisoning deals every second to those of the opposite type")
-                .translation("config.jujutsu_kaisen.blood_poison_damage")
+                .translation("config.cnc.blood_poison_damage")
                 .defineInRange("bloodPoisonDamage", 2.0D, 0.0D, 100000.0D);
         this.bloodPoisonDuration = builder.comment("How many seconds blood poisoning lasts")
-                .translation("config.jujutsu_kaisen.blood_poison_duration")
+                .translation("config.cnc.blood_poison_duration")
                 .defineInRange("bloodPoisonDuration", 6, 1, 100000);
         this.trueSphereDrain = builder.comment("The cursed energy True Sphere drains every second while it exists, it collapses when the user runs dry")
-                .translation("config.jujutsu_kaisen.true_sphere_drain")
-                .defineInRange("trueSphereDrain", 600.0D, 0.0D, 1000000.0D);
+                .translation("config.cnc.true_sphere_drain")
+                .defineInRange("trueSphereDrain", 300.0D, 0.0D, 1000000.0D);
         this.trueSphereDamage = builder.comment("The damage True Sphere deals to everything inside it twice a second")
-                .translation("config.jujutsu_kaisen.true_sphere_damage")
+                .translation("config.cnc.true_sphere_damage")
                 .defineInRange("trueSphereDamage", 45.0D, 0.0D, 100000.0D);
         this.constructionLearnRange = builder.comment("How many blocks away an item can be and still be learned by looking at it")
-                .translation("config.jujutsu_kaisen.construction_learn_range")
+                .translation("config.cnc.construction_learn_range")
                 .defineInRange("constructionLearnRange", 6, 1, 64);
+        builder.pop();
+
+        builder.comment("Cancer").push("cancer");
+        this.cancerChance = builder.comment("The chance a player develops cancer each time they first spawn or respawn after dying, from 0 to 1")
+                .translation("config.cnc.cancer_chance")
+                .defineInRange("cancerChance", 0.001D, 0.0D, 1.0D);
+        this.cancerOnsetMinutes = builder.comment("How many minutes of hidden cancer pass before Stage I appears")
+                .translation("config.cnc.cancer_onset_minutes")
+                .defineInRange("cancerOnsetMinutes", 8.0D, 0.01D, 100000.0D);
+        this.cancerStageMinutes = builder.comment("How many minutes each cancer stage lasts before the next, and how long Stage IV lasts before death")
+                .translation("config.cnc.cancer_stage_minutes")
+                .defineInRange("cancerStageMinutes", 15.0D, 0.01D, 100000.0D);
+        this.cancerMinIntervalSeconds = builder.comment("The shortest gap in seconds between cancer damage ticks")
+                .translation("config.cnc.cancer_min_interval_seconds")
+                .defineInRange("cancerMinIntervalSeconds", 30.0D, 0.05D, 100000.0D);
+        this.cancerMaxIntervalSeconds = builder.comment("The longest gap in seconds between cancer damage ticks")
+                .translation("config.cnc.cancer_max_interval_seconds")
+                .defineInRange("cancerMaxIntervalSeconds", 300.0D, 0.05D, 100000.0D);
         builder.pop();
     }
 

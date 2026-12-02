@@ -2,6 +2,7 @@ package radon.jujutsu_kaisen.item.cursed_tool;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
@@ -53,13 +54,13 @@ public class NyoiStaffItem extends CursedToolItem implements GeoItem {
         ISorcererData cap = player.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
         if (cap.getNature() == CursedEnergyNature.LIGHTNING) {
-            float cost = JJKAbilities.LIGHTNING.get().getRealCost(player) * 0.75F;
+            float cost = JJKAbilities.LIGHTNING.get().getBaseCost(player) * 0.75F;
 
             //boolean success = player.getAbilities().instabuild;
             cap.delayTickEvent(() -> {
                 if (staff != null) {
                 if (!player.getAbilities().instabuild) {
-                    if (cap.getEnergy() >= cost) {
+                    if (cap.getEnergy() >= cost * SorcererUtil.sixEyes(cap)) {
                         cap.useEnergy(cost);
                         staff.setCharged(true);
                         //success = true;

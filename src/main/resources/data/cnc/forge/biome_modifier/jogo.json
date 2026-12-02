@@ -1,0 +1,19 @@
+{
+  "type": "cnc:mob_spawn",
+  "biomes": {
+    "excluding": [
+      "#forge:no_mob_spawns"
+    ],
+    "if_any": [
+      "#forge:is_mountain"
+    ]
+  },
+  "spawners": [
+    {
+      "type": "cnc:jogo",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

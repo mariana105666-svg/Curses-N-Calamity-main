@@ -35,6 +35,7 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 
 public class Cleave extends Ability implements Ability.IDomainAttack, Ability.IAttack, Ability.IToggled, IRMBAttack {
     public static final double RANGE = 30.0D;
+    private static final int SLASHES = 20;
     private static final float DAMAGE = 30.0F;
     private static final float DAMAGE_SCALE = 0.05F;
 
@@ -87,29 +88,33 @@ public class Cleave extends Ability implements Ability.IDomainAttack, Ability.IA
 
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
-        for (int i = 1; i <= 20; i++) {
-            cap.delayTickEvent(() -> {
-                if (!target.isDeadOrDying()) {
-                    level.sendParticles(JJKParticles.SLASH.get(), target.getX(), target.getY(), target.getZ(), 0, target.getId(),
-                            0.0D, 0.0D, 1.0D);
+        int[] step = new int[]{1};
 
-                    Vec3 center = target.position().add(0.0D, target.getBbHeight() / 2.0F, 0.0D);
-                    Vec3 offset = center.add((HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbWidth(),
-                            (HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbHeight(),
-                            (HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbWidth());
-                    ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, offset.x, offset.y, offset.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);
-                }
-            }, i);
-        }
+        Runnable[] flurry = new Runnable[1];
 
-        for (int i = 1; i <= 10; i++) {
-            cap.delayTickEvent(() -> {
-                if (!target.isDeadOrDying()) {
+        flurry[0] = () -> {
+            int moment = step[0]++;
+
+            if (!target.isDeadOrDying()) {
+                level.sendParticles(JJKParticles.SLASH.get(), target.getX(), target.getY(), target.getZ(), 0, target.getId(),
+                        0.0D, 0.0D, 1.0D);
+
+                Vec3 center = target.position().add(0.0D, target.getBbHeight() / 2.0F, 0.0D);
+                Vec3 offset = center.add((HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbWidth(),
+                        (HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbHeight(),
+                        (HelperMethods.RANDOM.nextDouble() - 0.5D) * target.getBbWidth());
+                ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, offset.x, offset.y, offset.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);
+
+                if (moment % 2 == 0) {
                     owner.level().playSound(null, target.getX(), target.getY(), target.getZ(), JJKSounds.SLASH.get(), SoundSource.MASTER,
                             1.0F, 1.0F);
                 }
-            }, i * 2);
-        }
+            }
+
+            if (moment < SLASHES) cap.delayTickEvent(flurry[0], 1);
+        };
+
+        cap.delayTickEvent(flurry[0], 1);
 
         cap.delayTickEvent(() -> {
 

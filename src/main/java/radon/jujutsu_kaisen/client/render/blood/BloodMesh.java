@@ -11,13 +11,14 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.client.render.liquid.LiquidMetalMesh;
 
+import java.util.List;
+
 public class BloodMesh {
     public static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/effect/liquid_metal_smooth.png");
 
     public static final float RED = 0.62F;
     public static final float GREEN = 0.05F;
     public static final float BLUE = 0.09F;
-
     private static final int BANDS = 16;
     private static final int SLICES = 22;
     private static final float TILING = 2.0F;
@@ -46,6 +47,22 @@ public class BloodMesh {
             }
         }
         return grid;
+    }
+
+    public static void strand(PoseStack poseStack, MultiBufferSource buffer, List<Vector3f> points, float[] radii,
+                              int sides, float scroll, float alpha, int light, boolean closed) {
+        VertexConsumer body = buffer.getBuffer(JJKRenderTypes.liquidMetal(TEXTURE));
+
+        LiquidMetalMesh.tube(body, poseStack.last(), points, radii, sides, closed, scroll, TILING,
+                RED, GREEN, BLUE, alpha, light);
+    }
+
+    public static void strandGlow(PoseStack poseStack, MultiBufferSource buffer, List<Vector3f> points, float[] radii,
+                                  int sides, float scroll, float alpha, boolean closed) {
+        VertexConsumer halo = buffer.getBuffer(JJKRenderTypes.liquidMetalGlow(TEXTURE));
+
+        LiquidMetalMesh.tube(halo, poseStack.last(), points, radii, sides, closed, scroll, TILING,
+                RED, GREEN * 0.5F, BLUE * 0.5F, alpha, LightTexture.FULL_BRIGHT);
     }
 
     public static void draw(PoseStack poseStack, MultiBufferSource buffer, Vector3f[][] grid, float scroll, float alpha, int light) {

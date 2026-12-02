@@ -450,6 +450,10 @@ public class JJKClientEventHandler {
             event.registerLayerDefinition(AoiTodoModel.LAYER, SkinModel::createBodyLayer);
             event.registerLayerDefinition(AoiTodoModel.INNER_LAYER, SkinModel::createInnerLayer);
             event.registerLayerDefinition(AoiTodoModel.OUTER_LAYER, SkinModel::createOuterLayer);
+
+            event.registerLayerDefinition(JujutsuSorcererModel.LAYER, SkinModel::createBodyLayer);
+            event.registerLayerDefinition(JujutsuSorcererModel.INNER_LAYER, SkinModel::createInnerLayer);
+            event.registerLayerDefinition(JujutsuSorcererModel.OUTER_LAYER, SkinModel::createOuterLayer);
         }
 
         @SubscribeEvent
@@ -492,6 +496,7 @@ public class JJKClientEventHandler {
             event.registerEntityRenderer(JJKEntities.HAJIME_KASHIMO.get(), HajimeKashimoRenderer::new);
             event.registerEntityRenderer(JJKEntities.RYU_ISHIGORI.get(), RyuIshigoriRenderer::new);
             event.registerEntityRenderer(JJKEntities.AOI_TODO.get(), AoiTodoRenderer::new);
+            event.registerEntityRenderer(JJKEntities.JUJUTSU_SORCERER.get(), JujutsuSorcererRenderer::new);
 
             event.registerEntityRenderer(JJKEntities.RIKA.get(), RikaRenderer::new);
 
@@ -571,6 +576,7 @@ public class JJKClientEventHandler {
             event.registerEntityRenderer(JJKEntities.CONVERGENCE_ORB.get(), radon.jujutsu_kaisen.client.render.entity.effect.ConvergenceOrbRenderer::new);
             event.registerEntityRenderer(JJKEntities.SLICING_EXORCISM_STREAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.SlicingExorcismStreamRenderer::new);
             event.registerEntityRenderer(JJKEntities.CRIMSON_BINDING.get(), radon.jujutsu_kaisen.client.render.entity.effect.CrimsonBindingRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BLOOD_BAG_THROW.get(), radon.jujutsu_kaisen.client.render.entity.effect.BloodBagThrowRenderer::new);
             event.registerEntityRenderer(JJKEntities.WING_KING_BEAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.WingKingBeamRenderer::new);
             event.registerEntityRenderer(JJKEntities.PIERCING_BLOOD.get(), radon.jujutsu_kaisen.client.render.entity.effect.PiercingBloodRenderer::new);
             event.registerEntityRenderer(JJKEntities.BLOOD_CHAKRAM.get(), radon.jujutsu_kaisen.client.render.entity.effect.BloodChakramRenderer::new);
@@ -581,6 +587,16 @@ public class JJKClientEventHandler {
             event.registerEntityRenderer(JJKEntities.FOREST_ROOTS.get(), ForestRootsRenderer::new);
             event.registerEntityRenderer(JJKEntities.FILM_GAUGE.get(), FilmGaugeRenderer::new);
             event.registerEntityRenderer(JJKEntities.TIME_CELL_MOON_PALACE.get(), TimeCellMoonPalaceRenderer::new);
+            event.registerEntityRenderer(JJKEntities.THREEFOLD_AFFLICTION.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+            event.registerEntityRenderer(JJKEntities.BUG_GANGLIA.get(), radon.jujutsu_kaisen.client.render.entity.BugGangliaRenderer::new);
+            event.registerEntityRenderer(JJKEntities.ULTIMATE_PUPPET.get(), radon.jujutsu_kaisen.client.render.entity.UltimatePuppetRenderer::new);
+            event.registerEntityRenderer(JJKEntities.PUPPET_FRAME.get(), radon.jujutsu_kaisen.client.render.entity.PuppetFrameRenderer::new);
+            event.registerEntityRenderer(JJKEntities.ULTRA_CANNON.get(), GraniteBlastRenderer::new);
+            event.registerEntityRenderer(JJKEntities.MIRACLE_CANNON.get(), GraniteBlastRenderer::new);
+            event.registerEntityRenderer(JJKEntities.MIRACLE_BLAST.get(), radon.jujutsu_kaisen.client.render.entity.effect.MiracleBlastRenderer::new);
+            event.registerEntityRenderer(JJKEntities.PIGEON_VIOLA.get(), radon.jujutsu_kaisen.client.render.entity.effect.PigeonViolaRenderer::new);
+            event.registerEntityRenderer(JJKEntities.METAL_CAGE.get(), radon.jujutsu_kaisen.client.render.entity.effect.MetalCageRenderer::new);
+            event.registerEntityRenderer(JJKEntities.SPIKE_PATCH.get(), radon.jujutsu_kaisen.client.render.entity.effect.SpikePatchRenderer::new);
             event.registerEntityRenderer(JJKEntities.DISASTER_PLANT.get(), DisasterPlantRenderer::new);
             // event.registerBlockEntityRenderer(JJKBlockEntities.UNLIMITED_VOID.get(), UnlimitedVoidRenderer::new);
             event.registerEntityRenderer(JJKEntities.SELF_EMBODIMENT_OF_PERFECTION.get(), SelfEmbodimentOfPerfectionRenderer::new);

@@ -102,7 +102,16 @@ public class SimpleDomain extends Summon<SimpleDomainEntity> {
 
     @Override
     public float getCost(LivingEntity owner) {
-        return 1.0F;
+        return owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity ? 0.0F : 1.0F;
+    }
+
+    @Override
+    public Status isTriggerable(LivingEntity owner) {
+        if (owner.getVehicle() instanceof radon.jujutsu_kaisen.entity.UltimatePuppetEntity puppet
+                && !puppet.isArmingCockpit() && !JJKAbilities.hasToggled(owner, this)) {
+            return Status.FAILURE;
+        }
+        return super.isTriggerable(owner);
     }
 
     @Override

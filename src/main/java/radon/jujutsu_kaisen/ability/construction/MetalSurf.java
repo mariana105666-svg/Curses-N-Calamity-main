@@ -8,6 +8,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +46,10 @@ public class MetalSurf extends Ability implements Ability.IToggled {
     private static final double DRAG = 0.96D;
     private static final double TOP = 1.0D;
     private static final float DRAIN = 1.3F;
+    private static final double STEP_HEIGHT = 1.0D;
+    private static final double STEP_PROBE = 0.3D;
+    private static final double STEP_REACH = 0.5D;
+    private static final double STEP_INCREMENT = 0.125D;
 
     @Override
     public boolean isScalable(LivingEntity owner) {
@@ -126,12 +131,12 @@ public class MetalSurf extends Ability implements Ability.IToggled {
 
         double vertical;
 
+        Vec3 feet = owner.position();
+
+        BlockHitResult result = owner.level().clip(new ClipContext(feet, feet.subtract(0.0D, PROBE, 0.0D),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, owner));
+
         if (up == down) {
-            Vec3 feet = owner.position();
-
-            BlockHitResult result = owner.level().clip(new ClipContext(feet, feet.subtract(0.0D, PROBE, 0.0D),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, owner));
-
             if (result.getType() != HitResult.Type.MISS && motion.y <= IDLE) {
                 double delta = result.getLocation().y + HOVER - owner.getY();
 
@@ -144,6 +149,7 @@ public class MetalSurf extends Ability implements Ability.IToggled {
         }
 
         if (!owner.level().isClientSide) {
+            if (this.step(owner, result, new Vec3(motion.x, 0.0D, motion.z))) vertical = Math.max(vertical, 0.0D);
             owner.setDeltaMovement(motion.x, vertical, motion.z);
             return;
         }
@@ -169,7 +175,34 @@ public class MetalSurf extends Ability implements Ability.IToggled {
 
         if (flat.lengthSqr() < IDLE * IDLE) flat = Vec3.ZERO;
 
+        if (this.step(owner, result, heading.lengthSqr() > 1.0E-4D ? heading : flat)) vertical = Math.max(vertical, 0.0D);
+
         owner.setDeltaMovement(flat.x, vertical, flat.z);
+    }
+
+    private boolean step(LivingEntity owner, BlockHitResult ground, Vec3 direction) {
+        if (ground.getType() == HitResult.Type.MISS) return false;
+        if (direction.lengthSqr() < 1.0E-4D) return false;
+
+        Vec3 forward = direction.normalize();
+        Vec3 probe = forward.scale(STEP_PROBE);
+        AABB box = owner.getBoundingBox();
+
+        if (owner.level().noCollision(owner, box.move(probe.x, 0.0D, probe.z))) return false;
+
+        double limit = ground.getLocation().y + STEP_HEIGHT + STEP_INCREMENT - owner.getY();
+
+        for (double lift = STEP_INCREMENT; lift <= limit; lift += STEP_INCREMENT) {
+            if (!owner.level().noCollision(owner, box.move(0.0D, lift, 0.0D))) return false;
+
+            Vec3 ahead = forward.scale(STEP_REACH);
+
+            if (!owner.level().noCollision(owner, box.move(ahead.x, lift, ahead.z))) continue;
+
+            owner.setPos(owner.getX() + ahead.x, owner.getY() + lift, owner.getZ() + ahead.z);
+            return true;
+        }
+        return false;
     }
 
     @Override

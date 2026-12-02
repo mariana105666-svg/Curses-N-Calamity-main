@@ -83,6 +83,34 @@ public class PuppetEntity extends TamableAnimal implements ISorcerer {
         this.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.0F);
     }
 
+    public boolean hasUltraSpin() {
+        return this.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .is(radon.jujutsu_kaisen.item.JJKItems.ULTRA_SPIN.get());
+    }
+
+    public void setUltraSpin(boolean enabled) {
+        if (this.hasUltraSpin() == enabled) return;
+
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, enabled
+                ? new ItemStack(radon.jujutsu_kaisen.item.JJKItems.ULTRA_SPIN.get())
+                : ItemStack.EMPTY);
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.0F);
+    }
+
+    public boolean hasShieldArms() {
+        return this.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .is(radon.jujutsu_kaisen.item.JJKItems.SHIELD_ARMS.get());
+    }
+
+    public void setShieldArms(boolean enabled) {
+        if (this.hasShieldArms() == enabled) return;
+
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, enabled
+                ? new ItemStack(radon.jujutsu_kaisen.item.JJKItems.SHIELD_ARMS.get())
+                : ItemStack.EMPTY);
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.0F);
+    }
+
     private static final EntityDataAccessor<Integer> DATA_INFUSION =
             SynchedEntityData.defineId(PuppetEntity.class, EntityDataSerializers.INT);
 
@@ -178,10 +206,17 @@ public class PuppetEntity extends TamableAnimal implements ISorcerer {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new radon.jujutsu_kaisen.entity.ai.goal.WaterWalkingFloatGoal(this));
         this.goalSelector.addGoal(1, new PuppetAttackGoal(this, 1.2D));
-        this.goalSelector.addGoal(2, new radon.jujutsu_kaisen.entity.ai.goal.SorcererGoal(this));
+        this.goalSelector.addGoal(2, new radon.jujutsu_kaisen.entity.ai.goal.SorcererGoal(this) {
+            @Override
+            public boolean canUse() {
+                return PuppetEntity.this.getTarget() != null && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(3, new PuppetFollowGoal(this, 1.1D, 5.0F, 2.5F));
         this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
     }
+
+    private static final double FORGET = 32.0D;
 
     public boolean isWorking() {
         return this.working;
@@ -373,7 +408,15 @@ public class PuppetEntity extends TamableAnimal implements ISorcerer {
     public void tick() {
         super.tick();
 
-        if (this.level().isClientSide || this.tickCount < 40 || this.tickCount % 40 != 0) return;
+        if (this.level().isClientSide) return;
+
+        LivingEntity target = this.getTarget();
+
+        if (target != null && (!target.isAlive() || target.isRemoved() || this.distanceToSqr(target) > FORGET * FORGET)) {
+            this.setTarget(null);
+        }
+
+        if (this.tickCount < 40 || this.tickCount % 40 != 0) return;
 
         UUID owner = this.getOwnerUUID();
 
@@ -389,6 +432,8 @@ public class PuppetEntity extends TamableAnimal implements ISorcerer {
 
         if (!cap.isPossessing()) {
             this.setSwordArms(cap.hasToggled(radon.jujutsu_kaisen.ability.JJKAbilities.SWORD_ARMS.get()));
+            this.setShieldArms(cap.hasToggled(radon.jujutsu_kaisen.ability.JJKAbilities.SHIELD_ARMS.get()));
+            this.setUltraSpin(cap.hasToggled(radon.jujutsu_kaisen.ability.JJKAbilities.ULTRA_SPIN.get()));
         }
 
         if (cap.getPuppetByEntity(this.getUUID()) != null) return;

@@ -971,10 +971,6 @@ public class SorcererData implements ISorcererData {
             base *= player.getFoodData().getFoodLevel() / 20.0F;
         }
 
-        float steps = this.experience / REGEN_SCALE_STEP;
-
-        base *= 1.0F + REGEN_SCALE_FACTOR * steps * steps;
-
         base += this.foodBoost / 20.0F;
 
         return base;
@@ -1010,6 +1006,11 @@ public class SorcererData implements ISorcererData {
     @Override
     public boolean isInCombat() {
         return this.combatTime > 0;
+    }
+
+    @Override
+    public int getCombatTime() {
+        return this.combatTime;
     }
 
     private boolean unlockFuga() {
@@ -1295,14 +1296,39 @@ public class SorcererData implements ISorcererData {
 
     
     private void updateTickEvents() {
-        this.delayedTickEvents.removeIf(DelayedTickEvent::finished);
+        int size = this.delayedTickEvents.size();
 
-        for (DelayedTickEvent current : new ArrayList<>(this.delayedTickEvents)) {
+        if (size == 0) return;
+
+        List<DelayedTickEvent> ready = null;
+
+        int write = 0;
+
+        for (int read = 0; read < size; read++) {
+            DelayedTickEvent current = this.delayedTickEvents.get(read);
+
             current.tick();
 
             if (current.finished()) {
-                current.run();
+                if (ready == null) ready = new ArrayList<>();
+
+                ready.add(current);
+                continue;
             }
+
+            if (write != read) this.delayedTickEvents.set(write, current);
+
+            write++;
+        }
+
+        for (int tail = size - 1; tail >= write; tail--) {
+            this.delayedTickEvents.remove(tail);
+        }
+
+        if (ready == null) return;
+
+        for (DelayedTickEvent current : ready) {
+            current.run();
         }
     }
 
@@ -2823,7 +2849,7 @@ public float getMaxEnergy() {
     public void useEnergy(float amount) {
         if (this.owner != null && this.owner.level().isClientSide) return;
 
-        this.energy -= Math.max(0,amount);
+        this.energy -= Math.max(0, amount) * SorcererUtil.sixEyes(this);
     }
 
     @Override

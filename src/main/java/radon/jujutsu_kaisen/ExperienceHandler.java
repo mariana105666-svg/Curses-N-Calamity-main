@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 //import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -218,10 +219,14 @@ public class ExperienceHandler {
             return targetUUID;
         }
 
+        private static float attribute(LivingEntity entity, Attribute attribute) {
+            return entity.getAttributes().hasAttribute(attribute) ? (float) entity.getAttributeValue(attribute) : 0.0F;
+        }
+
         private static float calculateStrength(LivingEntity entity) {
             float strength = entity.getMaxHealth() * 0.1F;
             float armor = (float) entity.getArmorValue();
-            float toughness = (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+            float toughness = attribute(entity, Attributes.ARMOR_TOUGHNESS);
             float f = 2.0F + toughness / 4.0F;
             float f1 = Mth.clamp(armor - strength / f, armor * 0.2F, 20.0F);
             strength /= 1.0F - f1 / 25.0F;
@@ -242,8 +247,8 @@ public class ExperienceHandler {
             }
 
 
-            strength += (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE);
-            strength += (float) entity.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            strength += attribute(entity, Attributes.ATTACK_DAMAGE);
+            strength += attribute(entity, Attributes.MOVEMENT_SPEED);
 
             if (entity instanceof PackCursedSpirit pack) {
                 strength += pack.getMinCount() + ((float) (pack.getMaxCount() - pack.getMinCount()) / 2);

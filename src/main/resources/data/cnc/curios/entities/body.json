@@ -1,0 +1,6 @@
+{
+  "entities": ["player", "cnc:toji_fushiguro"],
+  "slots": [
+    "body"
+  ]
+}
