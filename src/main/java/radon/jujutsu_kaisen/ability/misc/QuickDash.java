@@ -59,6 +59,8 @@ public class QuickDash extends Dash {
             return puppet.canLeap() ? Status.SUCCESS : Status.FAILURE;
         }
 
+        if (radon.jujutsu_kaisen.FragileHandler.refuseDash(owner)) return Status.SILENCED;
+
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
         return cap.isCooldownDone(JJKAbilities.DASH.get()) ? super.isTriggerable(owner) : Status.FAILURE;
     }

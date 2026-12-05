@@ -4,7 +4,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import radon.jujutsu_kaisen.entity.SpawnPressure;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import radon.jujutsu_kaisen.blood.BloodManipulationHandler;
@@ -80,11 +85,33 @@ public class JujutsuSorcererEntity extends SorcererEntity {
 
         this.technique = TECHNIQUES[this.pick(TECHNIQUE_WEIGHTS)];
 
+        this.rollGifts(grade);
+
+        this.entityData.set(DATA_VARIANT, this.random.nextInt(VARIANTS));
+    }
+
+    private void rollGifts(SorcererGrade grade) {
         boolean strong = grade.ordinal() >= SorcererGrade.GRADE_1.ordinal();
         this.reverse = strong && this.random.nextBoolean();
         this.domain = strong && this.technique != null && this.technique.getDomain() != null && this.random.nextInt(5) == 0;
+    }
 
-        this.entityData.set(DATA_VARIANT, this.random.nextInt(VARIANTS));
+    private void empower(int pressure) {
+        float min = SpawnPressure.minExperience(pressure);
+        this.experience = min + this.random.nextFloat() * (SpawnPressure.MAX_EXPERIENCE - min);
+        this.rollGifts(SorcererGrade.SPECIAL_GRADE);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor pLevel, @NotNull DifficultyInstance pDifficulty, @NotNull MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
+        if (SpawnPressure.applies(pReason)) {
+            int pressure = SpawnPressure.count(pLevel, this.position());
+
+            if (pressure > 0 && this.random.nextFloat() < SpawnPressure.specialChance(pressure)) {
+                this.empower(pressure);
+            }
+        }
+        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
     }
 
     private int pick(int[] weights) {

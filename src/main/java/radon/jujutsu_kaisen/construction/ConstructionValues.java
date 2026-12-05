@@ -19,6 +19,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.config.ConfigHolder;
+import radon.jujutsu_kaisen.item.JJKItems;
 import radon.jujutsu_kaisen.item.CursedEnergyFleshItem;
 import radon.jujutsu_kaisen.item.CursedSpiritOrbItem;
 import radon.jujutsu_kaisen.item.JJKTiers;
@@ -132,7 +133,10 @@ public class ConstructionValues {
     }
 
     public static boolean isCursed(Item item) {
-        if (item instanceof CursedToolItem) return true;
+        if (item instanceof CursedToolItem tool) {
+            return tool.getGrade().ordinal() > radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade.GRADE_2.ordinal();
+        }
+        if (item == JJKItems.GREEN_HANDLE_KATANA.get()) return false;
         if (item instanceof CursedObjectItem) return true;
         if (item instanceof CursedEnergyFleshItem) return true;
         if (item instanceof CursedSpiritOrbItem) return true;
@@ -322,6 +326,10 @@ public class ConstructionValues {
 
     public static float get(Item item, RecipeManager manager, RegistryAccess access) {
         if (isDenied(item)) return UNRESOLVED;
+
+        if (item == JJKItems.GREEN_HANDLE_KATANA.get()) {
+            return ConfigHolder.SERVER.constructionCursedToolBaseValue.get().floatValue();
+        }
 
         index(manager, access);
 

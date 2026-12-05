@@ -278,7 +278,10 @@ public class CursedEnergyOverlay {
 
             String readout;
 
-            if (radon.jujutsu_kaisen.entity.UltimatePuppetEntity.isControlling(mc.player)) {
+            boolean overflowing = cap.hasTrait(radon.jujutsu_kaisen.capability.data.sorcerer.Trait.HEAVENLY_RESTRICTION_FRAGILE)
+                    && cap.getEnergy() >= ENERGY_PER_YEAR;
+
+            if (overflowing || radon.jujutsu_kaisen.entity.UltimatePuppetEntity.isControlling(mc.player)) {
                 int years = (int) (cap.getEnergy() / ENERGY_PER_YEAR);
 
                 readout = years == 1 ? "1 Year" : years + " Years";

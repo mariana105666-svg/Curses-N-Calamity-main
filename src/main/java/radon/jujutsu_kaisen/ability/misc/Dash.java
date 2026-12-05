@@ -76,6 +76,8 @@ public class Dash extends Ability {
             return puppet.canCharge() ? Status.SUCCESS : Status.FAILURE;
         }
 
+        if (radon.jujutsu_kaisen.FragileHandler.refuseDash(owner)) return Status.SILENCED;
+
         if (!canDash(owner)) {
             return Status.FAILURE;
         }

@@ -583,6 +583,8 @@ if (JJKAbilities.hasTrait(attacker, Trait.PERFECT_BODY)) {
 
             if (victim.level().isClientSide) return;
 
+            if (event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) return;
+
             markCombat(victim);
 
             Entity attacker = event.getSource().getEntity();

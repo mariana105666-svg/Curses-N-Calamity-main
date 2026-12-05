@@ -1,0 +1,23 @@
+{
+  "parent": "cnc:cnc/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.cnc.heavenly_restriction_fragile.title"
+    },
+    "description": {
+      "translate": "advancements.cnc.heavenly_restriction_fragile.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

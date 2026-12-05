@@ -148,10 +148,14 @@ public class RotationUtil {
         return blockHit;
     }
 
+    private static double fragileRange(Entity entity, double range) {
+        return radon.jujutsu_kaisen.FragileHandler.range(entity instanceof LivingEntity living ? living : null, range);
+    }
+
     public static HitResult getLookAtHit(Entity entity, double range, Predicate<Entity> filter) {
         Vec3 start = entity.getEyePosition();
         Vec3 look = getTargetAdjustedLookAngle(entity);
-        Vec3 end = start.add(look.scale(range));
+        Vec3 end = start.add(look.scale(fragileRange(entity, range)));
         return getHitResult(entity, start, end, filter);
     }
 
@@ -221,7 +225,7 @@ public class RotationUtil {
         if (entity == null) return null;
         Vec3 start = entity.getEyePosition();
         Vec3 look = getTargetAdjustedLookAngle(entity);
-        Vec3 end = start.add(look.scale(range));
+        Vec3 end = start.add(look.scale(fragileRange(entity, range)));
         return getExpandedHit(entity, start, end, filter);
     }
 
@@ -262,7 +266,7 @@ public class RotationUtil {
     public static NyoiStaffEntity getNyoiLookAt(Entity entity, double range, Predicate<Entity> filter) {
         Vec3 start = entity.getEyePosition();
         Vec3 look = getTargetAdjustedLookAngle(entity);
-        Vec3 end = start.add(look.scale(range));
+        Vec3 end = start.add(look.scale(fragileRange(entity, range)));
         return getNyoiHit(entity, start, end, filter);
     }
 

@@ -9,7 +9,11 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.base.Ability;
+import radon.jujutsu_kaisen.capability.data.sorcerer.ISorcererData;
+import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
+import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.util.HelperMethods;
+import radon.jujutsu_kaisen.util.SorcererUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
 public class SoulRestoration extends Ability {
@@ -39,6 +43,12 @@ public class SoulRestoration extends Ability {
         return null;
     }
 
+    private static boolean isSpecialGrade(LivingEntity owner) {
+        ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
+
+        return cap != null && SorcererUtil.getGrade(cap.getExperience()) == SorcererGrade.SPECIAL_GRADE;
+    }
+
     @Override
     public void run(LivingEntity owner) {
         owner.swing(InteractionHand.MAIN_HAND);
@@ -48,6 +58,8 @@ public class SoulRestoration extends Ability {
         LivingEntity target = this.getTarget(owner);
 
         if (target == null) return;
+
+        if (isSpecialGrade(owner)) radon.jujutsu_kaisen.FragileHandler.restore(target);
 
         target.setHealth(target.getMaxHealth());
 

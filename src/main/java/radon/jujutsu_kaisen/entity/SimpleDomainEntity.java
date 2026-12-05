@@ -42,6 +42,13 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
     private static final EntityDataAccessor<Float> DATA_ENLARGEMENT = SynchedEntityData.defineId(SimpleDomainEntity.class, EntityDataSerializers.FLOAT);
 
     private static final float STRENGTH = 100.0F;
+
+    private static final int MASTERY_INTERVAL = 10 * 20;
+    private static final float MASTERY_GAIN = 0.4F;
+    private static final int CONTESTED_MASTERY_INTERVAL = 6 * 20;
+    private static final float CONTESTED_MASTERY_GAIN = 0.85F;
+
+    private int masteryTicks;
     private static final double X_STEP = 0.025D;
 
     private static final int COCKPIT_PARTICLES = 3;
@@ -180,6 +187,17 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
         return true;
     }
 
+    private void train(ISorcererData cap, boolean contested) {
+        if (!cap.hasNode(ISorcererData.SIMPLE_DOMAIN_NODE)) return;
+
+        int interval = contested ? CONTESTED_MASTERY_INTERVAL : MASTERY_INTERVAL;
+
+        if (++this.masteryTicks < interval) return;
+
+        this.masteryTicks = 0;
+        cap.addSimpleDomainMastery(contested ? CONTESTED_MASTERY_GAIN : MASTERY_GAIN);
+    }
+
     @Override
     public void tick() {
         if (this.getHealth() == 0.0F) {
@@ -201,9 +219,12 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
             if (this.level() instanceof ServerLevel level) {
                 ISorcererData ownerCap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
+                boolean contested = false;
+
                 for (IDomainBarrier dom : VeilHandler.getDomainBarriers(level, owner.blockPosition())) {
                     DomainExpansionEntity domain = dom.checkSureHitEffect();
                     if (domain != null) {
+                        if (domain.getOwner() != owner) contested = true;
                         LivingEntity target = domain.getOwner();
                         float baseDMG = DAMAGE;
                         if (domain.ability == JJKAbilities.UNLIMITED_VOID.get() || domain.ability == JJKAbilities.SELF_EMBODIMENT_OF_PERFECTION.get()) {
@@ -218,6 +239,8 @@ public class SimpleDomainEntity extends Entity  implements IBarrier {
                         }
                     }
                 }
+
+                this.train(ownerCap, contested);
             }
 
             LivingEntity pilot = this.getOwner();

@@ -1,5 +1,6 @@
 package radon.jujutsu_kaisen.limb;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -45,15 +47,22 @@ import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
+import org.slf4j.Logger;
+
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 @Mod.EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class LimbHandler {
-    public static final float THRESHOLD = 0.25F;
+    public static final float THRESHOLD = 0.10F;
 
-    private static final float MIN_LOSS = 0.25F;
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final float MIN_LOSS = 0.10F;
+    private static final float MAX_LOSS = 0.80F;
 
     private static final float WHOLE_ARM = 0.15F;
 
@@ -67,13 +76,17 @@ public class LimbHandler {
     private static final int HOBBLE_DURATION = 60;
     private static final int HOBBLE_REFRESH = 40;
 
-    private static final float BLADE_DAMAGE = 10.0F;
     private static final float BLADE_CHANCE = 0.1F;
     private static final float BLADE_RESTRICTION_CHANCE = 0.2F;
-    private static final float FULL_CHARGE = 0.9F;
+
+    private static final int SOUL_WINDOW = 35 * 20;
 
     private static final String SEVER_TAG = "cnc:last_sever";
     private static final int SEVER_COOLDOWN = 60;
+
+    private static final Map<LivingEntity, Float> RAW = new WeakHashMap<>();
+    private static final Map<LivingEntity, Long> STRIKES = new WeakHashMap<>();
+    private static final int STRIKE_WINDOW = 10;
 
     private LimbHandler() {
     }
@@ -114,14 +127,22 @@ public class LimbHandler {
 
         if (cap == null) return;
 
-        if (recent(victim)) return;
+        if (recent(victim)) {
+            if (event.getSource().getEntity() instanceof Player) LOGGER.info("[SeverDebug] {} skipped: sever cooldown active", victim.getName().getString());
+            return;
+        }
 
         DamageSource source = event.getSource();
 
         Wound kind;
         float loss;
 
-        if (source instanceof JJKDamageSources.JujutsuDamageSource jujutsu) {
+        if (strike(source)) {
+            if (!blade(victim, source, raw(victim, event.getAmount()))) return;
+
+            kind = Wound.CLEAN;
+            loss = loss(victim);
+        } else if (source instanceof JJKDamageSources.JujutsuDamageSource jujutsu) {
             Ability ability = jujutsu.getAbility();
 
             if (ability == null) return;
@@ -134,23 +155,31 @@ public class LimbHandler {
 
             if (share < THRESHOLD) return;
 
-            loss = victim.getRandom().nextFloat() < WHOLE_ARM ? 1.0F : Mth.clamp(share, MIN_LOSS, 1.0F);
-        } else if (blade(victim, source, event.getAmount())) {
-            kind = Wound.CLEAN;
-            loss = 1.0F;
+            loss = loss(victim);
         } else {
+            if (source.getEntity() instanceof Player player && HelperMethods.isMelee(source) && sword(player)) {
+                LOGGER.info("[SeverDebug] {} -> {} ({}) rejected: not a fully charged Strike", player.getName().getString(),
+                        victim.getName().getString(), source.getMsgId());
+            }
             return;
         }
 
         Limb limb = target(victim, cap, source.getEntity());
 
-        if (limb == null) return;
+        if (limb == null) {
+            LOGGER.info("[SeverDebug] {} skipped: chosen limb already gone", victim.getName().getString());
+            return;
+        }
 
         float left = cap.getLimb(limb) - loss;
 
         if (left < STUB) left = 0.0F;
 
         cap.wound(limb, left, kind);
+
+        if (!cap.isPossessing() && !radon.jujutsu_kaisen.ability.idle_transfiguration.SoulReinforcement.absorb(victim)) {
+            cap.setSoulTimer(limb, SOUL_WINDOW);
+        }
 
         victim.getPersistentData().putLong(SEVER_TAG, victim.level().getGameTime());
 
@@ -174,18 +203,86 @@ public class LimbHandler {
         return now >= last && now - last < SEVER_COOLDOWN;
     }
 
-    private static boolean blade(ServerPlayer victim, DamageSource source, float amount) {
-        if (amount < BLADE_DAMAGE) return false;
-        if (source instanceof JJKDamageSources.JujutsuDamageSource) return false;
+    @SubscribeEvent
+    public static void onLivingAttack(LivingAttackEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+
+        RAW.put(event.getEntity(), event.getAmount());
+    }
+
+    private static float loss(LivingEntity victim) {
+        if (victim.getRandom().nextFloat() < WHOLE_ARM) return 1.0F;
+
+        return MIN_LOSS + victim.getRandom().nextFloat() * (MAX_LOSS - MIN_LOSS);
+    }
+
+    public static void markStrike(LivingEntity owner) {
+        STRIKES.put(owner, owner.level().getGameTime());
+    }
+
+    private static boolean striking(LivingEntity attacker) {
+        Long time = STRIKES.get(attacker);
+
+        if (time == null) return false;
+
+        long elapsed = attacker.level().getGameTime() - time;
+
+        return elapsed >= 0 && elapsed <= STRIKE_WINDOW;
+    }
+
+    private static boolean strike(DamageSource source) {
         if (!(source.getEntity() instanceof LivingEntity attacker)) return false;
         if (!HelperMethods.isMelee(source)) return false;
-        if (attacker instanceof Player player && player.getAttackStrengthScale(0.5F) <= FULL_CHARGE) return false;
-        if (!sword(attacker)) return false;
+
+        if (attacker instanceof MahoragaEntity) return true;
+        if (!striking(attacker)) return false;
+
+        if (source instanceof JJKDamageSources.JujutsuDamageSource jujutsu) {
+            return jujutsu.getAbility() == JJKAbilities.PUNCH.get();
+        }
+        return true;
+    }
+
+    private static float raw(LivingEntity victim, float fallback) {
+        Float amount = RAW.remove(victim);
+
+        return amount == null ? fallback : Math.max(amount, fallback);
+    }
+
+    private static boolean blade(ServerPlayer victim, DamageSource source, float amount) {
+        String attackerName = source.getEntity() == null ? "none" : source.getEntity().getName().getString();
+        String header = String.format("[SeverDebug] %s -> %s (%s)", attackerName, victim.getName().getString(), source.getMsgId());
+
+        float share = amount / victim.getMaxHealth();
+
+        if (!(source.getEntity() instanceof LivingEntity attacker)) {
+            LOGGER.info("{} rejected: no living attacker", header);
+            return false;
+        }
+        if (!HelperMethods.isMelee(source)) {
+            LOGGER.info("{} rejected: not melee", header);
+            return false;
+        }
+        if (share < THRESHOLD) {
+            LOGGER.info("{} rejected: damage {} is {}% of max health {}, needs {}%", header, amount,
+                    Math.round(share * 100.0F), victim.getMaxHealth(), Math.round(THRESHOLD * 100.0F));
+            return false;
+        }
+        if (!sword(attacker)) {
+            LOGGER.info("{} rejected: no sword (main hand {})", header, attacker.getMainHandItem().getItem());
+            return false;
+        }
 
         float chance = attacker instanceof MahoragaEntity || JJKAbilities.hasTrait(attacker, Trait.HEAVENLY_RESTRICTION)
                 ? BLADE_RESTRICTION_CHANCE : BLADE_CHANCE;
 
-        return victim.getRandom().nextFloat() < chance;
+        float roll = victim.getRandom().nextFloat();
+        boolean success = roll < chance;
+
+        LOGGER.info("{} damage {} ({}% of max health), roll {} vs chance {} -> {}", header, amount,
+                Math.round(share * 100.0F), roll, chance, success ? "SEVER" : "no sever");
+
+        return success;
     }
 
     private static boolean sword(LivingEntity attacker) {
@@ -246,6 +343,40 @@ public class LimbHandler {
         release(player, cap);
         hobble(player, cap);
         regrow(player, cap);
+        settle(cap);
+    }
+
+    private static void settle(ISorcererData cap) {
+        if (cap.isPossessing()) return;
+
+        for (Limb limb : Limb.values()) {
+            int timer = cap.getSoulTimer(limb);
+
+            float ceiling = cap.getSoulCap(limb);
+
+            if (ceiling > 0.0F && ceiling < 1.0F && cap.getLimb(limb) >= ceiling
+                    && (cap.getWound(limb) != Wound.SEALED || cap.getCut(limb) != ceiling)) {
+                cap.wound(limb, ceiling, Wound.SEALED);
+            }
+
+            if (timer <= 0) continue;
+
+            float remaining = cap.getLimb(limb);
+
+            if (remaining >= cap.getVisibleSoulCap(limb)) {
+                cap.setSoulTimer(limb, 0);
+                continue;
+            }
+
+            if (timer > 1) {
+                cap.setSoulTimer(limb, timer - 1);
+                continue;
+            }
+
+            cap.setSoulTimer(limb, 0);
+            cap.setSoulCap(limb, remaining);
+            cap.wound(limb, remaining, remaining > 0.0F ? Wound.SEALED : cap.getWound(limb));
+        }
     }
 
     private static void release(ServerPlayer player, ISorcererData cap) {
@@ -343,12 +474,15 @@ public class LimbHandler {
 
         if (channeled == null || !channeled.isReverseCursedTechnique()) return;
 
+        boolean possessing = cap.isPossessing();
+
         for (Limb limb : Limb.values()) {
             float remaining = cap.getLimb(limb);
+            float ceiling = possessing ? 1.0F : cap.getSoulCap(limb);
 
-            if (remaining >= 1.0F) continue;
+            if (remaining >= ceiling) continue;
 
-            cap.setLimb(limb, remaining + REGROW_PER_TICK * REGROW_STEP);
+            cap.setLimb(limb, Math.min(ceiling, remaining + REGROW_PER_TICK * REGROW_STEP));
 
             if (cap.getLimb(limb) >= 1.0F) cap.addReverseEfficiency(ReverseHandler.PER_LIMB);
         }
@@ -362,6 +496,10 @@ public class LimbHandler {
 
         if (cap == null) return;
 
-        for (Limb limb : Limb.values()) cap.setLimb(limb, 1.0F);
+        for (Limb limb : Limb.values()) {
+            cap.setSoulTimer(limb, 0);
+            cap.setSoulCap(limb, 1.0F);
+            cap.wound(limb, 1.0F, Wound.CLEAN);
+        }
     }
 }

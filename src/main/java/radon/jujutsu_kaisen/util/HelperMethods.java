@@ -272,7 +272,7 @@ public class HelperMethods {
         if (source != null && !(source instanceof Player) && !source.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)  ) return false;
         if (source != null && VeilHandler.canDestroy(source, source.level(),(double) pos.getX(),(double) pos.getY(), (double)pos.getZ()) == false) return false;
         BlockState state = getter.getBlockState(pos);
-        boolean destroyable = !state.isAir() && (!(source.level() instanceof ServerLevel level) || !isInSpawnProtection(level, pos));
+        boolean destroyable = !state.isAir() && (!(getter instanceof ServerLevel level) || !isInSpawnProtection(level, pos));
         if (state.getBlock().defaultDestroyTime() <= Block.INDESTRUCTIBLE) {
             if (getter.getBlockEntity(pos) instanceof DomainBlockEntity be) { 
                 if (source != null && source.level() instanceof ServerLevel level &&  level.getEntity(be.getIdentifier()) instanceof DomainBarrierEntity domain && domain.getHealth() <= 0) {

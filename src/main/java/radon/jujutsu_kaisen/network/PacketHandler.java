@@ -319,6 +319,11 @@ public class PacketHandler {
                 .encoder(EquipAbilityS2CPacket::encode)
                 .consumerMainThread(EquipAbilityS2CPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(radon.jujutsu_kaisen.network.packet.c2s.SetIdleTimerC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(radon.jujutsu_kaisen.network.packet.c2s.SetIdleTimerC2SPacket::new)
+                .encoder(radon.jujutsu_kaisen.network.packet.c2s.SetIdleTimerC2SPacket::encode)
+                .consumerMainThread(radon.jujutsu_kaisen.network.packet.c2s.SetIdleTimerC2SPacket::handle)
+                .add();
         INSTANCE.messageBuilder(SetQuickVeilC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
                 .decoder(SetQuickVeilC2SPacket::new)
                 .encoder(SetQuickVeilC2SPacket::encode)

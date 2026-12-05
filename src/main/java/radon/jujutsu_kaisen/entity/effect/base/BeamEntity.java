@@ -76,6 +76,10 @@ public abstract class BeamEntity extends JujutsuProjectile {
 
     protected abstract double getRange();
 
+    private double scaledRange() {
+        return radon.jujutsu_kaisen.FragileHandler.range(this.getOwner() instanceof LivingEntity owner ? owner : null, this.getRange());
+    }
+
     protected abstract float getDamage();
 
     protected abstract int getDuration();
@@ -300,13 +304,13 @@ public abstract class BeamEntity extends JujutsuProjectile {
 
     private void calculateEndPos() {
         if (this.level().isClientSide) {
-            this.endPosX = this.getX() + this.getRange() * Math.cos(this.renderYaw) * Math.cos(this.renderPitch);
-            this.endPosZ = this.getZ() + this.getRange() * Math.sin(this.renderYaw) * Math.cos(this.renderPitch);
-            this.endPosY = this.getY() + this.getRange() * Math.sin(this.renderPitch);
+            this.endPosX = this.getX() + this.scaledRange() * Math.cos(this.renderYaw) * Math.cos(this.renderPitch);
+            this.endPosZ = this.getZ() + this.scaledRange() * Math.sin(this.renderYaw) * Math.cos(this.renderPitch);
+            this.endPosY = this.getY() + this.scaledRange() * Math.sin(this.renderPitch);
         } else {
-            this.endPosX = this.getX() + this.getRange() * Math.cos(this.getYaw()) * Math.cos(this.getPitch());
-            this.endPosZ = this.getZ() + this.getRange() * Math.sin(this.getYaw()) * Math.cos(this.getPitch());
-            this.endPosY = this.getY() + this.getRange() * Math.sin(this.getPitch());
+            this.endPosX = this.getX() + this.scaledRange() * Math.cos(this.getYaw()) * Math.cos(this.getPitch());
+            this.endPosZ = this.getZ() + this.scaledRange() * Math.sin(this.getYaw()) * Math.cos(this.getPitch());
+            this.endPosY = this.getY() + this.scaledRange() * Math.sin(this.getPitch());
         }
     }
 

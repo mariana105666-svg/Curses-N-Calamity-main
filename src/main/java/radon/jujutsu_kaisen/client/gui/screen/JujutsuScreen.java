@@ -50,6 +50,8 @@ public class JujutsuScreen extends Screen {
 
     private static int abilitySize = 1;
 
+    private static int soulSize = 1;
+
     private static int active = 1;
 
     private static int extra = 0;
@@ -90,7 +92,7 @@ public class JujutsuScreen extends Screen {
     }
 
     private boolean isOverSize(double x, double y) {
-        if (!(this.selectedTab instanceof AbilityTab)) return false;
+        if (!isSizable(this.selectedTab)) return false;
 
         int left = this.windowLeft() + SIZE_BUTTON_X;
         int top = this.windowTop() + SIZE_BUTTON_Y;
@@ -98,8 +100,12 @@ public class JujutsuScreen extends Screen {
         return x >= left && x < left + SIZE_BUTTON && y >= top && y < top + SIZE_BUTTON;
     }
 
+    private static boolean isSizable(@Nullable JJKTab tab) {
+        return tab instanceof AbilityTab || tab instanceof SoulTab;
+    }
+
     private void renderSize(GuiGraphics graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
-        if (!(this.selectedTab instanceof AbilityTab)) return;
+        if (!isSizable(this.selectedTab)) return;
 
         int left = offsetX + SIZE_BUTTON_X;
         int top = offsetY + SIZE_BUTTON_Y;
@@ -108,7 +114,7 @@ public class JujutsuScreen extends Screen {
         graphics.fill(left, top, left + SIZE_BUTTON, top + SIZE_BUTTON,
                 this.isOverSize(mouseX, mouseY) ? SIZE_BUTTON_HOVER : SIZE_BUTTON_FILL);
 
-        Component label = Component.literal(String.valueOf(abilitySize));
+        Component label = Component.literal(String.valueOf(this.selectedTab instanceof SoulTab ? soulSize : abilitySize));
 
         graphics.drawString(this.font, label,
                 left + (SIZE_BUTTON - this.font.width(label)) / 2 + 1,
@@ -159,7 +165,8 @@ public class JujutsuScreen extends Screen {
 
     private void resize(@Nullable JJKTab tab) {
         abilitySize = Mth.clamp(abilitySize, 1, this.maxSize());
-        active = tab instanceof AbilityTab ? abilitySize : 1;
+        soulSize = Mth.clamp(soulSize, 1, this.maxSize());
+        active = tab instanceof AbilityTab ? abilitySize : tab instanceof SoulTab ? soulSize : 1;
         extra = tab == null ? 0 : tab.extraHeight();
     }
 
@@ -230,6 +237,7 @@ public class JujutsuScreen extends Screen {
         }
 
         this.tabs.add(new MovesTab(this.minecraft, this, JJKTabType.ABOVE, quickVeil ? 3 : 2, 1));
+        this.tabs.add(new SoulTab(this.minecraft, this, JJKTabType.ABOVE, quickVeil ? 4 : 3, 1));
 
         maxPages = 1;
 
@@ -241,7 +249,11 @@ public class JujutsuScreen extends Screen {
     @Override
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
         if (pButton == 0 && this.isOverSize(pMouseX, pMouseY)) {
-            abilitySize = abilitySize >= this.maxSize() ? 1 : abilitySize + 1;
+            if (this.selectedTab instanceof SoulTab) {
+                soulSize = soulSize >= this.maxSize() ? 1 : soulSize + 1;
+            } else {
+                abilitySize = abilitySize >= this.maxSize() ? 1 : abilitySize + 1;
+            }
             return true;
         }
 

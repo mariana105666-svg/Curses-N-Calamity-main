@@ -43,7 +43,7 @@ public class SeveredArmLayer<T extends AbstractClientPlayer, M extends PlayerMod
             arm.translateAndRotate(pose);
 
             VoxelArm.render(pose, buffers, light, this.getTextureLocation(player), arm, sleeve, remaining,
-                    data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED, seed(player, limb));
+                    data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED, data.wounds[limb.ordinal()] == Wound.SEALED, seed(player, limb));
 
             pose.popPose();
         }

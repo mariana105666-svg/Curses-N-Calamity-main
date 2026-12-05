@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.network.NetworkEvent;
 import radon.jujutsu_kaisen.capability.data.sorcerer.SorcererDataHandler;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
+import radon.jujutsu_kaisen.limb.Limb;
 import radon.jujutsu_kaisen.network.PacketHandler;
 import radon.jujutsu_kaisen.network.packet.s2c.ReceiveVisualDataS2CPacket;
 
@@ -41,6 +42,15 @@ public class RequestVisualDataC2SPacket {
                 target.getCapability(SorcererDataHandler.INSTANCE).ifPresent(cap -> {
                     ClientVisualHandler.ClientData data = new ClientVisualHandler.ClientData(cap.getToggled(), cap.getChanneled(), cap.getTraits(), cap.getTechniques(), cap.getTechnique(), cap.getType(),
                             cap.getExperience(), cap.getCursedEnergyColor(), cap.getActivePoses());
+
+                    for (Limb limb : Limb.values()) {
+                        data.limbs[limb.ordinal()] = cap.getLimb(limb);
+                        data.cuts[limb.ordinal()] = cap.getCut(limb);
+                        data.wounds[limb.ordinal()] = cap.getWound(limb);
+                        data.soulCaps[limb.ordinal()] = cap.getVisibleSoulCap(limb);
+                        data.soulMarked[limb.ordinal()] = cap.getSoulTimer(limb) > 0;
+                        data.soulDeadlines[limb.ordinal()] = cap.getSoulTimer(limb) > 0 ? target.level().getGameTime() + cap.getSoulTimer(limb) : 0L;
+                    }
                     PacketHandler.sendToClient(new ReceiveVisualDataS2CPacket(this.src, data.serializeNBT()), sender);
                 });
             }

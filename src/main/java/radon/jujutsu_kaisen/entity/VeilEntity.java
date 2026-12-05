@@ -68,6 +68,8 @@ public class VeilEntity extends Entity implements IVeil {
 
     private List<Modifier> modifiers;
 
+    private boolean chunkAnchored;
+
     @Nullable
     private BlockPos center;
 
@@ -162,7 +164,7 @@ public class VeilEntity extends Entity implements IVeil {
         this.total = pCompound.getInt("total");
         this.setTime(pCompound.getInt("time"));
         this.setRadius(pCompound.getInt("radius"));
-        this.modifiers = ModifierUtils.deserialize(pCompound.getList("modifiers", CompoundTag.TAG_LIST));
+        this.modifiers = ModifierUtils.deserialize(pCompound.getList("modifiers", CompoundTag.TAG_COMPOUND));
 
         if (pCompound.contains("center")) {
             this.center = NbtUtils.readBlockPos(pCompound.getCompound("center"));
@@ -259,10 +261,32 @@ public class VeilEntity extends Entity implements IVeil {
         }
     }
 
+    private boolean isAdmin() {
+        if (this.modifiers == null) return false;
+
+        for (Modifier modifier : this.modifiers) {
+            if (modifier.getType() == Modifier.Type.ADMIN) return true;
+        }
+        return false;
+    }
+
+    private void anchorChunk(boolean add) {
+        if (!(this.level() instanceof ServerLevel level)) return;
+
+        net.minecraft.world.level.ChunkPos chunk = this.chunkPosition();
+
+        net.minecraftforge.common.world.ForgeChunkManager.forceChunk(level, radon.jujutsu_kaisen.JujutsuKaisen.MOD_ID,
+                this, chunk.x, chunk.z, add, true);
+
+        this.chunkAnchored = add;
+    }
+
     @Override
     public void remove(@NotNull RemovalReason pReason) {
         if (!this.level().isClientSide && (pReason == RemovalReason.DISCARDED || pReason == RemovalReason.KILLED)) {
             this.removeBarrier();
+
+            if (this.isAdmin()) this.anchorChunk(false);
         }
 
         super.remove(pReason);
@@ -493,6 +517,8 @@ public class VeilEntity extends Entity implements IVeil {
         }
 
         if (this.level().isClientSide) return;
+
+        if (!this.chunkAnchored && this.isAdmin()) this.anchorChunk(true);
 
         boolean completed = this.getTime() >= radius * 2;
 

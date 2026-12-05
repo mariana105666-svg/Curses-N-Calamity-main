@@ -29,6 +29,25 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
 public class SoulReinforcement extends Ability implements Ability.IToggled {
+    public static final float SEVER_COST = 75.0F;
+    public static final float RCT_DISCOUNT = 0.45F;
+
+    public static boolean isActive(LivingEntity owner) {
+        return JJKAbilities.hasToggled(owner, JJKAbilities.SOUL_REINFORCEMENT.get());
+    }
+
+    public static boolean absorb(LivingEntity owner) {
+        if (!isActive(owner)) return false;
+
+        ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
+
+        if (cap == null || cap.getEnergy() < SEVER_COST) return false;
+
+        cap.useEnergy(SEVER_COST);
+
+        return true;
+    }
+
     @Override
     public boolean isScalable(LivingEntity owner) {
         return false;

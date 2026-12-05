@@ -128,6 +128,9 @@ public class Punch extends Ability implements Ability.ICharged{
         owner.swing(InteractionHand.MAIN_HAND);
         if (!(owner.level() instanceof ServerLevel level)) return false;
         float power = (float) Math.min(20, this.getCharge(owner)) / 20;
+
+        if (power >= 1.0F) radon.jujutsu_kaisen.limb.LimbHandler.markStrike(owner);
+
         ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElseThrow();
 
         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);

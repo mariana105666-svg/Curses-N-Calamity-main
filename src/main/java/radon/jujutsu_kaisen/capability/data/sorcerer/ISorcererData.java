@@ -204,6 +204,14 @@ public interface ISorcererData {
 
     void addTrait(Trait trait);
 
+    float getFragileArm();
+
+    void setFragileArm(float remaining);
+
+    boolean isFragileRestored();
+
+    void setFragileRestored(boolean restored);
+
     void addTraits(List<Trait> traits);
 
     void removeTrait(Trait trait);
@@ -528,7 +536,6 @@ public interface ISorcererData {
     float LIQUID_SHIELD_PER_BLOCK = 2.3F;
     float METAL_CAGE_PER_HIT = 2.1F;
     float METAL_SPIKES_PER_USE = 2.5F;
-    float SIMPLE_DOMAIN_PER_USE = 0.6F;
     float ENLARGED_SIMPLE_DOMAIN_MASTERY = 100.0F;
     float MINI_UZUMAKI_MASTERY = 150.0F;
     float BURNOUT_STAT_MAX = 100.0F;
@@ -615,6 +622,24 @@ public interface ISorcererData {
     float getCut(Limb limb);
 
     void wound(Limb limb, float remaining, Wound type);
+
+    float getSoulCap(Limb limb);
+
+    void setSoulCap(Limb limb, float cap);
+
+    float getVisibleSoulCap(Limb limb);
+
+    int getSoulTimer(Limb limb);
+
+    void setSoulTimer(Limb limb, int ticks);
+
+    int getIdleTimer();
+
+    void setIdleTimer(int seconds);
+
+    void stashLimbs();
+
+    void restoreLimbs();
 
     float getBodyHealth();
 

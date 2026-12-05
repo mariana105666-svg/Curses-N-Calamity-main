@@ -173,6 +173,10 @@ public class ClientVisualHandler {
         public float[] cuts = whole();
         public Wound[] wounds = unhurt();
 
+        public float[] soulCaps = whole();
+        public boolean[] soulMarked = new boolean[Limb.values().length];
+        public long[] soulDeadlines = new long[Limb.values().length];
+
         private static float[] whole() {
             float[] limbs = new float[Limb.values().length];
             Arrays.fill(limbs, 1.0F);
@@ -237,6 +241,20 @@ public class ClientVisualHandler {
                 for (int i = 0; i < Math.min(wounds.size(), this.wounds.length); i++) {
                     this.wounds[i] = Wound.values()[wounds.getInt(i)];
                 }
+            }
+
+            this.soulCaps = whole();
+            this.soulMarked = new boolean[Limb.values().length];
+            this.soulDeadlines = new long[Limb.values().length];
+
+            ListTag soulCaps = nbt.getList("soul_caps", Tag.TAG_FLOAT);
+            byte[] soulMarked = nbt.getByteArray("soul_marked");
+            long[] soulDeadlines = nbt.getLongArray("soul_deadlines");
+
+            for (int i = 0; i < this.soulCaps.length; i++) {
+                if (i < soulCaps.size()) this.soulCaps[i] = soulCaps.getFloat(i);
+                if (i < soulMarked.length) this.soulMarked[i] = soulMarked[i] != 0;
+                if (i < soulDeadlines.length) this.soulDeadlines[i] = soulDeadlines[i];
             }
 
             this.toggled = new HashSet<>();
@@ -305,6 +323,16 @@ public class ClientVisualHandler {
             nbt.put("limbs", limbs);
             nbt.put("cuts", cuts);
             nbt.put("wounds", wounds);
+
+            ListTag soulCaps = new ListTag();
+            byte[] soulMarked = new byte[this.soulMarked.length];
+
+            for (float soulCap : this.soulCaps) soulCaps.add(FloatTag.valueOf(soulCap));
+            for (int i = 0; i < soulMarked.length; i++) soulMarked[i] = (byte) (this.soulMarked[i] ? 1 : 0);
+
+            nbt.put("soul_caps", soulCaps);
+            nbt.putByteArray("soul_marked", soulMarked);
+            nbt.putLongArray("soul_deadlines", this.soulDeadlines);
 
             ListTag toggledTag = new ListTag();
 

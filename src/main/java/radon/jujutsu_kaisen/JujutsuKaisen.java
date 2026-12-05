@@ -105,6 +105,8 @@ public class JujutsuKaisen {
 
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         PacketHandler.register();
+
+        net.minecraftforge.common.world.ForgeChunkManager.setForcedChunkLoadingCallback(MOD_ID, (level, helper) -> {});
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {

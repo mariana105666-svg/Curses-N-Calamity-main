@@ -17,7 +17,8 @@ public enum Trait {
     DEATH_PAINTING,
     PRODIGY,
     SIMURIAN,
-    RAW_OUTPUT;
+    RAW_OUTPUT,
+    HEAVENLY_RESTRICTION_FRAGILE;
 
     public Component getName() {
         return Component.translatable(String.format("trait.%s.%s", JujutsuKaisen.MOD_ID, this.name().toLowerCase()));

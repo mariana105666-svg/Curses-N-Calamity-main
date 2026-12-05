@@ -49,6 +49,7 @@ import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.entity.ai.goal.*;
 import radon.jujutsu_kaisen.entity.base.ICommandable;
 import radon.jujutsu_kaisen.entity.base.ISorcerer;
+import radon.jujutsu_kaisen.entity.SpawnPressure;
 import radon.jujutsu_kaisen.network.PacketHandler;
 import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
 import radon.jujutsu_kaisen.util.SorcererUtil;
@@ -113,20 +114,29 @@ public abstract class CursedSpirit extends TamableAnimal implements GeoEntity, I
     @Override
     public boolean checkSpawnRules(@NotNull LevelAccessor pLevel, @NotNull MobSpawnType pSpawnReason) {
         if (pSpawnReason == MobSpawnType.NATURAL || pSpawnReason == MobSpawnType.CHUNK_GENERATION) {
-            if (this.isInVillage()) {
+            boolean special = this.getGrade().ordinal() >= SorcererGrade.SPECIAL_GRADE.ordinal();
+            int pressure = this instanceof DisasterCurse ? 0 : SpawnPressure.count(pLevel, this.position());
+            boolean village = this.isInVillage();
+
+            if (village) {
                 if (!this.level().isNight()) return false;
                 if (ConfigHolder.SERVER.curseVillageSpawnRate.get() == 0) {
                     return false;
                 }
-                if (this.random.nextInt(Math.max(1, Mth.floor((ConfigHolder.SERVER.curseVillageSpawnRate.get()  * ((SorcererGrade.GRADE_3.getRequiredExperience() + this.getExperience()) / SorcererGrade.SPECIAL_GRADE.getRequiredExperience() ) )  / (this.level().isNight() ? 2.0F : 1.0F)))) != 0) return false;
-                if (this.getGrade().ordinal() == SorcererGrade.SPECIAL_GRADE.ordinal()) return false;
+                int bound = Math.max(1, Mth.floor((ConfigHolder.SERVER.curseVillageSpawnRate.get()  * ((SorcererGrade.GRADE_3.getRequiredExperience() + this.getExperience()) / SorcererGrade.SPECIAL_GRADE.getRequiredExperience() ) )  / (this.level().isNight() ? 2.0F : 1.0F)));
+
+                if (special && pressure > 0) bound = Math.max(1, bound / SpawnPressure.curseBoost(pressure));
+
+                if (this.random.nextInt(bound) != 0) return false;
+                if (special && pressure == 0) return false;
+                if (!special && this.random.nextFloat() < SpawnPressure.curseSuppression(pressure)) return false;
             } else if (!this.isInFortress()) {
                 return false;
             }
 
-            if (this.getGrade().ordinal() < SorcererGrade.SPECIAL_GRADE.ordinal()) {
-                if (!this.isInVillage() && !this.isInFortress()) return false;
-            } else if (!this.isInFortress()) {
+            if (!special) {
+                if (!village && !this.isInFortress()) return false;
+            } else if (!this.isInFortress() && !(village && pressure > 0)) {
                 return false;
             }
         }

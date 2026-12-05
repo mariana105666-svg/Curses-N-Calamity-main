@@ -653,12 +653,13 @@ public class ServerConfig {
                                 CursedTechnique.CURSED_ENERGY_DISCHARGE.name(),
                                 CursedTechnique.CONSTRUCTION.name(),
                                 CursedTechnique.BLOOD_MANIPULATION.name(),
+                                CursedTechnique.PUPPET_MANIPULATION.name(),
                                 CursedTechnique.TECHNIQUELESS.name()
                         ),
                         ignored -> true
                 );
 
-        this.unlockableCursedSpiritTechniques = builder.comment("Techniques that are unlockable by Curses by default")
+        this.unlockableCursedSpiritTechniques =builder.comment("Techniques that are unlockable by Curses by default")
                 .translation("config.cnc.unlockable_cursed_spirit_techniques")
                 .defineList("unlockableCursedSpiritTechniques", () -> List.of(
                                 CursedTechnique.CURSE_MANIPULATION.name(),

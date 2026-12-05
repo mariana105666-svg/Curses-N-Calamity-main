@@ -54,7 +54,8 @@ public class JujutsuRebirthItem extends Item {
         if (cap == null) return InteractionResultHolder.fail(stack);
 
         boolean experienced = cap.getExperience() >= REQUIRED_EXPERIENCE;
-        boolean mastered = cap.hasNode(ISorcererData.CE3_NODE) && cap.getEfficiencyAdvanced() >= ISorcererData.CE3_MAX;
+        boolean mastered = cap.hasTrait(radon.jujutsu_kaisen.capability.data.sorcerer.Trait.HEAVENLY_RESTRICTION)
+                || (cap.hasNode(ISorcererData.CE3_NODE) && cap.getEfficiencyAdvanced() >= ISorcererData.CE3_MAX);
 
         if (!experienced || !mastered) {
             pPlayer.displayClientMessage(message("locked"), true);

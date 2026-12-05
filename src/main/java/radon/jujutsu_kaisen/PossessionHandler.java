@@ -96,6 +96,8 @@ public class PossessionHandler {
 
         if (!cap.isInside()) stash(player, cap);
 
+        cap.stashLimbs();
+
         wear(player, record);
 
         player.teleportTo(destination.x, destination.y, destination.z);
@@ -183,6 +185,8 @@ public class PossessionHandler {
 
         restore(player, cap);
 
+        cap.restoreLimbs();
+
         if (inside) {
             if (vessel != null) vessel.discard();
         } else if (vessel != null) {
@@ -244,7 +248,7 @@ public class PossessionHandler {
     private static boolean drain(ServerPlayer player, ISorcererData cap, ServerLevel level) {
         float cost;
 
-        if (cap.isInside()) {
+        if (cap.isInside() || FragileHandler.isFragile(player)) {
             cost = ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue() * INSIDE_DRAIN;
         } else {
             VesselEntity vessel = vessel(level, cap);

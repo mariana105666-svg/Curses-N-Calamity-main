@@ -73,7 +73,7 @@ public class PerfectBodyOverlay implements IOverlay {
         arm.translateAndRotate(poseStack);
 
         VoxelArm.render(poseStack, buffer, packedLight, texture, arm, sleeve, remaining,
-                data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED,
+                data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED, data.wounds[limb.ordinal()] == Wound.SEALED,
                 SeveredArmLayer.seed(entity, limb));
 
         poseStack.popPose();

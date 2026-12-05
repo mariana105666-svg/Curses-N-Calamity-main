@@ -31,18 +31,6 @@ public class AbilityHandler {
         return ability instanceof Ability.IAttack || ability instanceof IRMBAble;
     }
 
-    private static void rewardSimpleDomain(LivingEntity owner, Ability ability) {
-        if (owner.level().isClientSide) return;
-        if (ability != JJKAbilities.SIMPLE_DOMAIN.get()) return;
-
-        ISorcererData cap = owner.getCapability(SorcererDataHandler.INSTANCE).resolve().orElse(null);
-
-        if (cap == null) return;
-        if (!cap.hasNode(ISorcererData.SIMPLE_DOMAIN_NODE)) return;
-
-        cap.addSimpleDomainMastery(ISorcererData.SIMPLE_DOMAIN_PER_USE);
-    }
-
     public static void reward(LivingEntity owner, Ability ability) {
         if (owner.level().isClientSide) return;
 
@@ -143,7 +131,6 @@ public class AbilityHandler {
 
                 if (activating) {
                     rewardActivation(owner, ability);
-                    rewardSimpleDomain(owner, ability);
                 }
             }
             return status;
@@ -162,7 +149,6 @@ public class AbilityHandler {
 
                 if (activating) {
                     rewardActivation(owner, ability);
-                    rewardSimpleDomain(owner, ability);
                 }
             }
             return status;

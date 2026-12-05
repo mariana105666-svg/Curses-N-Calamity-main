@@ -133,6 +133,16 @@ public class SorcererData implements ISorcererData {
     private float foodBoost;
     private int foodBoostTime;
     private int combatTime;
+
+    private static final float FRAGILE_ARM_MIN = 0.2F;
+    private static final float FRAGILE_ARM_MAX = 0.5F;
+    private static final float FRAGILE_OUTPUT_BONUS = 0.1F;
+    private static final double FRAGILE_HEALTH = 30.0D;
+
+    private float fragileArm;
+    private boolean fragileRestored;
+
+    private int idleTimer;
     private int silenced;
     private int disarmed;
     private int disable;
@@ -203,10 +213,17 @@ public class SorcererData implements ISorcererData {
     private final float[] limbs = new float[Limb.values().length];
     private final float[] cuts = new float[Limb.values().length];
     private final Wound[] wounds = new Wound[Limb.values().length];
+
+    private final float[] soulCaps = new float[Limb.values().length];
+    private final int[] soulTimers = new int[Limb.values().length];
+
+    @Nullable
+    private CompoundTag bodyLimbs;
     {
         Arrays.fill(this.limbs, 1.0F);
         Arrays.fill(this.cuts, 1.0F);
         Arrays.fill(this.wounds, Wound.CLEAN);
+        Arrays.fill(this.soulCaps, 1.0F);
     }
 
     @Nullable
@@ -341,6 +358,12 @@ public class SorcererData implements ISorcererData {
             data.limbs = this.limbs.clone();
             data.cuts = this.cuts.clone();
             data.wounds = this.wounds.clone();
+
+            for (Limb limb : Limb.values()) {
+                data.soulCaps[limb.ordinal()] = this.getVisibleSoulCap(limb);
+                data.soulMarked[limb.ordinal()] = this.soulTimers[limb.ordinal()] > 0;
+                data.soulDeadlines[limb.ordinal()] = this.soulTimers[limb.ordinal()] > 0 ? this.owner.level().getGameTime() + this.soulTimers[limb.ordinal()] : 0L;
+            }
             PacketHandler.broadcast(new SyncVisualDataS2CPacket(this.owner.getUUID(), data.serializeNBT()));
         }
     }
@@ -1180,6 +1203,91 @@ public class SorcererData implements ISorcererData {
     }
 
     @Override
+    public float getSoulCap(Limb limb) {
+        return this.soulCaps[limb.ordinal()];
+    }
+
+    @Override
+    public void setSoulCap(Limb limb, float cap) {
+        float clamped = Mth.clamp(cap, 0.0F, 1.0F);
+
+        if (this.soulCaps[limb.ordinal()] == clamped) return;
+
+        this.soulCaps[limb.ordinal()] = clamped;
+
+        this.sync();
+    }
+
+    @Override
+    public float getVisibleSoulCap(Limb limb) {
+        float cap = this.soulCaps[limb.ordinal()];
+
+        if (limb == Limb.LEFT_ARM && this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE) && !this.fragileRestored) {
+            cap = Math.min(cap, this.getFragileArm());
+        }
+        return cap;
+    }
+
+    @Override
+    public int getSoulTimer(Limb limb) {
+        return this.soulTimers[limb.ordinal()];
+    }
+
+    @Override
+    public void setSoulTimer(Limb limb, int ticks) {
+        int previous = this.soulTimers[limb.ordinal()];
+
+        this.soulTimers[limb.ordinal()] = Math.max(0, ticks);
+
+        if ((previous > 0) != (ticks > 0)) this.sync();
+    }
+
+    @Override
+    public void stashLimbs() {
+        if (this.bodyLimbs != null) return;
+
+        CompoundTag stored = new CompoundTag();
+        ListTag limbs = new ListTag();
+        ListTag cuts = new ListTag();
+        ListTag wounds = new ListTag();
+
+        for (float limb : this.limbs) limbs.add(FloatTag.valueOf(limb));
+        for (float cut : this.cuts) cuts.add(FloatTag.valueOf(cut));
+        for (Wound wound : this.wounds) wounds.add(IntTag.valueOf(wound.ordinal()));
+
+        stored.put("limbs", limbs);
+        stored.put("cuts", cuts);
+        stored.put("wounds", wounds);
+
+        this.bodyLimbs = stored;
+
+        Arrays.fill(this.limbs, 1.0F);
+        Arrays.fill(this.cuts, 1.0F);
+        Arrays.fill(this.wounds, Wound.CLEAN);
+
+        this.sync();
+    }
+
+    @Override
+    public void restoreLimbs() {
+        if (this.bodyLimbs == null) return;
+
+        ListTag limbs = this.bodyLimbs.getList("limbs", Tag.TAG_FLOAT);
+        ListTag cuts = this.bodyLimbs.getList("cuts", Tag.TAG_FLOAT);
+        ListTag wounds = this.bodyLimbs.getList("wounds", Tag.TAG_INT);
+
+        for (int i = 0; i < this.limbs.length; i++) {
+            this.limbs[i] = i < limbs.size() ? limbs.getFloat(i) : 1.0F;
+            this.cuts[i] = i < cuts.size() ? cuts.getFloat(i) : 1.0F;
+            this.wounds[i] = i < wounds.size() ? Wound.values()[wounds.getInt(i)] : Wound.CLEAN;
+        }
+
+        this.bodyLimbs = null;
+
+        this.sync();
+    }
+
+    @Override
     public float getBodyHealth() {
         return this.bodyHealth;
     }
@@ -1461,6 +1569,8 @@ public class SorcererData implements ISorcererData {
             PlayerUtil.giveAdvancement(player, "cursed_womb_awakening");
         if (this.traits.contains(Trait.RAW_OUTPUT))
             PlayerUtil.giveAdvancement(player, "raw_output");
+        if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE))
+            PlayerUtil.giveAdvancement(player, "heavenly_restriction_fragile");
     }
 
     @Override
@@ -1532,6 +1642,16 @@ public class SorcererData implements ISorcererData {
     @Override
     public void updateMaxHealth() {
             if (this.isPossessing()) return;
+
+            if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE) && !this.fragileRestored) {
+                EntityUtil.applyModifier(this.owner, Attributes.MAX_HEALTH, MAX_HEALTH_UUID, "Max health",
+                        FRAGILE_HEALTH - this.owner.getAttributeBaseValue(Attributes.MAX_HEALTH), AttributeModifier.Operation.ADDITION);
+
+                if (this.owner.getHealth() > this.owner.getMaxHealth()) {
+                    this.owner.setHealth(this.owner.getMaxHealth());
+                }
+                return;
+            }
 
             double health = (Math.ceil(((this.getRealPower() - 1.0F) * ConfigHolder.SERVER.npcHPMult.get().floatValue() ) / 20) * 20) + ConfigHolder.SERVER.npcHPMin.get();
             if (this.traits.contains(Trait.HEAVENLY_RESTRICTION)) {
@@ -1670,7 +1790,11 @@ public class SorcererData implements ISorcererData {
         }
 
         if (!this.owner.level().isClientSide) {
-            this.energy = Math.min(this.energy + this.getRegeneration(), this.getMaxEnergy());
+            if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE)) {
+                this.energy += this.getRegeneration();
+            } else {
+                this.energy = Math.min(this.energy + this.getRegeneration(), this.getMaxEnergy());
+            }
         }
 
         this.syncEnergy();
@@ -1816,6 +1940,10 @@ public class SorcererData implements ISorcererData {
 
         if (this.traits.contains(Trait.RAW_OUTPUT)) {
             output += RAW_OUTPUT_BONUS;
+        }
+
+        if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE)) {
+            output += FRAGILE_OUTPUT_BONUS;
         }
 
         return output * (1.0F - ((float) this.brainDamage / JJKConstants.MAX_BRAIN_DAMAGE));
@@ -2527,10 +2655,50 @@ public class SorcererData implements ISorcererData {
 
     @Override
     public void addTrait(Trait trait) {
-        this.traits.add(trait);
+        if (this.traits.add(trait) && trait == Trait.HEAVENLY_RESTRICTION_FRAGILE) {
+            this.fragileRestored = false;
+        }
+
+        if (trait == Trait.HEAVENLY_RESTRICTION_FRAGILE && this.fragileArm <= 0.0F) {
+            this.fragileArm = FRAGILE_ARM_MIN + HelperMethods.RANDOM.nextFloat() * (FRAGILE_ARM_MAX - FRAGILE_ARM_MIN);
+        }
+
         this.sync();
 
         if (this.refreshUnlocks()) this.syncFull();
+    }
+
+    @Override
+    public float getFragileArm() {
+        if (this.fragileArm <= 0.0F) {
+            this.fragileArm = FRAGILE_ARM_MIN + HelperMethods.RANDOM.nextFloat() * (FRAGILE_ARM_MAX - FRAGILE_ARM_MIN);
+        }
+        return this.fragileArm;
+    }
+
+    @Override
+    public void setFragileArm(float remaining) {
+        this.fragileArm = remaining;
+    }
+
+    @Override
+    public boolean isFragileRestored() {
+        return this.fragileRestored;
+    }
+
+    @Override
+    public void setFragileRestored(boolean restored) {
+        this.fragileRestored = restored;
+    }
+
+    @Override
+    public int getIdleTimer() {
+        return this.idleTimer;
+    }
+
+    @Override
+    public void setIdleTimer(int seconds) {
+        this.idleTimer = Math.max(0, seconds);
     }
 
     @Override
@@ -2811,7 +2979,9 @@ public class SorcererData implements ISorcererData {
     public void addEnergy(float amount) {
         if (this.owner != null && this.owner.level().isClientSide) return;
 
-        this.energy = Math.min(this.getMaxEnergy(), this.energy + amount);
+        this.energy = this.traits.contains(Trait.HEAVENLY_RESTRICTION_FRAGILE)
+                ? this.energy + amount
+                : Math.min(this.getMaxEnergy(), this.energy + amount);
         this.sync();
     }
 
@@ -3567,6 +3737,10 @@ public float getMaxEnergy() {
                 this.addTrait(Trait.RAW_OUTPUT);
             }
 
+            if (this.technique == CursedTechnique.PUPPET_MANIPULATION && HelperMethods.RANDOM.nextInt(4) == 0) {
+                this.addTrait(Trait.HEAVENLY_RESTRICTION_FRAGILE);
+            }
+
             if (this.technique == CursedTechnique.BLOOD_MANIPULATION
                     && (isUniqueTraitAllowed(Trait.DEATH_PAINTING) || !traits.contains(Trait.DEATH_PAINTING))
                     && HelperMethods.RANDOM.nextInt(4) == 0) {
@@ -3800,6 +3974,18 @@ public float getMaxEnergy() {
         nbt.putFloat("food_boost", this.foodBoost);
         nbt.putInt("food_boost_time", this.foodBoostTime);
         nbt.putInt("combat_time", this.combatTime);
+        nbt.putFloat("fragile_arm", this.fragileArm);
+        nbt.putBoolean("fragile_restored", this.fragileRestored);
+        nbt.putInt("idle_timer", this.idleTimer);
+
+        if (this.bodyLimbs != null) nbt.put("body_limbs", this.bodyLimbs.copy());
+
+        ListTag soulCaps = new ListTag();
+
+        for (float soulCap : this.soulCaps) soulCaps.add(FloatTag.valueOf(soulCap));
+
+        nbt.put("soul_caps", soulCaps);
+        nbt.putIntArray("soul_timers", this.soulTimers);
         nbt.putInt("silenced", this.silenced);
         nbt.putInt("self_hit", this.selfHit);
         nbt.putInt("throat_damage", this.throatDamage);
@@ -4170,6 +4356,18 @@ public float getMaxEnergy() {
         this.foodBoost = nbt.getFloat("food_boost");
         this.foodBoostTime = nbt.getInt("food_boost_time");
         this.combatTime = nbt.getInt("combat_time");
+        this.fragileArm = nbt.getFloat("fragile_arm");
+        this.fragileRestored = nbt.getBoolean("fragile_restored");
+        this.idleTimer = nbt.getInt("idle_timer");
+        this.bodyLimbs = nbt.contains("body_limbs") ? nbt.getCompound("body_limbs").copy() : null;
+
+        ListTag soulCaps = nbt.getList("soul_caps", Tag.TAG_FLOAT);
+        int[] soulTimers = nbt.getIntArray("soul_timers");
+
+        for (int i = 0; i < this.soulCaps.length; i++) {
+            this.soulCaps[i] = i < soulCaps.size() ? soulCaps.getFloat(i) : 1.0F;
+            this.soulTimers[i] = i < soulTimers.length ? soulTimers[i] : 0;
+        }
         this.maxEnergy = nbt.getFloat("max_energy");
         this.extraEnergy = nbt.getFloat("extra_energy");
         this.additionalEnergy = nbt.getFloat("additional_energy");

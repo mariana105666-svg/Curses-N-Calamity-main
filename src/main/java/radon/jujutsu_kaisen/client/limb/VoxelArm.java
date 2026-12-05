@@ -36,7 +36,7 @@ public final class VoxelArm {
     }
 
     public static void render(PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation skin,
-                              ModelPart arm, ModelPart sleeve, float remaining, float cut, boolean torn, long seed) {
+                              ModelPart arm, ModelPart sleeve, float remaining, float cut, boolean torn, boolean sealed, long seed) {
         if (remaining >= 1.0F || remaining <= 0.0F) return;
 
         CubeFaces base = CubeFaces.of(arm);
@@ -56,6 +56,11 @@ public final class VoxelArm {
 
         emit(pose, skinBuffer, light, outer, grid, Pass.SURFACE);
 
+        if (sealed && remaining <= cut) {
+            emit(pose, skinBuffer, light, base, grid, Pass.SEALED);
+            return;
+        }
+
         VertexConsumer interior = buffers.getBuffer(RenderType.entityCutoutNoCull(INTERIOR));
 
         emit(pose, interior, light, base, grid, Pass.INTERIOR);
@@ -63,7 +68,8 @@ public final class VoxelArm {
 
     private enum Pass {
         SURFACE,
-        INTERIOR
+        INTERIOR,
+        SEALED
     }
 
     private static final class Grid {
@@ -235,6 +241,11 @@ public final class VoxelArm {
                                     centre(d, lo, y1, Direction.Axis.Y), centre(d, z0, z1, Direction.Axis.Z));
 
                             quad(buffer, matrix, normal, light, d, x0, lo, z0, x1, y1, z1, uv[0], uv[1], 1.0F, 1.0F, 1.0F);
+                        } else if (pass == Pass.SEALED) {
+                            float[] uv = box.uv(nearestSide(grid.width, grid.depth, x, z),
+                                    (x0 + x1) / 2.0F, (lo + y1) / 2.0F, (z0 + z1) / 2.0F);
+
+                            quad(buffer, matrix, normal, light, d, x0, lo, z0, x1, y1, z1, uv[0], uv[1], 1.0F, 1.0F, 1.0F);
                         } else {
                             float[] c = flesh(grid.width, grid.depth, x, z, y);
 
@@ -244,6 +255,15 @@ public final class VoxelArm {
                 }
             }
         }
+    }
+
+    private static Direction nearestSide(int width, int depth, int x, int z) {
+        int dx = Math.min(x, width - 1 - x);
+        int dz = Math.min(z, depth - 1 - z);
+
+        if (dx <= dz) return x * 2 < width ? Direction.WEST : Direction.EAST;
+
+        return z * 2 < depth ? Direction.NORTH : Direction.SOUTH;
     }
 
     private static float centre(Direction d, float lo, float hi, Direction.Axis axis) {

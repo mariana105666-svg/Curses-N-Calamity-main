@@ -73,7 +73,7 @@ public abstract class PlayerRendererMixin {
         arm.translateAndRotate(pose);
 
         VoxelArm.render(pose, buffers, light, self.getTextureLocation(player), arm, sleeve, remaining,
-                data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED,
+                data.cuts[limb.ordinal()], data.wounds[limb.ordinal()] == Wound.RAGGED, data.wounds[limb.ordinal()] == Wound.SEALED,
                 SeveredArmLayer.seed(player, limb));
 
         pose.popPose();

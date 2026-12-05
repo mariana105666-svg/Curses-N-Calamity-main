@@ -235,20 +235,39 @@ public class PuppetFrameEntity extends Entity implements GeoEntity {
 
     @Override
     public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        if (!this.level().isClientSide && isCreativeRemoval(pSource)) {
+        if (!this.level().isClientSide && this.canRemove(pSource)) {
+            if (this.level() instanceof ServerLevel level) {
+                AABB bounds = this.getBoundingBox();
+
+                level.sendParticles(ParticleTypes.POOF, this.getX(), bounds.minY + bounds.getYsize() * 0.5D, this.getZ(), 30,
+                        bounds.getXsize() / 3.0D, bounds.getYsize() / 3.0D, bounds.getZsize() / 3.0D, 0.02D);
+                level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.PLAYERS, 1.5F, 0.6F);
+            }
             this.discard();
             return true;
         }
         return false;
     }
 
-    private static boolean isCreativeRemoval(DamageSource source) {
-        return source.getEntity() instanceof Player player && player.getAbilities().instabuild && source.getDirectEntity() == player;
+    private boolean isEmpty() {
+        if (this.getStage() != LEGS) return false;
+
+        for (int deposit : this.deposits) {
+            if (deposit > 0) return false;
+        }
+        return true;
+    }
+
+    private boolean canRemove(DamageSource source) {
+        if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) return false;
+        if (player.getAbilities().instabuild) return true;
+
+        return hasPuppetManipulation(player) && this.isEmpty();
     }
 
     @Override
     public boolean isInvulnerableTo(@NotNull DamageSource pSource) {
-        return !isCreativeRemoval(pSource);
+        return !this.canRemove(pSource);
     }
 
     @Override
